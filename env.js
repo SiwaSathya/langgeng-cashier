@@ -62,21 +62,30 @@
     window.location.hostname === "127.0.0.1" ||
     window.location.protocol === "file:";
 
-  // Izinkan auto-set via query param ?backend=https://... untuk kemudahan switch URL
-  try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramBackend = urlParams.get("backend") || urlParams.get("api");
-    if (paramBackend) {
-      localStorage.setItem(
-        "SMARTPOS_BACKEND_URL",
-        paramBackend.trim().replace(/\/+$/, ""),
-      );
-    }
-  } catch (_) {}
+  // Keamanan Production: ?backend= & SMARTPOS_BACKEND_URL override hanya diizinkan di local development
+  // Mencegah serangan API/Credential Hijacking via link phishing (?backend=https://attacker.tld)
+  if (isLocal) {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramBackend = urlParams.get("backend") || urlParams.get("api");
+      if (paramBackend) {
+        localStorage.setItem(
+          "SMARTPOS_BACKEND_URL",
+          paramBackend.trim().replace(/\/+$/, ""),
+        );
+      }
+    } catch (_) {}
+  }
 
-  const manualOverride = localStorage.getItem("SMARTPOS_BACKEND_URL");
+  const rawOverride = isLocal ? localStorage.getItem("SMARTPOS_BACKEND_URL") : null;
+  if (!isLocal && localStorage.getItem("SMARTPOS_BACKEND_URL")) {
+    const stored = localStorage.getItem("SMARTPOS_BACKEND_URL");
+    if (stored && stored !== PRODUCTION_BACKEND_URL) {
+      localStorage.removeItem("SMARTPOS_BACKEND_URL");
+    }
+  }
   const selectedBaseUrl =
-    manualOverride || (isLocal ? LOCAL_BACKEND_URL : PRODUCTION_BACKEND_URL);
+    rawOverride || (isLocal ? LOCAL_BACKEND_URL : PRODUCTION_BACKEND_URL);
 
   window.BASE_URL = selectedBaseUrl.replace(/\/+$/, "");
   window.API_URL = window.BASE_URL + "/api";
@@ -373,7 +382,17 @@
       if (!curToken) return;
       const apiUrl = window.API_URL || "http://127.0.0.1:4000/api";
       const payload = JSON.stringify({ session_id: sessionId });
-      if (navigator.sendBeacon) {
+      if (window.fetch) {
+        fetch(`${apiUrl}/presence/leave`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${curToken}`,
+          },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      } else if (navigator.sendBeacon) {
         navigator.sendBeacon(
           `${apiUrl}/presence/leave`,
           new Blob([payload], { type: "application/json" }),
@@ -532,10 +551,9 @@
     });
 
     try {
-      const tokenParam = token ? `?token=${encodeURIComponent(token)}` : "";
-      // Prioritaskan fetch with keepalive agar Authorization header JWT terkirim lengkap ke backend
+      // Prioritaskan fetch with keepalive agar Authorization header JWT terkirim aman tanpa token di URL
       if (window.fetch) {
-        await fetch(`${apiUrl}/auth/logout${tokenParam}`, {
+        await fetch(`${apiUrl}/auth/logout`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -546,12 +564,165 @@
         });
       } else if (navigator.sendBeacon) {
         navigator.sendBeacon(
-          `${apiUrl}/auth/logout${tokenParam}`,
+          `${apiUrl}/auth/logout`,
           new Blob([payload], { type: "application/json" }),
         );
       }
     } catch (e) {
       console.warn("[SmartPOS] Gagal mencatat log logout:", e);
+    }
+  };
+
+
+  // 8b. Secure Authenticated File Download Helper (mengirim Authorization header tanpa membocorkan token di URL)
+  window.downloadAuthenticatedFile = async function (url, fallbackFilename) {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(url, {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        let msg = `Gagal mengunduh file (HTTP ${res.status})`;
+        try {
+          const errData = await res.json();
+          if (errData && errData.error) msg = errData.error;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      const blob = await res.blob();
+      let filename = fallbackFilename || "export.xlsx";
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+      if (match && match[1]) {
+        filename = decodeURIComponent(match[1].trim());
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+    } catch (err) {
+      if (window.Swal) {
+        Swal.fire("Gagal Export", err.message || "Gagal mengunduh file.", "error");
+      } else {
+        alert(err.message || "Gagal mengunduh file.");
+      }
+    }
+  };
+
+  // 8b. Helper Upload Foto dengan Informasi Antrean Real-Time (Semaphore Anti CPU-Spike Backend)
+  window.uploadPhotoWithQueueFeedback = async function (url, formData, options = {}) {
+    const headers = options.headers || {};
+    const apiUrl = window.API_URL || `${window.BASE_URL || "http://127.0.0.1:4000"}/api`;
+    const uploadingTitle = options.uploadingTitle || "Mengunggah Foto...";
+    const uploadingText = options.uploadingText || "Sedang mengirim & memverifikasi foto ke server...";
+    const queuedTitle = options.queuedTitle || "Menunggu Antrean Upload...";
+    const resumedTitle = options.resumedTitle || "Giliran Masuk! Mengunggah Foto...";
+    const resumedText = options.resumedText || "Foto Anda sedang diproses & disimpan ke penyimpanan...";
+
+    const updateLoadingModal = (titleText, htmlMarkup) => {
+      if (!window.Swal || !Swal.isVisible()) return;
+      try {
+        const titleEl = Swal.getTitle();
+        const htmlEl = Swal.getHtmlContainer();
+        if (titleEl) titleEl.textContent = titleText;
+        if (htmlEl) {
+          htmlEl.innerHTML = htmlMarkup;
+          htmlEl.style.display = "block";
+        }
+      } catch (_) {}
+    };
+
+    const escapeTxt = window.escapeHtml || ((v) => String(v ?? ""));
+
+    // Update status awal saat mulai kirim ke server (setelah kompresi client selesai)
+    updateLoadingModal(
+      uploadingTitle,
+      `<p class="text-sm text-slate-600">${escapeTxt(uploadingText)}</p>`,
+    );
+
+    let finished = false;
+    let wasQueued = false;
+    let pollIntervalId = null;
+    let initialDelayId = null;
+
+    const checkQueueStatus = async () => {
+      if (finished) return;
+      try {
+        const stRes = await fetch(`${apiUrl}/uploads/status`, {
+          method: "GET",
+          headers,
+          cache: "no-store",
+        });
+        if (!stRes.ok || finished) return;
+        const st = await stRes.json();
+        if (finished) return;
+
+        const maxSlot = Number(st.max_concurrent || 2);
+        const activeSlot = Number(st.active || 0);
+        const waitingCount = Number(st.waiting || 0);
+        const isBusy = Boolean(st.busy) && (waitingCount > 0 || activeSlot >= maxSlot);
+
+        if (isBusy) {
+          wasQueued = true;
+          const waitBadge = waitingCount > 0
+            ? ` • ${waitingCount} dalam antrean`
+            : "";
+          updateLoadingModal(
+            queuedTitle,
+            `
+              <div class="space-y-2.5 text-center">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
+                  <i class="fas fa-hourglass-half"></i>
+                  <span>Slot sibuk (${activeSlot}/${maxSlot} diproses${escapeTxt(waitBadge)})</span>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Server sedang memproses foto lain agar performa kasir tetap stabil. Foto Anda <b>otomatis diunggah</b> begitu giliran tersedia — mohon jangan tutup halaman ini.
+                </p>
+              </div>
+            `,
+          );
+        } else if (wasQueued) {
+          updateLoadingModal(
+            resumedTitle,
+            `
+              <div class="space-y-2 text-center">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <span>Antrean selesai • Sedang menyimpan</span>
+                </div>
+                <p class="text-sm text-slate-600">${escapeTxt(resumedText)}</p>
+              </div>
+            `,
+          );
+        }
+      } catch (_) {
+        // Abaikan error polling ringan agar tidak mengganggu proses upload utama
+      }
+    };
+
+    // Jika upload normal selesai super cepat (< 300ms), polling tidak perlu menembak server
+    initialDelayId = setTimeout(() => {
+      if (finished) return;
+      checkQueueStatus();
+      pollIntervalId = setInterval(checkQueueStatus, 850);
+    }, 300);
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+      return res;
+    } finally {
+      finished = true;
+      if (initialDelayId) clearTimeout(initialDelayId);
+      if (pollIntervalId) clearInterval(pollIntervalId);
     }
   };
 

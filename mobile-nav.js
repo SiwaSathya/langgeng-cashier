@@ -610,7 +610,8 @@
               "retur.html", "opname.html",
             ],
             kasir: [
-              "dashboard.html", "riwayat.html", "expense.html", "opname.html",
+              "dashboard.html", "riwayat.html",
+                    "product.html", "expense.html", "opname.html",
             ],
             akuntan: [
               "riwayat.html", "product.html", "purchase.html", "expense.html", "retur.html", "akuntansi.html",

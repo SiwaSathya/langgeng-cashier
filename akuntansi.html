@@ -37,7 +37,7 @@
                 }
             }
         </script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
         <script src="vendor/sweetalert2.all.min.js"></script>
         <script defer src="vendor/alpine.min.js"></script>
         <script src="spa-router.js"></script>
@@ -120,6 +120,7 @@
                 }
                 /* Compact input & select on mobile */
                 #journalSearch,
+                #ledgerSearchInput,
                 #piutangSearch {
                     height: 2.15rem !important;
                     min-height: 2.15rem !important;
@@ -128,11 +129,14 @@
                 #globalStoreFilter,
                 #journalStatusFilter,
                 #journalPeriodPreset,
+                #journalLimitSelect,
                 #journalStartDate,
                 #journalEndDate,
                 #recapStartDate,
                 #recapEndDate,
                 #ledgerAccountSelect,
+                #ledgerTypeFilter,
+                #ledgerPeriodPreset,
                 #ledgerStartDate,
                 #ledgerEndDate,
                 #piutangStartDate,
@@ -406,7 +410,7 @@
                         <div class="flex items-center gap-3 flex-wrap">
                             <select
                                 id="journalStatusFilter"
-                                onchange="fetchJournals()"
+                                onchange="journalPage = 1; fetchJournals()"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             >
                                 <option value="">Semua Status</option>
@@ -426,7 +430,7 @@
                             <input
                                 type="date"
                                 id="journalStartDate"
-                                onchange="document.getElementById('journalPeriodPreset').value='custom'; fetchJournals()"
+                                onchange="document.getElementById('journalPeriodPreset').value='custom'; journalPage = 1; fetchJournals()"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             />
                             <span class="text-xs text-slate-400 font-bold"
@@ -435,7 +439,7 @@
                             <input
                                 type="date"
                                 id="journalEndDate"
-                                onchange="document.getElementById('journalPeriodPreset').value='custom'; fetchJournals()"
+                                onchange="document.getElementById('journalPeriodPreset').value='custom'; journalPage = 1; fetchJournals()"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             />
                             <button
@@ -491,18 +495,33 @@
                     </div>
 
                     <div
-                        class="p-3.5 sm:p-6 bg-slate-50/30 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 border-t border-slate-100"
+                        class="p-3.5 sm:p-6 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4 border-t border-slate-100"
                     >
-                        <p class="text-slate-500 text-xs sm:text-sm text-center sm:text-left">
-                            Menampilkan
-                            <span
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                            <p
                                 id="journalCountInfo"
-                                class="font-bold text-slate-800"
-                                >0</span
+                                class="text-slate-500 text-xs sm:text-sm text-center md:text-left"
                             >
-                            transaksi jurnal
-                        </p>
-                        <div id="journalPagination" class="flex gap-2"></div>
+                                Menampilkan <span class="font-bold text-slate-800">0</span> transaksi jurnal
+                            </p>
+                            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <span>Tampil:</span>
+                                <select
+                                    id="journalLimitSelect"
+                                    onchange="changeJournalLimit(this.value)"
+                                    class="bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                >
+                                    <option value="20" selected>20 / hal</option>
+                                    <option value="50">50 / hal</option>
+                                    <option value="100">100 / hal</option>
+                                    <option value="200">200 / hal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div
+                            id="journalPagination"
+                            class="flex items-center gap-1.5 flex-wrap justify-center md:justify-end"
+                        ></div>
                     </div>
                 </div>
             </div>
@@ -603,55 +622,179 @@
             <!-- TAB 3: BUKU BESAR (GENERAL LEDGER) -->
             <div
                 id="tab-ledger"
-                class="tab-panel space-y-6 hidden animate-fade-in"
+                class="tab-panel space-y-5 hidden animate-fade-in"
             >
+                <!-- KPI Summary Ringkas Buku Besar -->
+                <div
+                    id="ledgerSummaryBar"
+                    class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+                >
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 flex items-center gap-3.5">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fas fa-layer-group text-sm sm:text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Akun Ditampilkan</p>
+                            <p id="ledgerKpiAccounts" class="text-base sm:text-xl font-extrabold text-slate-800 tabular-nums truncate">0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 flex items-center gap-3.5">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fas fa-arrow-trend-up text-sm sm:text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Mutasi Debet</p>
+                            <p id="ledgerKpiDebet" class="text-sm sm:text-lg font-extrabold text-blue-700 font-mono tabular-nums truncate">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 flex items-center gap-3.5">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fas fa-arrow-trend-down text-sm sm:text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Mutasi Kredit</p>
+                            <p id="ledgerKpiKredit" class="text-sm sm:text-lg font-extrabold text-emerald-700 font-mono tabular-nums truncate">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 flex items-center gap-3.5">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fas fa-list-ol text-sm sm:text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Baris Mutasi</p>
+                            <p id="ledgerKpiTxCount" class="text-base sm:text-xl font-extrabold text-slate-800 tabular-nums truncate">0</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div
                     class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-3.5 sm:p-6 md:p-8"
                 >
-                    <div
-                        class="flex justify-between items-center mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-slate-50 flex-wrap gap-3 sm:gap-4"
-                    >
-                        <div>
-                            <h3 class="text-base sm:text-xl font-800 text-slate-800">
-                                Kartu Buku Besar (General Ledger)
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                Format T-Account kartu buku besar sesuai template excel standar.
-                            </p>
+                    <!-- Header & Toolbar Filter Buku Besar -->
+                    <div class="space-y-4 mb-5 pb-5 border-b border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <span>Kartu Buku Besar (General Ledger)</span>
+                                    <span id="ledgerPeriodBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100"></span>
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Klik kartu akun untuk membuka rincian mutasi. Setiap kartu dilengkapi pencarian, filter, dan paginasi mandiri.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button
+                                    type="button"
+                                    onclick="toggleAllLedgerCards(true)"
+                                    class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                    title="Buka seluruh kartu akun yang tampil"
+                                >
+                                    <i class="fas fa-angles-down text-[11px]"></i> Buka Semua
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="toggleAllLedgerCards(false)"
+                                    class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                    title="Tutup seluruh kartu akun"
+                                >
+                                    <i class="fas fa-angles-up text-[11px]"></i> Tutup Semua
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="fetchLedger()"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <i class="fas fa-sync-alt text-[11px]"></i> Muat Ulang
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-3 flex-wrap">
-                            <select
-                                id="ledgerAccountSelect"
-                                onchange="fetchLedger()"
-                                class="bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none max-w-xs cursor-pointer"
-                            >
-                                <option value="0">Semua Akun Buku Besar</option>
-                            </select>
-                            <input
-                                type="date"
-                                id="ledgerStartDate"
-                                onchange="fetchLedger()"
-                                class="bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
-                            />
-                            <span class="text-xs text-slate-400 font-bold"
-                                >s/d</span
-                            >
-                            <input
-                                type="date"
-                                id="ledgerEndDate"
-                                onchange="fetchLedger()"
-                                class="bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
-                            />
-                            <button
-                                onclick="fetchLedger()"
-                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md"
-                            >
-                                <i class="fas fa-sync-alt mr-1"></i> Tampilkan
-                            </button>
+
+                        <!-- Filter Row 1: Search, Tipe Akun, Akun Spesifik -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3">
+                            <div class="relative md:col-span-5">
+                                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
+                                <input
+                                    type="text"
+                                    id="ledgerSearchInput"
+                                    oninput="debounceLedgerFilter()"
+                                    placeholder="Cari nama/kode akun, uraian transaksi, atau no. bukti..."
+                                    class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl outline-none focus:border-blue-400 focus:bg-white transition-all text-xs font-medium text-slate-700"
+                                />
+                                <button
+                                    type="button"
+                                    id="ledgerSearchClearBtn"
+                                    onclick="clearLedgerSearch()"
+                                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-5 h-5 rounded-full items-center justify-center"
+                                    title="Bersihkan pencarian"
+                                >
+                                    <i class="fas fa-times text-[10px]"></i>
+                                </button>
+                            </div>
+                            <div class="md:col-span-3">
+                                <select
+                                    id="ledgerTypeFilter"
+                                    onchange="renderLedgerOverview()"
+                                    class="w-full bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                >
+                                    <option value="">Semua Tipe Akun</option>
+                                    <option value="ASET">ASET (Harta)</option>
+                                    <option value="KEWAJIBAN">KEWAJIBAN (Utang)</option>
+                                    <option value="MODAL">MODAL (Ekuitas)</option>
+                                    <option value="PENDAPATAN">PENDAPATAN</option>
+                                    <option value="BEBAN">BEBAN (Biaya)</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-4">
+                                <select
+                                    id="ledgerAccountSelect"
+                                    onchange="fetchLedger()"
+                                    class="w-full bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                >
+                                    <option value="0">Semua Akun Buku Besar</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Filter Row 2: Preset Periode, Rentang Tanggal, Toggle Akun Kosong -->
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select
+                                    id="ledgerPeriodPreset"
+                                    onchange="applyLedgerPeriodPreset(this.value)"
+                                    class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                >
+                                    <option value="custom">Periode Kustom</option>
+                                    <option value="today">Hari Ini</option>
+                                    <option value="this_month" selected>Bulan Ini</option>
+                                    <option value="this_year">Tahun Ini</option>
+                                </select>
+                                <input
+                                    type="date"
+                                    id="ledgerStartDate"
+                                    onchange="document.getElementById('ledgerPeriodPreset').value='custom'; fetchLedger()"
+                                    class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                />
+                                <span class="text-xs text-slate-400 font-bold">s/d</span>
+                                <input
+                                    type="date"
+                                    id="ledgerEndDate"
+                                    onchange="document.getElementById('ledgerPeriodPreset').value='custom'; fetchLedger()"
+                                    class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                />
+                            </div>
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-xl border border-slate-200/80 transition-colors">
+                                <input
+                                    type="checkbox"
+                                    id="ledgerOnlyActiveToggle"
+                                    onchange="renderLedgerOverview()"
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                />
+                                <span>Hanya akun bermutasi periode ini</span>
+                            </label>
                         </div>
                     </div>
 
-                    <div id="ledgerCardsContainer" class="space-y-8"></div>
+                    <div id="ledgerCardsContainer" class="space-y-3"></div>
                 </div>
             </div>
 
@@ -1312,7 +1455,13 @@
             var API_URL = window.API_URL || (BASE_URL + "/api");
             let accountsList = [];
             let journalPage = 1;
-            const journalLimit = 20;
+            let journalLimit = 20;
+            let journalTotalCount = 0;
+            let fetchJournalsController = null;
+            let ledgerCardsCache = [];
+            let ledgerCardStates = {};
+            let fetchLedgerController = null;
+            let ledgerSearchTimer = null;
             let piutangPage = 1;
             const piutangLimit = 20;
             let searchTimer;
@@ -1422,6 +1571,7 @@
                 kasir: [
                     "dashboard.html",
                     "riwayat.html",
+                    "product.html",
                     "expense.html",
                     "opname.html",
                 ],
@@ -1559,8 +1709,10 @@
             let currentActiveTab = "tab-jurnal";
 
             function onStoreFilterChanged() {
-                if (currentActiveTab === "tab-jurnal") fetchJournals();
-                else if (currentActiveTab === "tab-rekap") fetchRecap();
+                if (currentActiveTab === "tab-jurnal") {
+                    journalPage = 1;
+                    fetchJournals();
+                } else if (currentActiveTab === "tab-rekap") fetchRecap();
                 else if (currentActiveTab === "tab-ledger") fetchLedger();
                 else if (currentActiveTab === "tab-piutang") fetchPiutang();
             }
@@ -1776,12 +1928,131 @@
             // ==========================================
             // 2. BUKU HARIAN (JOURNALS)
             // ==========================================
+            function formatNumberID(num) {
+                return new Intl.NumberFormat("id-ID").format(Number(num || 0));
+            }
+
+            function buildPaginationPages(currentPage, totalPages) {
+                if (totalPages <= 7) {
+                    return Array.from({ length: totalPages }, (_, i) => i + 1);
+                }
+                const pages = [1];
+                const start = Math.max(2, currentPage - 1);
+                const end = Math.min(totalPages - 1, currentPage + 1);
+                if (start > 2) pages.push("...");
+                for (let p = start; p <= end; p++) pages.push(p);
+                if (end < totalPages - 1) pages.push("...");
+                pages.push(totalPages);
+                return pages;
+            }
+
+            function renderJournalPagination(total, totalPages) {
+                const container = document.getElementById("journalPagination");
+                if (!container) return;
+
+                if (!total || totalPages <= 1) {
+                    container.innerHTML = "";
+                    return;
+                }
+
+                const pages = buildPaginationPages(journalPage, totalPages);
+                const btnBase =
+                    "h-8 min-w-[32px] px-2.5 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center border";
+                const btnNav = (disabled) =>
+                    disabled
+                        ? `${btnBase} bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed`
+                        : `${btnBase} bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border-slate-200 hover:border-blue-300 cursor-pointer`;
+
+                let html = `
+                    <button type="button" ${journalPage <= 1 ? "disabled" : ""} onclick="changeJournalPage(1)" class="${btnNav(journalPage <= 1)}" title="Halaman Pertama">
+                        <i class="fas fa-angles-left text-[10px]"></i>
+                    </button>
+                    <button type="button" ${journalPage <= 1 ? "disabled" : ""} onclick="changeJournalPage(${journalPage - 1})" class="${btnNav(journalPage <= 1)}" title="Halaman Sebelumnya">
+                        <i class="fas fa-chevron-left text-[10px]"></i>
+                    </button>
+                `;
+
+                pages.forEach((p) => {
+                    if (p === "...") {
+                        html += `<span class="px-1.5 text-xs font-bold text-slate-400 select-none">…</span>`;
+                    } else if (p === journalPage) {
+                        html += `<button type="button" aria-current="page" class="${btnBase} bg-blue-600 text-white border-blue-600 shadow-xs cursor-default">${formatNumberID(p)}</button>`;
+                    } else {
+                        html += `<button type="button" onclick="changeJournalPage(${p})" class="${btnBase} bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 border-slate-200 hover:border-blue-300 cursor-pointer">${formatNumberID(p)}</button>`;
+                    }
+                });
+
+                html += `
+                    <button type="button" ${journalPage >= totalPages ? "disabled" : ""} onclick="changeJournalPage(${journalPage + 1})" class="${btnNav(journalPage >= totalPages)}" title="Halaman Berikutnya">
+                        <i class="fas fa-chevron-right text-[10px]"></i>
+                    </button>
+                    <button type="button" ${journalPage >= totalPages ? "disabled" : ""} onclick="changeJournalPage(${totalPages})" class="${btnNav(journalPage >= totalPages)}" title="Halaman Terakhir">
+                        <i class="fas fa-angles-right text-[10px]"></i>
+                    </button>
+                `;
+
+                if (totalPages > 5) {
+                    html += `
+                        <form onsubmit="event.preventDefault(); jumpJournalPage(this.querySelector('input'), ${totalPages});" class="hidden sm:inline-flex items-center gap-1 ml-1 pl-2 border-l border-slate-200">
+                            <span class="text-[11px] text-slate-400 font-semibold">Hal:</span>
+                            <input
+                                type="number"
+                                min="1"
+                                max="${totalPages}"
+                                value="${journalPage}"
+                                class="w-14 h-8 px-2 text-xs font-bold text-center text-slate-700 bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-400"
+                                title="Masukkan nomor halaman lalu tekan Enter"
+                            />
+                            <button type="submit" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white text-[11px] font-bold transition-all cursor-pointer">Go</button>
+                        </form>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+
+            function changeJournalPage(page) {
+                const totalPages = Math.max(1, Math.ceil(journalTotalCount / journalLimit));
+                const target = Math.min(Math.max(1, Number(page) || 1), totalPages);
+                if (target === journalPage) return;
+                journalPage = target;
+                fetchJournals();
+                const tabEl = document.getElementById("tab-jurnal");
+                if (tabEl) {
+                    tabEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+
+            function jumpJournalPage(inputEl, maxPage) {
+                if (!inputEl) return;
+                const val = parseInt(inputEl.value, 10);
+                if (isNaN(val)) return;
+                const clamped = Math.min(Math.max(1, val), maxPage);
+                inputEl.value = clamped;
+                changeJournalPage(clamped);
+            }
+
+            function changeJournalLimit(newLimit) {
+                const parsed = parseInt(newLimit, 10);
+                if (isNaN(parsed) || parsed <= 0) return;
+                journalLimit = parsed;
+                journalPage = 1;
+                fetchJournals();
+            }
+
             async function fetchJournals() {
+                if (fetchJournalsController) {
+                    fetchJournalsController.abort();
+                }
+                fetchJournalsController = new AbortController();
+                const signal = fetchJournalsController.signal;
+
                 const search = document.getElementById("journalSearch").value;
                 const start = document.getElementById("journalStartDate").value;
                 const end = document.getElementById("journalEndDate").value;
                 const status = document.getElementById("journalStatusFilter")?.value || "";
                 const tbody = document.getElementById("journalTableBody");
+                const countInfoEl = document.getElementById("journalCountInfo");
 
                 const location = document.getElementById("globalStoreFilter")?.value || "";
                 let url = `${BASE_URL}/api/accounting/journals?page=${journalPage}&limit=${journalLimit}`;
@@ -1790,18 +2061,39 @@
                 if (status) url += `&status=${encodeURIComponent(status)}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
+                tbody.innerHTML = `<tr><td colspan="7" class="px-8 py-16 text-center text-slate-400 font-medium text-xs sm:text-sm"><i class="fas fa-circle-notch fa-spin mr-2 text-blue-500"></i>Memuat transaksi jurnal...</td></tr>`;
+
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(url, { signal });
                     if (!res.ok) {
                         const err = await res.json().catch(() => ({}));
                         tbody.innerHTML = `<tr><td colspan="7" class="px-8 py-20 text-center text-rose-500 font-bold">Gagal memuat jurnal: ${escapeHTML(err.error || "Server error")}</td></tr>`;
+                        renderJournalPagination(0, 0);
                         return;
                     }
                     const result = await res.json();
                     const entries = result.data || [];
-                    const total = result.total || 0;
+                    const total = Number(result.total || 0);
+                    journalTotalCount = total;
 
-                    document.getElementById("journalCountInfo").innerText = total;
+                    const totalPages = Math.max(1, Math.ceil(total / journalLimit));
+                    if (total > 0 && journalPage > totalPages) {
+                        journalPage = totalPages;
+                        fetchJournals();
+                        return;
+                    }
+
+                    if (countInfoEl) {
+                        if (total === 0 || entries.length === 0) {
+                            countInfoEl.innerHTML = `Menampilkan <span class="font-bold text-slate-800">0</span> transaksi jurnal`;
+                        } else {
+                            const startIdx = (journalPage - 1) * journalLimit + 1;
+                            const endIdx = Math.min((journalPage - 1) * journalLimit + entries.length, total);
+                            countInfoEl.innerHTML = `Menampilkan <span class="font-bold text-slate-800">${formatNumberID(startIdx)}–${formatNumberID(endIdx)}</span> dari <span class="font-bold text-slate-800">${formatNumberID(total)}</span> transaksi jurnal <span class="text-slate-400 font-medium">(Hal. ${formatNumberID(journalPage)} / ${formatNumberID(totalPages)})</span>`;
+                        }
+                    }
+
+                    renderJournalPagination(total, totalPages);
 
                     if (entries.length === 0) {
                         tbody.innerHTML = `<tr><td colspan="7" class="px-8 py-20 text-center text-slate-400 font-medium">Belum ada catatan jurnal pada periode ini</td></tr>`;
@@ -1821,15 +2113,15 @@
                             html += `
                             <tr class="hover:bg-slate-50/50 ${isFirst ? "border-t-2 border-slate-200" : ""}">
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 align-top whitespace-nowrap">
-                                    ${isFirst ? `<span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span><p class="font-mono text-[11px] text-blue-600 font-bold">${entry.entry_number}</p>` : ""}
+                                    ${isFirst ? `<span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span><p class="font-mono text-[11px] text-blue-600 font-bold">${escapeHTML(entry.entry_number || "-")}</p>` : ""}
                                 </td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[160px]">
                                     <div class="${isCredit ? "pl-4 sm:pl-8" : ""}">
-                                        <span class="font-bold text-xs sm:text-sm ${isCredit ? "text-slate-700" : "text-slate-900"}">${it.account?.name || "Akun"}</span>
+                                        <span class="font-bold text-xs sm:text-sm ${isCredit ? "text-slate-700" : "text-slate-900"}">${escapeHTML(it.account?.name || "Akun")}</span>
                                         ${isFirst && entry.description ? `<p class="text-xs text-slate-400 font-medium italic mt-0.5">${escapeHTML(entry.description)}</p>` : ""}
                                     </div>
                                 </td>
-                                <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-xs font-mono font-bold text-slate-400 whitespace-nowrap">${entry.reference || it.account?.code || "-"}</td>
+                                <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-xs font-mono font-bold text-slate-400 whitespace-nowrap">${escapeHTML(entry.reference || it.account?.code || "-")}</td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-right font-bold text-slate-800 font-mono whitespace-nowrap text-xs sm:text-sm">${it.debet > 0 ? formatRupiah(it.debet) : "-"}</td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-right font-bold text-slate-800 font-mono whitespace-nowrap text-xs sm:text-sm">${it.kredit > 0 ? formatRupiah(it.kredit) : "-"}</td>
                                 <td class="px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-center align-top whitespace-nowrap">
@@ -1870,6 +2162,7 @@
 
                     tbody.innerHTML = html;
                 } catch (e) {
+                    if (e && e.name === "AbortError") return;
                     console.error(e);
                 }
             }
@@ -1929,7 +2222,7 @@
                 if (status) params.append("status", status);
                 if (location && location !== "Semua Toko") params.append("location", location);
 
-                window.open(`${BASE_URL}/api/accounting/export-excel?${params.toString()}`, "_blank");
+                window.downloadAuthenticatedFile(`${BASE_URL}/api/accounting/export-excel?${params.toString()}`, "jurnal-akuntansi.xlsx");
             }
 
             function debounceJournalSearch() {
@@ -2370,106 +2663,675 @@
             }
 
             // ==========================================
-            // 4. BUKU BESAR (GENERAL LEDGER - EXCEL STYLE)
+            // 4. BUKU BESAR (GENERAL LEDGER - INTERACTIVE)
             // ==========================================
+            function getLedgerAccountTypeBadge(type) {
+                const t = String(type || "").toUpperCase();
+                const map = {
+                    ASET: "bg-blue-50 text-blue-700 border-blue-200",
+                    KEWAJIBAN: "bg-rose-50 text-rose-700 border-rose-200",
+                    MODAL: "bg-purple-50 text-purple-700 border-purple-200",
+                    PENDAPATAN: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                    BEBAN: "bg-amber-50 text-amber-700 border-amber-200",
+                };
+                return map[t] || "bg-slate-100 text-slate-600 border-slate-200";
+            }
+
+            function getLedgerCardState(accountId, defaultExpanded = false) {
+                const key = String(accountId);
+                if (!ledgerCardStates[key]) {
+                    ledgerCardStates[key] = {
+                        expanded: Boolean(defaultExpanded),
+                        page: 1,
+                        limit: 25,
+                        search: "",
+                        direction: "all",
+                        sort: "asc",
+                    };
+                }
+                return ledgerCardStates[key];
+            }
+
+            function getLedgerStartingBalance(card) {
+                return Number(card?.starting_balance ?? card?.initial_balance ?? 0);
+            }
+
+            function applyLedgerPeriodPreset(preset) {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, "0");
+                const d = String(now.getDate()).padStart(2, "0");
+
+                const startInput = document.getElementById("ledgerStartDate");
+                const endInput = document.getElementById("ledgerEndDate");
+
+                if (preset === "today") {
+                    startInput.value = `${y}-${m}-${d}`;
+                    endInput.value = `${y}-${m}-${d}`;
+                } else if (preset === "this_month") {
+                    startInput.value = `${y}-${m}-01`;
+                    const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+                    endInput.value = `${y}-${m}-${String(lastDay).padStart(2, "0")}`;
+                } else if (preset === "this_year") {
+                    startInput.value = `${y}-01-01`;
+                    endInput.value = `${y}-12-31`;
+                }
+                fetchLedger();
+            }
+
+            function debounceLedgerFilter() {
+                const input = document.getElementById("ledgerSearchInput");
+                const clearBtn = document.getElementById("ledgerSearchClearBtn");
+                if (clearBtn) {
+                    if (input && input.value.trim()) {
+                        clearBtn.classList.remove("hidden");
+                        clearBtn.classList.add("flex");
+                    } else {
+                        clearBtn.classList.add("hidden");
+                        clearBtn.classList.remove("flex");
+                    }
+                }
+                clearTimeout(ledgerSearchTimer);
+                ledgerSearchTimer = setTimeout(() => {
+                    renderLedgerOverview();
+                }, 180);
+            }
+
+            function clearLedgerSearch() {
+                const input = document.getElementById("ledgerSearchInput");
+                if (input) input.value = "";
+                const clearBtn = document.getElementById("ledgerSearchClearBtn");
+                if (clearBtn) {
+                    clearBtn.classList.add("hidden");
+                    clearBtn.classList.remove("flex");
+                }
+                renderLedgerOverview();
+            }
+
+            function getFilteredLedgerCards() {
+                const typeFilter = (document.getElementById("ledgerTypeFilter")?.value || "").toUpperCase();
+                const globalQuery = (document.getElementById("ledgerSearchInput")?.value || "").trim().toLowerCase();
+                const onlyActive = Boolean(document.getElementById("ledgerOnlyActiveToggle")?.checked);
+                const selectedAccId = Number(document.getElementById("ledgerAccountSelect")?.value || 0);
+
+                return ledgerCardsCache.filter((card) => {
+                    if (typeFilter && String(card.account_type || "").toUpperCase() !== typeFilter) {
+                        return false;
+                    }
+                    const txList = card.transactions || [];
+                    if (onlyActive && selectedAccId === 0 && txList.length === 0) {
+                        return false;
+                    }
+                    if (globalQuery) {
+                        const metaMatch =
+                            String(card.account_name || "").toLowerCase().includes(globalQuery) ||
+                            String(card.account_code || "").toLowerCase().includes(globalQuery) ||
+                            String(card.account_type || "").toLowerCase().includes(globalQuery);
+                        if (metaMatch) return true;
+                        return txList.some(
+                            (tx) =>
+                                String(tx.description || "").toLowerCase().includes(globalQuery) ||
+                                String(tx.entry_number || "").toLowerCase().includes(globalQuery) ||
+                                String(tx.reference || "").toLowerCase().includes(globalQuery),
+                        );
+                    }
+                    return true;
+                });
+            }
+
+            function updateLedgerSummaryKPIs(visibleCards) {
+                const totalAccounts = ledgerCardsCache.length;
+                let sumDebet = 0;
+                let sumKredit = 0;
+                let sumTx = 0;
+
+                visibleCards.forEach((c) => {
+                    sumDebet += Number(c.total_debet || 0);
+                    sumKredit += Number(c.total_kredit || 0);
+                    sumTx += (c.transactions || []).length;
+                });
+
+                const elAcc = document.getElementById("ledgerKpiAccounts");
+                const elDeb = document.getElementById("ledgerKpiDebet");
+                const elKre = document.getElementById("ledgerKpiKredit");
+                const elTx = document.getElementById("ledgerKpiTxCount");
+                const periodBadge = document.getElementById("ledgerPeriodBadge");
+
+                if (elAcc) {
+                    elAcc.innerText =
+                        visibleCards.length === totalAccounts
+                            ? `${formatNumberID(visibleCards.length)} Akun`
+                            : `${formatNumberID(visibleCards.length)} / ${formatNumberID(totalAccounts)} Akun`;
+                }
+                if (elDeb) elDeb.innerText = formatRupiah(sumDebet);
+                if (elKre) elKre.innerText = formatRupiah(sumKredit);
+                if (elTx) elTx.innerText = `${formatNumberID(sumTx)} baris`;
+
+                if (periodBadge) {
+                    const start = document.getElementById("ledgerStartDate")?.value;
+                    const end = document.getElementById("ledgerEndDate")?.value;
+                    if (start && end) {
+                        const fmt = (d) =>
+                            new Date(d + "T00:00:00").toLocaleDateString("id-ID", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                            });
+                        periodBadge.innerText = `${fmt(start)} – ${fmt(end)}`;
+                    } else {
+                        periodBadge.innerText = "";
+                    }
+                }
+            }
+
+            function buildLedgerCardBodyHTML(card) {
+                const accId = card.account_id;
+                const state = getLedgerCardState(accId);
+                const allTx = card.transactions || [];
+                const startingBalance = getLedgerStartingBalance(card);
+                const globalQuery = (document.getElementById("ledgerSearchInput")?.value || "").trim().toLowerCase();
+                const localQuery = (state.search || "").trim().toLowerCase();
+
+                // Filter transaksi di dalam kartu (memperhatikan filter lokal + global search jika bukan cocok nama akun)
+                const accountMetaMatchesGlobal =
+                    !globalQuery ||
+                    String(card.account_name || "").toLowerCase().includes(globalQuery) ||
+                    String(card.account_code || "").toLowerCase().includes(globalQuery) ||
+                    String(card.account_type || "").toLowerCase().includes(globalQuery);
+
+                let filtered = allTx.map((tx, idx) => ({ ...tx, _seq: idx + 1 }));
+
+                if (globalQuery && !accountMetaMatchesGlobal) {
+                    filtered = filtered.filter(
+                        (tx) =>
+                            String(tx.description || "").toLowerCase().includes(globalQuery) ||
+                            String(tx.entry_number || "").toLowerCase().includes(globalQuery) ||
+                            String(tx.reference || "").toLowerCase().includes(globalQuery),
+                    );
+                }
+
+                if (localQuery) {
+                    filtered = filtered.filter(
+                        (tx) =>
+                            String(tx.description || "").toLowerCase().includes(localQuery) ||
+                            String(tx.entry_number || "").toLowerCase().includes(localQuery) ||
+                            String(tx.reference || "").toLowerCase().includes(localQuery),
+                    );
+                }
+
+                if (state.direction === "debet") {
+                    filtered = filtered.filter((tx) => Number(tx.debet || 0) > 0);
+                } else if (state.direction === "kredit") {
+                    filtered = filtered.filter((tx) => Number(tx.kredit || 0) > 0);
+                }
+
+                if (state.sort === "desc") {
+                    filtered = filtered.slice().reverse();
+                }
+
+                const totalFiltered = filtered.length;
+                const isFiltered =
+                    Boolean(localQuery) ||
+                    state.direction !== "all" ||
+                    (Boolean(globalQuery) && !accountMetaMatchesGlobal);
+
+                const totalPages = Math.max(1, Math.ceil(totalFiltered / state.limit));
+                if (state.page > totalPages) state.page = totalPages;
+                if (state.page < 1) state.page = 1;
+
+                const startOffset = (state.page - 1) * state.limit;
+                const pageItems = filtered.slice(startOffset, startOffset + state.limit);
+
+                let filteredDebet = 0;
+                let filteredKredit = 0;
+                if (isFiltered) {
+                    filtered.forEach((tx) => {
+                        filteredDebet += Number(tx.debet || 0);
+                        filteredKredit += Number(tx.kredit || 0);
+                    });
+                }
+
+                const showOpeningRow = state.page === 1 && state.sort === "asc" && !isFiltered;
+
+                let rowsHtml = "";
+                if (showOpeningRow) {
+                    rowsHtml += `
+                        <tr class="bg-slate-50/90 text-xs">
+                            <td class="px-3 py-2.5 text-center text-slate-400 font-mono">—</td>
+                            <td class="px-3.5 py-2.5 text-slate-500 font-semibold whitespace-nowrap">Awal Periode</td>
+                            <td class="px-3.5 py-2.5">
+                                <span class="font-bold text-slate-700">Saldo Awal Dibawa (Opening Balance)</span>
+                            </td>
+                            <td class="px-3.5 py-2.5 text-right text-slate-400 font-mono">-</td>
+                            <td class="px-3.5 py-2.5 text-right text-slate-400 font-mono">-</td>
+                            <td class="px-3.5 py-2.5 text-right font-extrabold font-mono whitespace-nowrap ${startingBalance < 0 ? "text-rose-600" : "text-slate-800"}">${formatRupiah(startingBalance)}</td>
+                        </tr>
+                    `;
+                }
+
+                if (pageItems.length === 0) {
+                    rowsHtml += `
+                        <tr>
+                            <td colspan="6" class="px-6 py-10 text-center text-slate-400 text-xs">
+                                <i class="fas fa-inbox text-lg mb-1.5 block text-slate-300"></i>
+                                ${isFiltered ? "Tidak ada mutasi yang cocok dengan filter pencarian di akun ini." : "Tidak ada mutasi transaksi pada periode ini."}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    rowsHtml += pageItems
+                        .map((tx) => {
+                            const dateStr = tx.date
+                                ? new Date(tx.date).toLocaleDateString("id-ID", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                  })
+                                : "-";
+                            const bal = Number(tx.balance || 0);
+                            const refText =
+                                tx.reference && tx.reference !== tx.entry_number
+                                    ? ` · Ref: ${escapeHTML(tx.reference)}`
+                                    : "";
+                            return `
+                                <tr class="hover:bg-blue-50/35 transition-colors text-xs">
+                                    <td class="px-3 py-2.5 text-center text-[11px] font-mono text-slate-400 whitespace-nowrap">${formatNumberID(tx._seq)}</td>
+                                    <td class="px-3.5 py-2.5 text-slate-600 font-semibold whitespace-nowrap">${dateStr}</td>
+                                    <td class="px-3.5 py-2.5 min-w-[220px]">
+                                        <div class="font-semibold text-slate-800 leading-snug">${escapeHTML(tx.description || "-")}</div>
+                                        <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHTML(tx.entry_number || "-")}${refText}</div>
+                                    </td>
+                                    <td class="px-3.5 py-2.5 text-right font-mono font-bold whitespace-nowrap ${tx.debet > 0 ? "text-blue-700" : "text-slate-300"}">${tx.debet > 0 ? formatRupiah(tx.debet) : "-"}</td>
+                                    <td class="px-3.5 py-2.5 text-right font-mono font-bold whitespace-nowrap ${tx.kredit > 0 ? "text-emerald-700" : "text-slate-300"}">${tx.kredit > 0 ? formatRupiah(tx.kredit) : "-"}</td>
+                                    <td class="px-3.5 py-2.5 text-right font-mono font-extrabold whitespace-nowrap ${bal < 0 ? "text-rose-600" : "text-slate-900"}">${formatRupiah(bal)}</td>
+                                </tr>
+                            `;
+                        })
+                        .join("");
+                }
+
+                // Mini pagination internal kartu
+                let paginationHtml = "";
+                if (totalFiltered > 0 && totalPages > 1) {
+                    const pages = buildPaginationPages(state.page, totalPages);
+                    const pBtn = (disabled) =>
+                        disabled
+                            ? "h-7 min-w-[28px] px-2 rounded-lg text-[11px] font-bold border bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed inline-flex items-center justify-center"
+                            : "h-7 min-w-[28px] px-2 rounded-lg text-[11px] font-bold border bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border-slate-200 hover:border-blue-300 cursor-pointer inline-flex items-center justify-center transition-colors";
+
+                    paginationHtml = `
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <button type="button" ${state.page <= 1 ? "disabled" : ""} onclick="changeLedgerCardPage(${accId}, 1)" class="${pBtn(state.page <= 1)}" title="Halaman 1"><i class="fas fa-angles-left text-[9px]"></i></button>
+                            <button type="button" ${state.page <= 1 ? "disabled" : ""} onclick="changeLedgerCardPage(${accId}, ${state.page - 1})" class="${pBtn(state.page <= 1)}" title="Sebelumnya"><i class="fas fa-chevron-left text-[9px]"></i></button>
+                            ${pages
+                                .map((p) => {
+                                    if (p === "...") {
+                                        return `<span class="px-1 text-[11px] font-bold text-slate-400">…</span>`;
+                                    }
+                                    if (p === state.page) {
+                                        return `<button type="button" class="h-7 min-w-[28px] px-2 rounded-lg text-[11px] font-bold border bg-blue-600 text-white border-blue-600 inline-flex items-center justify-center">${formatNumberID(p)}</button>`;
+                                    }
+                                    return `<button type="button" onclick="changeLedgerCardPage(${accId}, ${p})" class="h-7 min-w-[28px] px-2 rounded-lg text-[11px] font-bold border bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 border-slate-200 hover:border-blue-300 cursor-pointer inline-flex items-center justify-center transition-colors">${formatNumberID(p)}</button>`;
+                                })
+                                .join("")}
+                            <button type="button" ${state.page >= totalPages ? "disabled" : ""} onclick="changeLedgerCardPage(${accId}, ${state.page + 1})" class="${pBtn(state.page >= totalPages)}" title="Berikutnya"><i class="fas fa-chevron-right text-[9px]"></i></button>
+                            <button type="button" ${state.page >= totalPages ? "disabled" : ""} onclick="changeLedgerCardPage(${accId}, ${totalPages})" class="${pBtn(state.page >= totalPages)}" title="Halaman Terakhir"><i class="fas fa-angles-right text-[9px]"></i></button>
+                        </div>
+                    `;
+                }
+
+                const showingText =
+                    totalFiltered === 0
+                        ? "0 mutasi"
+                        : `Menampilkan <b>${formatNumberID(startOffset + 1)}–${formatNumberID(startOffset + pageItems.length)}</b> dari <b>${formatNumberID(totalFiltered)}</b> mutasi${isFiltered ? ` (filter dari ${formatNumberID(allTx.length)})` : ""}`;
+
+                const dirBtnClass = (active) =>
+                    active
+                        ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-2xs transition-all cursor-pointer"
+                        : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+
+                return `
+                    <div class="border-t border-slate-200 bg-slate-50/40">
+                        <!-- Mini-toolbar lokal akun -->
+                        <div class="px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-slate-50/80">
+                            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+                                <div class="relative flex-1 max-w-xs min-w-[170px]">
+                                    <i class="fas fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-[10px]"></i>
+                                    <input
+                                        type="text"
+                                        id="ledger-card-search-${accId}"
+                                        value="${escapeHTML(state.search)}"
+                                        oninput="updateLedgerCardSearch(${accId}, this.value)"
+                                        placeholder="Filter uraian / no. bukti di akun ini..."
+                                        class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 outline-none focus:border-blue-400"
+                                    />
+                                </div>
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" onclick="updateLedgerCardDirection(${accId}, 'all')" class="${dirBtnClass(state.direction === 'all')}">Semua</button>
+                                    <button type="button" onclick="updateLedgerCardDirection(${accId}, 'debet')" class="${dirBtnClass(state.direction === 'debet')}">Debet</button>
+                                    <button type="button" onclick="updateLedgerCardDirection(${accId}, 'kredit')" class="${dirBtnClass(state.direction === 'kredit')}">Kredit</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select
+                                    onchange="updateLedgerCardSort(${accId}, this.value)"
+                                    class="bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                    title="Urutan tanggal mutasi"
+                                >
+                                    <option value="asc" ${state.sort === "asc" ? "selected" : ""}>Kronologis (Lama → Baru)</option>
+                                    <option value="desc" ${state.sort === "desc" ? "selected" : ""}>Terbaru Dulu (Baru → Lama)</option>
+                                </select>
+                                <select
+                                    onchange="updateLedgerCardLimit(${accId}, this.value)"
+                                    class="bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                    title="Jumlah baris per halaman"
+                                >
+                                    <option value="15" ${state.limit === 15 ? "selected" : ""}>15 / hal</option>
+                                    <option value="25" ${state.limit === 25 ? "selected" : ""}>25 / hal</option>
+                                    <option value="50" ${state.limit === 50 ? "selected" : ""}>50 / hal</option>
+                                    <option value="100" ${state.limit === 100 ? "selected" : ""}>100 / hal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Mutasi Scrollable + Sticky Header -->
+                        <div class="overflow-x-auto max-h-[520px] overflow-y-auto custom-scroll bg-white">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-100/95 backdrop-blur-xs text-[10px] uppercase tracking-wider text-slate-500 font-extrabold border-b border-slate-200 sticky top-0 z-10">
+                                    <tr>
+                                        <th class="px-3 py-2.5 text-center w-12">#</th>
+                                        <th class="px-3.5 py-2.5 whitespace-nowrap w-28">Tanggal</th>
+                                        <th class="px-3.5 py-2.5">Uraian &amp; No. Bukti</th>
+                                        <th class="px-3.5 py-2.5 text-right whitespace-nowrap w-32">Debet</th>
+                                        <th class="px-3.5 py-2.5 text-right whitespace-nowrap w-32">Kredit</th>
+                                        <th class="px-3.5 py-2.5 text-right whitespace-nowrap w-36">Saldo Berjalan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    ${rowsHtml}
+                                </tbody>
+                                <tfoot class="bg-slate-50 border-t-2 border-slate-200 text-xs font-bold">
+                                    ${
+                                        isFiltered
+                                            ? `
+                                        <tr class="bg-blue-50/40 text-[11px] border-b border-slate-200">
+                                            <td colspan="3" class="px-3.5 py-2 text-right text-slate-500 uppercase">Subtotal Hasil Filter (${formatNumberID(totalFiltered)} baris)</td>
+                                            <td class="px-3.5 py-2 text-right font-mono font-bold text-blue-700 whitespace-nowrap">${formatRupiah(filteredDebet)}</td>
+                                            <td class="px-3.5 py-2 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">${formatRupiah(filteredKredit)}</td>
+                                            <td class="px-3.5 py-2 text-right text-slate-400 font-mono">—</td>
+                                        </tr>
+                                    `
+                                            : ""
+                                    }
+                                    <tr>
+                                        <td colspan="3" class="px-3.5 py-3 text-right text-slate-600 uppercase text-[11px] tracking-wide">Total Mutasi Periode &amp; Saldo Akhir</td>
+                                        <td class="px-3.5 py-3 text-right font-mono font-black text-blue-700 whitespace-nowrap">${formatRupiah(card.total_debet || 0)}</td>
+                                        <td class="px-3.5 py-3 text-right font-mono font-black text-emerald-700 whitespace-nowrap">${formatRupiah(card.total_kredit || 0)}</td>
+                                        <td class="px-3.5 py-3 text-right font-mono font-black text-sm whitespace-nowrap ${Number(card.ending_balance || 0) < 0 ? "text-rose-600" : "text-slate-900"}">${formatRupiah(card.ending_balance || 0)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Footer Pagination Internal Kartu -->
+                        <div class="px-3.5 sm:px-5 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-2">
+                            <span class="text-[11px] text-slate-500">${showingText}</span>
+                            ${paginationHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderLedgerCardBody(accountId, preserveSearchFocus = false) {
+                const card = ledgerCardsCache.find((c) => Number(c.account_id) === Number(accountId));
+                if (!card) return;
+                const state = getLedgerCardState(accountId);
+                const bodyEl = document.getElementById(`ledger-card-body-${accountId}`);
+                const chevronEl = document.getElementById(`ledger-card-chevron-${accountId}`);
+                const wrapperEl = document.getElementById(`ledger-card-${accountId}`);
+
+                if (chevronEl) {
+                    chevronEl.classList.toggle("rotate-90", state.expanded);
+                }
+                if (wrapperEl) {
+                    wrapperEl.classList.toggle("border-blue-300", state.expanded);
+                    wrapperEl.classList.toggle("shadow-md", state.expanded);
+                    wrapperEl.classList.toggle("border-slate-200", !state.expanded);
+                }
+                if (!bodyEl) return;
+
+                if (!state.expanded) {
+                    bodyEl.innerHTML = "";
+                    bodyEl.classList.add("hidden");
+                    return;
+                }
+
+                let cursorPos = null;
+                if (preserveSearchFocus) {
+                    const prevInput = document.getElementById(`ledger-card-search-${accountId}`);
+                    if (prevInput && document.activeElement === prevInput) {
+                        cursorPos = prevInput.selectionStart;
+                    }
+                }
+
+                bodyEl.classList.remove("hidden");
+                bodyEl.innerHTML = buildLedgerCardBodyHTML(card);
+
+                if (preserveSearchFocus && cursorPos !== null) {
+                    const newInput = document.getElementById(`ledger-card-search-${accountId}`);
+                    if (newInput) {
+                        newInput.focus();
+                        newInput.setSelectionRange(cursorPos, cursorPos);
+                    }
+                }
+            }
+
+            function toggleLedgerCard(accountId) {
+                const state = getLedgerCardState(accountId);
+                state.expanded = !state.expanded;
+                renderLedgerCardBody(accountId);
+            }
+
+            function toggleAllLedgerCards(expand) {
+                const visibleCards = getFilteredLedgerCards();
+                visibleCards.forEach((card) => {
+                    const state = getLedgerCardState(card.account_id);
+                    state.expanded = Boolean(expand);
+                    renderLedgerCardBody(card.account_id);
+                });
+            }
+
+            function changeLedgerCardPage(accountId, page) {
+                const state = getLedgerCardState(accountId);
+                state.page = Math.max(1, Number(page) || 1);
+                renderLedgerCardBody(accountId);
+                const cardEl = document.getElementById(`ledger-card-${accountId}`);
+                if (cardEl) {
+                    cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+            }
+
+            function updateLedgerCardSearch(accountId, val) {
+                const state = getLedgerCardState(accountId);
+                state.search = val;
+                state.page = 1;
+                renderLedgerCardBody(accountId, true);
+            }
+
+            function updateLedgerCardDirection(accountId, dir) {
+                const state = getLedgerCardState(accountId);
+                state.direction = dir;
+                state.page = 1;
+                renderLedgerCardBody(accountId);
+            }
+
+            function updateLedgerCardSort(accountId, sortVal) {
+                const state = getLedgerCardState(accountId);
+                state.sort = sortVal;
+                state.page = 1;
+                renderLedgerCardBody(accountId);
+            }
+
+            function updateLedgerCardLimit(accountId, limitVal) {
+                const state = getLedgerCardState(accountId);
+                const parsed = parseInt(limitVal, 10);
+                if (!isNaN(parsed) && parsed > 0) {
+                    state.limit = parsed;
+                    state.page = 1;
+                    renderLedgerCardBody(accountId);
+                }
+            }
+
+            function renderLedgerOverview() {
+                const container = document.getElementById("ledgerCardsContainer");
+                if (!container) return;
+
+                const visibleCards = getFilteredLedgerCards();
+                updateLedgerSummaryKPIs(visibleCards);
+
+                if (visibleCards.length === 0) {
+                    container.innerHTML = `
+                        <div class="p-12 text-center bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
+                            <i class="fas fa-book-open text-2xl text-slate-300 mb-2 block"></i>
+                            <p class="text-sm font-bold text-slate-600">Tidak ada akun buku besar yang sesuai filter</p>
+                            <p class="text-xs text-slate-400 mt-1">Coba ubah rentang tanggal, tipe akun, kata kunci pencarian, atau nonaktifkan filter akun tanpa mutasi.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const autoExpandSingle = visibleCards.length === 1;
+
+                container.innerHTML = visibleCards
+                    .map((card) => {
+                        const accId = card.account_id;
+                        const state = getLedgerCardState(accId, autoExpandSingle);
+                        if (autoExpandSingle) state.expanded = true;
+
+                        const txCount = (card.transactions || []).length;
+                        const startBal = getLedgerStartingBalance(card);
+                        const endBal = Number(card.ending_balance || 0);
+                        const typeBadge = getLedgerAccountTypeBadge(card.account_type);
+                        const bodyHtml = state.expanded ? buildLedgerCardBodyHTML(card) : "";
+
+                        return `
+                            <div
+                                id="ledger-card-${accId}"
+                                class="bg-white rounded-2xl border ${state.expanded ? "border-blue-300 shadow-md" : "border-slate-200 hover:border-slate-300"} overflow-hidden transition-all"
+                            >
+                                <!-- Header Kartu Akun (Klik untuk Buka/Tutup) -->
+                                <button
+                                    type="button"
+                                    onclick="toggleLedgerCard(${accId})"
+                                    class="w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 hover:bg-slate-50/80 transition-colors cursor-pointer flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                                >
+                                    <div class="flex items-start sm:items-center gap-3 min-w-0">
+                                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                                            <i
+                                                id="ledger-card-chevron-${accId}"
+                                                class="fas fa-chevron-right text-[11px] transition-transform duration-200 ${state.expanded ? "rotate-90" : ""}"
+                                            ></i>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[11px] font-bold tracking-wide">${escapeHTML(card.account_code)}</span>
+                                                <span class="font-extrabold text-slate-800 text-sm sm:text-[15px] truncate">${escapeHTML(card.account_name)}</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${typeBadge}">${escapeHTML(card.account_type || "-")}</span>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-400 font-semibold">
+                                                <span>Posisi Normal: <b class="text-slate-600">${escapeHTML(card.normal_position || "-")}</b></span>
+                                                <span>•</span>
+                                                <span class="${txCount > 0 ? "text-blue-600 font-bold" : "text-slate-400"}">
+                                                    <i class="fas fa-exchange-alt mr-1 text-[10px]"></i>${formatNumberID(txCount)} mutasi
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 4 Metrik Keuangan Ringkas -->
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 lg:min-w-[520px] shrink-0 pl-10 lg:pl-0">
+                                        <div class="bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
+                                            <p class="text-[10px] font-bold uppercase text-slate-400">Saldo Awal</p>
+                                            <p class="text-xs font-extrabold font-mono tabular-nums mt-0.5 ${startBal < 0 ? "text-rose-600" : "text-slate-700"}">${formatRupiah(startBal)}</p>
+                                        </div>
+                                        <div class="bg-blue-50/50 rounded-xl px-3 py-2 border border-blue-100/70">
+                                            <p class="text-[10px] font-bold uppercase text-blue-500">Debet</p>
+                                            <p class="text-xs font-extrabold font-mono tabular-nums mt-0.5 text-blue-700">${formatRupiah(card.total_debet || 0)}</p>
+                                        </div>
+                                        <div class="bg-emerald-50/50 rounded-xl px-3 py-2 border border-emerald-100/70">
+                                            <p class="text-[10px] font-bold uppercase text-emerald-600">Kredit</p>
+                                            <p class="text-xs font-extrabold font-mono tabular-nums mt-0.5 text-emerald-700">${formatRupiah(card.total_kredit || 0)}</p>
+                                        </div>
+                                        <div class="bg-slate-100/90 rounded-xl px-3 py-2 border border-slate-200/80">
+                                            <p class="text-[10px] font-bold uppercase text-slate-500">Saldo Akhir</p>
+                                            <p class="text-xs font-black font-mono tabular-nums mt-0.5 ${endBal < 0 ? "text-rose-600" : "text-slate-900"}">${formatRupiah(endBal)}</p>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                <!-- Isi Tabel Mutasi (Lazy Rendered saat Expanded) -->
+                                <div id="ledger-card-body-${accId}" class="${state.expanded ? "" : "hidden"}">
+                                    ${bodyHtml}
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join("");
+            }
+
             async function fetchLedger() {
+                if (fetchLedgerController) {
+                    fetchLedgerController.abort();
+                }
+                fetchLedgerController = new AbortController();
+                const signal = fetchLedgerController.signal;
+
                 const start = document.getElementById("ledgerStartDate").value;
                 const end = document.getElementById("ledgerEndDate").value;
-                const accId = document.getElementById(
-                    "ledgerAccountSelect",
-                ).value;
-                const container = document.getElementById(
-                    "ledgerCardsContainer",
-                );
+                const accId = document.getElementById("ledgerAccountSelect").value;
+                const container = document.getElementById("ledgerCardsContainer");
 
-                container.innerHTML = `<div class="p-12 text-center text-slate-400 font-mono">Menyusun kartu buku besar...</div>`;
+                container.innerHTML = `
+                    <div class="p-12 text-center text-slate-400 text-xs sm:text-sm font-medium">
+                        <i class="fas fa-circle-notch fa-spin mr-2 text-blue-500"></i>Menyusun kartu buku besar...
+                    </div>
+                `;
 
                 const location = document.getElementById("globalStoreFilter")?.value || "";
                 let url = `${BASE_URL}/api/accounting/ledger?start_date=${start}&end_date=${end}`;
-                if (accId > 0) url += `&account_id=${accId}`;
+                if (Number(accId) > 0) url += `&account_id=${accId}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(url, { signal });
                     if (!res.ok) {
                         const err = await res.json().catch(() => ({}));
+                        ledgerCardsCache = [];
+                        updateLedgerSummaryKPIs([]);
                         container.innerHTML = `<div class="p-12 text-center text-rose-500 font-bold">Gagal memuat buku besar: ${escapeHTML(err.error || "Server error")}</div>`;
                         return;
                     }
 
                     const cards = await res.json();
+                    ledgerCardsCache = Array.isArray(cards) ? cards : [];
 
-                    if (!cards || !Array.isArray(cards) || cards.length === 0) {
-                        container.innerHTML = `<div class="p-12 text-center text-slate-400">Tidak ada data akun buku besar</div>`;
-                        return;
-                    }
+                    // Reset halaman tiap kartu saat data periode/akun baru dimuat; buka otomatis jika hanya 1 akun
+                    const autoExpand = Number(accId) > 0 || ledgerCardsCache.length === 1;
+                    ledgerCardStates = {};
+                    ledgerCardsCache.forEach((c) => {
+                        ledgerCardStates[String(c.account_id)] = {
+                            expanded: autoExpand,
+                            page: 1,
+                            limit: 25,
+                            search: "",
+                            direction: "all",
+                            sort: "asc",
+                        };
+                    });
 
-                    container.innerHTML = cards
-                        .map((card) => {
-                            const year = start
-                                ? new Date(start).getFullYear()
-                                : new Date().getFullYear();
-                            const txRows = (card.transactions || [])
-                                .map(
-                                    (tx, idx) => `
-                        <tr class="hover:bg-slate-50 text-xs font-mono">
-                            <td class="px-4 py-2.5 border-r border-slate-200 text-slate-500 font-semibold">${new Date(tx.date).toLocaleDateString("id-ID", { dateStyle: "medium" })}</td>
-                            <td class="px-4 py-2.5 border-r border-slate-200 font-bold text-slate-700">${escapeHTML(tx.description)}</td>
-                            <td class="px-4 py-2.5 border-r border-slate-200 text-slate-400">${escapeHTML(tx.entry_number || "-")}</td>
-                            <td class="px-4 py-2.5 border-r border-slate-200 text-right font-bold text-slate-800">${tx.debet > 0 ? formatRupiah(tx.debet) : "-"}</td>
-                            <td class="px-4 py-2.5 border-r border-slate-200 text-right font-bold text-slate-800">${tx.kredit > 0 ? formatRupiah(tx.kredit) : "-"}</td>
-                            <td class="px-4 py-2.5 text-right font-extrabold text-blue-600">${formatRupiah(tx.balance || 0)}</td>
-                        </tr>
-                    `,
-                                )
-                                .join("");
-
-                            return `
-                        <div class="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm">
-                            <div class="bg-slate-100 p-3 sm:p-5 border-b-2 border-slate-300">
-                                <div class="text-center font-black tracking-widest text-slate-800 text-xs sm:text-sm mb-2 sm:mb-3 uppercase">
-                                    [ KARTU BUKU BESAR ]
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-xs font-bold text-slate-700 bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200">
-                                    <div>Nama Perkiraan: <span class="text-blue-700 font-black">${escapeHTML(card.account_name)}</span></div>
-                                    <div>No. Perkiraan: <span class="font-mono text-slate-900">${escapeHTML(card.account_code)}</span></div>
-                                    <div class="text-left sm:text-right">Tahun Buku: <span class="text-slate-900 font-extrabold">${year}</span></div>
-                                </div>
-                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-2 px-1 text-xs font-semibold text-slate-500 gap-1">
-                                    <span>Tipe: <b>${card.account_type}</b> • Posisi Normal: <b>${card.normal_position}</b></span>
-                                    <span>Saldo Awal: <b class="text-slate-900 font-mono">${formatRupiah(card.initial_balance || 0)}</b></span>
-                                </div>
-                            </div>
-                            <div class="overflow-x-auto custom-scroll">
-                            <table class="w-full text-left border-collapse min-w-full sm:min-w-[720px]">
-                                <thead class="bg-slate-50 text-[10px] uppercase text-slate-600 font-bold border-b border-slate-300">
-                                    <tr>
-                                        <th class="px-4 py-3 border-r border-slate-200">TANGGAL</th>
-                                        <th class="px-4 py-3 border-r border-slate-200">URAIAN / KETERANGAN</th>
-                                        <th class="px-4 py-3 border-r border-slate-200">NO. BUKTI</th>
-                                        <th class="px-4 py-3 text-right border-r border-slate-200">DEBET</th>
-                                        <th class="px-4 py-3 text-right border-r border-slate-200">KREDIT</th>
-                                        <th class="px-4 py-3 text-right">SALDO AKHIR</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-200 text-slate-700">
-                                    ${txRows.length > 0 ? txRows : `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs italic font-mono">Tidak ada mutasi transaksi pada periode ini</td></tr>`}
-                                </tbody>
-                                <tfoot class="bg-slate-100 font-bold text-xs border-t-2 border-slate-300">
-                                    <tr>
-                                        <td colspan="3" class="px-4 py-3 text-right border-r border-slate-300">JUMLAH MUTASI & SALDO AKHIR</td>
-                                        <td class="px-4 py-3 text-right text-blue-700 font-black font-mono border-r border-slate-300">${formatRupiah(card.total_debet || 0)}</td>
-                                        <td class="px-4 py-3 text-right text-emerald-700 font-black font-mono border-r border-slate-300">${formatRupiah(card.total_kredit || 0)}</td>
-                                        <td class="px-4 py-3 text-right text-slate-900 font-black font-mono text-sm">${formatRupiah(card.ending_balance || 0)}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                            </div>
-                        </div>
-                    `;
-                        })
-                        .join("");
+                    renderLedgerOverview();
                 } catch (e) {
+                    if (e && e.name === "AbortError") return;
                     console.error(e);
                 }
             }

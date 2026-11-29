@@ -13,7 +13,7 @@
         <link rel="icon" type="image/svg+xml" href="logo.svg" />
         <title>Master Product - SmartPOS</title>
         <script src="vendor/tailwindcss.js"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
         <script src="vendor/sweetalert2.all.min.js"></script>
         <script defer src="vendor/alpine.min.js"></script>
         <script src="spa-router.js"></script>
@@ -194,6 +194,27 @@
                 #stockCardModal table th {
                     padding: 0.35rem 0.5rem !important;
                     font-size: 0.65rem !important;
+                }
+
+                /* Modal Galeri Foto Produk (Mobile Compact) */
+                #productGalleryModal #galleryUploadLocation {
+                    height: 2.15rem !important;
+                    min-height: 2.15rem !important;
+                    font-size: 0.72rem !important;
+                    padding: 0.25rem 0.6rem !important;
+                    border-radius: 0.65rem !important;
+                }
+                #productGalleryModal #galleryUploadBtn {
+                    height: 2.15rem !important;
+                    min-height: 2.15rem !important;
+                    font-size: 0.72rem !important;
+                    padding: 0 0.75rem !important;
+                    border-radius: 0.65rem !important;
+                }
+                #productGalleryModal .gallery-loc-btn {
+                    padding: 0.35rem 0.65rem !important;
+                    font-size: 0.68rem !important;
+                    border-radius: 0.6rem !important;
                 }
 
                 /* Pagination Mobile */
@@ -397,25 +418,128 @@
                 </div>
             </div>
 
+            <!-- SUB-TAB NAVIGASI MASTER PRODUK (DAFTAR PRODUK & REQUEST EDIT) -->
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6"
+            >
+                <div
+                    class="inline-flex items-center p-1 sm:p-1.5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs w-full sm:w-auto"
+                    role="tablist"
+                >
+                    <button
+                        type="button"
+                        id="tabBtnProducts"
+                        onclick="switchProductSubTab('products')"
+                        class="flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm cursor-pointer"
+                    >
+                        <i class="fas fa-boxes-stacked text-xs"></i>
+                        <span>Daftar Produk</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="tabBtnEditRequests"
+                        onclick="switchProductSubTab('edit-requests')"
+                        class="flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                        <i class="fas fa-file-signature text-xs"></i>
+                        <span>Request Edit</span>
+                        <span
+                            id="pendingEditReqBadge"
+                            class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shadow-2xs animate-pulse"
+                            >0</span
+                        >
+                    </button>
+                </div>
+
+                <div
+                    id="editModeRoleBadge"
+                    class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border bg-slate-50 text-slate-600 border-slate-200 shrink-0"
+                >
+                    <i class="fas fa-shield-halved text-slate-400"></i>
+                    <span id="editModeRoleText">Memuat hak akses...</span>
+                </div>
+            </div>
+
+            <!-- SUB-HALAMAN 1: DAFTAR PRODUK -->
+            <div id="productsListTabView">
             <!-- MAIN TABLE CARD -->
             <div
                 class="bg-white rounded-xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden animate-fade-in"
             >
                 <!-- Toolbar Table -->
                 <div
-                    class="p-2.5 sm:p-8 border-b border-slate-50 flex flex-col sm:flex-row gap-2.5 sm:gap-4"
+                    class="p-2.5 sm:p-8 border-b border-slate-100 space-y-3"
                 >
-                    <div class="relative flex-1">
-                        <i
-                            class="fas fa-search absolute left-3.5 sm:left-5 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm"
-                        ></i>
-                        <input
-                            type="text"
-                            id="searchInput"
-                            onkeyup="debounceSearch()"
-                            placeholder="Cari nama atau kode produk..."
-                            class="w-full pl-9 sm:pl-12 pr-4 sm:pr-6 py-2 sm:py-4 bg-slate-50 border border-slate-100 rounded-xl sm:rounded-[1.25rem] outline-none focus:border-blue-400 focus:bg-white transition-all text-xs sm:text-sm font-medium placeholder:text-slate-400 placeholder:text-xs sm:placeholder:text-sm"
-                        />
+                    <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-4">
+                        <div class="relative flex-1">
+                            <i
+                                class="fas fa-search absolute left-3.5 sm:left-5 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm"
+                            ></i>
+                            <input
+                                type="text"
+                                id="searchInput"
+                                onkeyup="debounceSearch()"
+                                placeholder="Cari nama atau kode produk..."
+                                class="w-full pl-9 sm:pl-12 pr-4 sm:pr-6 py-2 sm:py-4 bg-slate-50 border border-slate-100 rounded-xl sm:rounded-[1.25rem] outline-none focus:border-blue-400 focus:bg-white transition-all text-xs sm:text-sm font-medium placeholder:text-slate-400 placeholder:text-xs sm:placeholder:text-sm"
+                            />
+                        </div>
+                        <div class="relative sm:w-64 shrink-0">
+                            <i
+                                class="fas fa-store absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-blue-500 text-xs sm:text-sm pointer-events-none"
+                            ></i>
+                            <select
+                                id="locationFilter"
+                                onchange="setProductLocationFilter(this.value)"
+                                class="w-full pl-9 sm:pl-11 pr-8 py-2 sm:py-4 bg-slate-50 border border-slate-200/80 rounded-xl sm:rounded-[1.25rem] outline-none focus:border-blue-400 focus:bg-white transition-all text-xs sm:text-sm font-bold text-slate-700 cursor-pointer"
+                            >
+                                <option value="">Semua Lokasi (Global)</option>
+                                <option value="Toko Utama">Toko Utama</option>
+                                <option value="Toko Sudirman">Toko Sudirman</option>
+                                <option value="Toko Paye">Toko Paye</option>
+                                <option value="Gudang Karangsokong">Gudang Karangsokong</option>
+                                <option value="Gudang BTN">Gudang BTN</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Filter Pills Lokasi Resmi -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto custom-scroll pb-0.5">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+                            <i class="fas fa-filter mr-1"></i>Lokasi:
+                        </span>
+                        <button type="button" onclick="setProductLocationFilter('')" data-loc-pill="" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all shrink-0 cursor-pointer bg-blue-600 text-white shadow-xs">
+                            Semua Lokasi
+                        </button>
+                        <button type="button" onclick="setProductLocationFilter('Toko Utama')" data-loc-pill="Toko Utama" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-store text-[10px] mr-1"></i>Toko Utama
+                        </button>
+                        <button type="button" onclick="setProductLocationFilter('Toko Sudirman')" data-loc-pill="Toko Sudirman" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-store text-[10px] mr-1"></i>Toko Sudirman
+                        </button>
+                        <button type="button" onclick="setProductLocationFilter('Toko Paye')" data-loc-pill="Toko Paye" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-store text-[10px] mr-1"></i>Toko Paye
+                        </button>
+                        <button type="button" onclick="setProductLocationFilter('Gudang Karangsokong')" data-loc-pill="Gudang Karangsokong" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-purple-700">
+                            <i class="fas fa-warehouse text-[10px] mr-1"></i>GDG Karangsokong
+                        </button>
+                        <button type="button" onclick="setProductLocationFilter('Gudang BTN')" data-loc-pill="Gudang BTN" class="product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-purple-700">
+                            <i class="fas fa-warehouse text-[10px] mr-1"></i>GDG BTN
+                        </button>
+                    </div>
+
+                    <!-- Banner Info Aktif Filter Lokasi -->
+                    <div id="activeLocationBanner" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-xs text-blue-800">
+                        <div class="flex items-center gap-2 font-semibold">
+                            <i class="fas fa-check-circle text-blue-600"></i>
+                            <span>
+                                Menampilkan produk yang dimiliki (<strong class="font-extrabold">stok &gt; 0</strong>) di
+                                <strong id="activeLocationName" class="font-extrabold text-blue-900"></strong>
+                                <span class="text-blue-600/80 hidden sm:inline">• Produk stok 0 atau minus tidak ditampilkan</span>
+                            </span>
+                        </div>
+                        <button type="button" onclick="setProductLocationFilter('')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-extrabold transition-all cursor-pointer">
+                            <i class="fas fa-times mr-1"></i>Reset
+                        </button>
                     </div>
                 </div>
 
@@ -487,10 +611,135 @@
                             class="font-bold text-slate-800 text-sm sm:text-base"
                             >0</span
                         >
-                        produk
+                        <span id="countLocationSuffix">produk</span>
                     </p>
                     <div id="paginationControls" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
                         <!-- Pagination buttons -->
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- SUB-HALAMAN 2: REQUEST EDIT PRODUK & APPROVAL WORKFLOW -->
+            <div id="editRequestsTabView" class="hidden space-y-4 sm:space-y-6 animate-fade-in">
+                <!-- 4 KPI FILTER CARDS INTERAKTIF -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                    <button
+                        type="button"
+                        onclick="filterEditRequestsByStatus('Pending')"
+                        data-req-kpi="Pending"
+                        class="edit-req-kpi-card text-left bg-white p-3.5 sm:p-5 rounded-2xl border-2 border-amber-400 ring-2 ring-amber-100 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                    >
+                        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-600">Menunggu Approval</span>
+                            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fas fa-hourglass-half"></i>
+                            </span>
+                        </div>
+                        <div id="kpiEditPending" class="text-xl sm:text-3xl font-black text-slate-800">0</div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium">Perlu verifikasi Admin</p>
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="filterEditRequestsByStatus('Approved')"
+                        data-req-kpi="Approved"
+                        class="edit-req-kpi-card text-left bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                    >
+                        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-600">Disetujui</span>
+                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fas fa-check-circle"></i>
+                            </span>
+                        </div>
+                        <div id="kpiEditApproved" class="text-xl sm:text-3xl font-black text-slate-800">0</div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium">Termasuk Auto-Approve</p>
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="filterEditRequestsByStatus('Rejected')"
+                        data-req-kpi="Rejected"
+                        class="edit-req-kpi-card text-left bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                    >
+                        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-600">Ditolak</span>
+                            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fas fa-times-circle"></i>
+                            </span>
+                        </div>
+                        <div id="kpiEditRejected" class="text-xl sm:text-3xl font-black text-slate-800">0</div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium">Tidak diterapkan ke produk</p>
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="filterEditRequestsByStatus('all')"
+                        data-req-kpi="all"
+                        class="edit-req-kpi-card text-left bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                    >
+                        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-blue-600">Semua Riwayat</span>
+                            <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fas fa-layer-group"></i>
+                            </span>
+                        </div>
+                        <div id="kpiEditTotal" class="text-xl sm:text-3xl font-black text-slate-800">0</div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium">Seluruh aktivitas edit</p>
+                    </button>
+                </div>
+
+                <!-- CONTAINER UTAMA REQUEST EDIT -->
+                <div class="bg-white rounded-xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+                    <!-- Toolbar Pencarian & Filter -->
+                    <div class="p-3 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3 bg-slate-50/40">
+                        <div class="relative flex-1">
+                            <i class="fas fa-search absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm"></i>
+                            <input
+                                type="text"
+                                id="editReqSearchInput"
+                                onkeyup="debounceEditReqSearch()"
+                                placeholder="Cari nomor request, nama/kode produk, pengaju, atau approver..."
+                                class="w-full pl-9 sm:pl-11 pr-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all text-xs sm:text-sm font-medium placeholder:text-slate-400"
+                            />
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                id="editReqMineToggle"
+                                onclick="toggleEditReqMineOnly()"
+                                class="flex-1 md:flex-none px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                title="Tampilkan hanya request yang Anda ajukan"
+                            >
+                                <i class="fas fa-user-check text-[11px]"></i>
+                                <span>Request Saya</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="fetchEditRequests()"
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 text-slate-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                title="Muat ulang daftar request"
+                            >
+                                <i class="fas fa-sync-alt text-[11px]"></i>
+                                <span class="hidden sm:inline">Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kartu Request Edit -->
+                    <div id="editRequestsListContainer" class="p-3 sm:p-6 space-y-3 sm:space-y-4">
+                        <div class="py-16 text-center text-slate-400">
+                            <i class="fas fa-spinner fa-spin text-2xl text-blue-500 mb-2"></i>
+                            <p class="text-xs sm:text-sm font-semibold">Memuat daftar request edit produk...</p>
+                        </div>
+                    </div>
+
+                    <!-- Pagination Request Edit -->
+                    <div class="p-3 sm:p-6 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <p class="text-slate-500 text-xs sm:text-sm">
+                            Menampilkan <span id="editReqCountInfo" class="font-bold text-slate-800">0</span> pengajuan
+                        </p>
+                        <div id="editReqPaginationControls" class="flex flex-wrap justify-center gap-1.5"></div>
                     </div>
                 </div>
             </div>
@@ -526,6 +775,33 @@
                     class="p-3.5 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-6 overflow-y-auto custom-scroll"
                 >
                     <input type="hidden" id="productId" />
+
+                    <!-- BANNER MODE EDIT / APPROVAL -->
+                    <div
+                        id="productEditModeBanner"
+                        class="hidden col-span-1 sm:col-span-2 rounded-2xl p-3 sm:p-4 border flex items-start gap-3"
+                    >
+                        <div
+                            id="productEditModeIcon"
+                            class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm"
+                        >
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p
+                                id="productEditModeTitle"
+                                class="text-xs sm:text-sm font-extrabold leading-snug"
+                            >
+                                Mode Request Edit Produk
+                            </p>
+                            <p
+                                id="productEditModeDesc"
+                                class="text-[11px] sm:text-xs mt-0.5 leading-relaxed opacity-90"
+                            >
+                                Perubahan akan diajukan ke Admin / Super Admin untuk diverifikasi terlebih dahulu.
+                            </p>
+                        </div>
+                    </div>
 
                     <div class="col-span-1">
                         <label
@@ -638,18 +914,87 @@
                         />
                     </div>
 
-                    <!-- KOLOM BARU: SALDO -->
+                    <!-- KOLOM STOK GLOBAL -->
                     <div class="col-span-1">
                         <label
                             class="block text-[11px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-wider"
-                            >Saldo / Stok Awal</label
+                            >Stok Global (Master)</label
                         >
                         <input
                             type="number"
                             step="any"
                             id="saldo"
-                            class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none focus:border-blue-400 font-bold"
+                            class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none focus:border-blue-400 font-bold transition-all"
                         />
+                        <p
+                            id="globalStockSyncHint"
+                            class="hidden text-[10px] font-bold mt-1.5 ml-1 text-slate-400 leading-snug"
+                        >
+                            Mengubah Stok Global tidak mengubah stok per toko/gudang.
+                        </p>
+                    </div>
+
+                    <!-- SEKSI UPDATE STOK PER TOKO & GUDANG (5 LOKASI RESMI) -->
+                    <div
+                        id="locationStocksSection"
+                        class="hidden col-span-1 sm:col-span-2 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:p-4 space-y-3"
+                    >
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                    <i class="fas fa-warehouse text-blue-500"></i>
+                                    Stok Per Toko &amp; Gudang (5 Lokasi Resmi)
+                                </h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                                    Ubah stok toko/gudang → <strong>Stok Global otomatis mengikuti penambahan/pengurangan qty</strong>.
+                                </p>
+                            </div>
+                            <span
+                                id="locationStockScopeBadge"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-black border self-start sm:self-center shrink-0"
+                            ></span>
+                        </div>
+                        <div
+                            id="modalLocationStocksGrid"
+                            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+                        ></div>
+                    </div>
+
+                    <!-- ALASAN PERUBAHAN (MUNCUL SAAT EDIT / REQUEST EDIT) -->
+                    <div id="editReasonWrapper" class="hidden col-span-1 sm:col-span-2">
+                        <label
+                            class="block text-[11px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-wider"
+                            >Alasan / Catatan Perubahan <span class="text-slate-300 font-semibold normal-case">(Opsional, membantu Admin memverifikasi)</span></label
+                        >
+                        <textarea
+                            id="editReasonInput"
+                            rows="2"
+                            placeholder="Contoh: Penyesuaian harga jual sesuai katalog terbaru / koreksi salah ketik nama produk"
+                            class="w-full bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl outline-none focus:border-blue-400 focus:bg-white font-semibold text-xs sm:text-sm text-slate-700 resize-none"
+                        ></textarea>
+                    </div>
+
+                    <!-- LIVE PREVIEW PERUBAHAN (BEFORE -> AFTER) -->
+                    <div
+                        id="editLiveDiffBox"
+                        class="hidden col-span-1 sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 sm:p-4"
+                    >
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                <i class="fas fa-code-compare text-blue-500"></i>
+                                Ringkasan Perubahan (Live)
+                            </span>
+                            <span
+                                id="editLiveDiffCount"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600"
+                                >0 Perubahan</span
+                            >
+                        </div>
+                        <div id="editLiveDiffList" class="space-y-1.5 text-xs">
+                            <p class="text-slate-400 italic text-[11px]">
+                                Ubah minimal 1 kolom di atas untuk melihat perbandingan sebelum & sesudah.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="col-span-1 sm:col-span-2 pt-2 sm:pt-4">
@@ -719,10 +1064,12 @@
                                     id="stockLocationFilter"
                                     class="w-full bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg text-xs font-semibold sm:font-bold text-slate-700 outline-none focus:border-emerald-500 cursor-pointer h-[2.1rem] sm:h-auto"
                                 >
-                                    <option value="Semua Toko">🌐 Semua Toko</option>
+                                    <option value="Semua Toko">🌐 Semua Lokasi (Global)</option>
                                     <option value="Toko Utama">🏬 Toko Utama</option>
                                     <option value="Toko Sudirman">🏬 Toko Sudirman</option>
                                     <option value="Toko Paye">🏬 Toko Paye</option>
+                                    <option value="Gudang Karangsokong">📦 Gudang Karangsokong</option>
+                                    <option value="Gudang BTN">📦 Gudang BTN</option>
                                 </select>
                             </div>
                             <button
@@ -993,9 +1340,35 @@
             let searchTimer;
             let canAddProduct = false;
             let canEditProduct = false;
+            let canDirectEditProduct = false;
+            let canRequestEditProduct = false;
+            let canApproveEditRequest = false;
+            let canUploadGalleryImage = false;
             let canDeleteProduct = false;
             let isSuperSubKasir = false;
             let isPageInitialized = false;
+            let currentUserData = null;
+
+            // State Sub-Halaman Request Edit Produk
+            let activeProductSubTab = "products";
+            let editReqPage = 1;
+            const editReqLimit = 10;
+            let editReqStatusFilter = "Pending";
+            let editReqMineOnly = false;
+            let editReqSearchTimer = null;
+            let editReqAbortController = null;
+            let currentEditOriginalSnapshot = null;
+            const OFFICIAL_STOCK_LOCATIONS = [
+                { name: "Toko Utama", type: "toko", short: "Toko Utama" },
+                { name: "Toko Sudirman", type: "toko", short: "Toko Sudirman" },
+                { name: "Toko Paye", type: "toko", short: "Toko Paye" },
+                { name: "Gudang Karangsokong", type: "gudang", short: "Gudang Karangsokong" },
+                { name: "Gudang BTN", type: "gudang", short: "Gudang BTN" },
+            ];
+            let currentEditLocationStocks = {};
+            let currentOriginalLocationStocks = {};
+            let globalStockManualEdited = false;
+            let globalStockManualBase = 0;
 
             // ==========================================
             // REAL-TIME STOCK SYNCHRONIZATION VIA SSE
@@ -1047,6 +1420,43 @@
                         }
                     });
 
+                    stockSSE.addEventListener("edit_request_created", function (e) {
+                        try {
+                            const data = JSON.parse(e.data || "{}");
+                            fetchEditRequestsSummaryOnly();
+                            if (activeProductSubTab === "edit-requests") {
+                                fetchEditRequests();
+                            }
+                            if (canApproveEditRequest && typeof Swal !== "undefined") {
+                                const requester = data.requested_by_name || "Staf";
+                                const prodName = data.product_nama || "Produk";
+                                Swal.fire({
+                                    toast: true,
+                                    position: "top-end",
+                                    icon: "info",
+                                    title: `Request Edit Baru`,
+                                    text: `${requester} mengajukan edit pada ${prodName}`,
+                                    showConfirmButton: false,
+                                    timer: 4500,
+                                    timerProgressBar: true,
+                                });
+                            }
+                        } catch (err) {
+                            console.error("Error parsing edit_request_created:", err);
+                        }
+                    });
+
+                    stockSSE.addEventListener("edit_request_updated", function (e) {
+                        try {
+                            fetchEditRequestsSummaryOnly();
+                            if (activeProductSubTab === "edit-requests") {
+                                fetchEditRequests();
+                            }
+                        } catch (err) {
+                            console.error("Error parsing edit_request_updated:", err);
+                        }
+                    });
+
                     stockSSE.onerror = function () {
                         if (badge) {
                             badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200";
@@ -1062,11 +1472,24 @@
                 if (!data || !data.product_id) return;
                 const rawLoc = data.location || "";
                 const locClean = rawLoc.replace(/^Toko\s+/i, "");
+                const newQty = Number(data.saldo_after ?? data.new_saldo ?? 0);
+                const activeLoc = getSelectedProductLocation();
+                if (activeLoc && rawLoc.toLowerCase() === activeLoc.toLowerCase()) {
+                    // Jika stok di lokasi terfilter berubah menjadi <= 0 atau ada item baru masuk > 0, sinkronkan daftar
+                    const rowExists = Boolean(document.querySelector(`tr[data-product-id="${data.product_id}"]`));
+                    if ((rowExists && newQty <= 0) || (!rowExists && newQty > 0)) {
+                        fetchProducts();
+                        return;
+                    }
+                    const primaryLocEl = document.getElementById(`filteredLocStock_${data.product_id}`);
+                    if (primaryLocEl) {
+                        primaryLocEl.innerText = `${newQty} Unit`;
+                    }
+                }
                 const span =
                     document.querySelector(`span[data-loc-prod="${data.product_id}_${rawLoc}"]`) ||
                     document.querySelector(`span[data-loc-prod="${data.product_id}_${locClean}"]`);
                 if (span) {
-                    const newQty = Number(data.saldo_after ?? data.new_saldo ?? 0);
                     const isGudang = rawLoc.toLowerCase().includes("gudang");
                     span.innerText = newQty;
                     span.className = `ml-1 ${newQty > 0 ? (isGudang ? "text-purple-700 font-black" : "text-blue-600 font-black") : "text-slate-400"}`;
@@ -1081,6 +1504,11 @@
                     fetchProductsController = null;
                 }
                 clearTimeout(searchTimer);
+                clearTimeout(editReqSearchTimer);
+                if (editReqAbortController) {
+                    try { editReqAbortController.abort(); } catch (_) {}
+                    editReqAbortController = null;
+                }
                 closeStockSSE();
             });
 
@@ -1091,6 +1519,13 @@
                 initStockSSE();
                 fetchProducts();
                 loadResources();
+                bindProductFormDiffListeners();
+                fetchEditRequestsSummaryOnly();
+
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get("tab") === "edit-requests" || window.location.hash === "#edit-requests") {
+                    switchProductSubTab("edit-requests");
+                }
             }
 
             window.onload = () => {
@@ -1124,8 +1559,63 @@
                 }
             }
 
-            // 2. FETCH PRODUCTS (FIXED DATA MAPPING & VARIABLE SCOPE)
+            // 2. FETCH PRODUCTS (DENGAN FILTER LOKASI RESMI STOK > 0)
             var fetchProductsController = null;
+
+            function getSelectedProductLocation() {
+                const el = document.getElementById("locationFilter");
+                return el ? String(el.value || "").trim() : "";
+            }
+
+            function updateLocationFilterUI(locVal) {
+                const selectEl = document.getElementById("locationFilter");
+                if (selectEl && selectEl.value !== locVal) {
+                    selectEl.value = locVal;
+                }
+
+                const isGudangActive = locVal.toLowerCase().includes("gudang");
+                document.querySelectorAll(".product-loc-pill").forEach((btn) => {
+                    const pillVal = btn.getAttribute("data-loc-pill") || "";
+                    const isSelected = pillVal === locVal;
+                    const pillIsGudang = pillVal.toLowerCase().includes("gudang");
+                    if (isSelected) {
+                        btn.className = pillIsGudang
+                            ? "product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all shrink-0 cursor-pointer bg-purple-600 text-white shadow-xs"
+                            : "product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all shrink-0 cursor-pointer bg-blue-600 text-white shadow-xs";
+                    } else {
+                        btn.className = pillIsGudang
+                            ? "product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-purple-700"
+                            : "product-loc-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all shrink-0 cursor-pointer bg-slate-50 text-slate-600 border border-slate-200 hover:bg-blue-50 hover:text-blue-700";
+                    }
+                });
+
+                const banner = document.getElementById("activeLocationBanner");
+                const bannerName = document.getElementById("activeLocationName");
+                const suffixEl = document.getElementById("countLocationSuffix");
+                if (banner && bannerName) {
+                    if (locVal) {
+                        bannerName.innerText = locVal;
+                        banner.className = isGudangActive
+                            ? "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-purple-50/80 border border-purple-200/80 text-xs text-purple-900"
+                            : "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-xs text-blue-800";
+                    } else {
+                        banner.classList.add("hidden");
+                    }
+                }
+                if (suffixEl) {
+                    suffixEl.innerText = locVal
+                        ? `produk tersedia (stok > 0) di ${locVal}`
+                        : "produk";
+                }
+            }
+
+            function setProductLocationFilter(locVal) {
+                const cleanLoc = String(locVal || "").trim();
+                updateLocationFilterUI(cleanLoc);
+                currentPage = 1;
+                fetchProducts();
+            }
+
             async function fetchProducts() {
                 if (fetchProductsController) {
                     try { fetchProductsController.abort(); } catch (_) {}
@@ -1133,27 +1623,79 @@
                 fetchProductsController = new AbortController();
                 const searchInput = document.getElementById("searchInput");
                 const search = (searchInput ? searchInput.value : "").trim();
+                const selectedLocation = getSelectedProductLocation();
                 const tbody = document.getElementById("productTableBody");
                 if (!tbody) return;
 
+                updateLocationFilterUI(selectedLocation);
+
+                let apiUrl = `${BASE_URL}/api/products?page=${currentPage}&search=${encodeURIComponent(search)}&limit=${limit}`;
+                if (selectedLocation) {
+                    apiUrl += `&location=${encodeURIComponent(selectedLocation)}`;
+                }
+
                 try {
-                    const res = await fetch(
-                        `${BASE_URL}/api/products?page=${currentPage}&search=${encodeURIComponent(search)}&limit=${limit}`,
-                        { signal: fetchProductsController.signal }
-                    );
+                    const res = await fetch(apiUrl, {
+                        signal: fetchProductsController.signal,
+                    });
                     const result = await res.json();
 
+                    if (!res.ok) {
+                        throw new Error(result.error || result.message || "Gagal mengambil data produk");
+                    }
+
                     // Fix: Mendukung format { data: [], total: 0 } atau Array langsung
-                    const products = Array.isArray(result)
+                    const rawProducts = Array.isArray(result)
                         ? result
                         : result.data || [];
-                    const total =
-                        result.total !== undefined
+                    const serverAppliedLocationFilter =
+                        !selectedLocation ||
+                        (typeof result.location === "string" &&
+                            result.location.trim().toLowerCase() === selectedLocation.toLowerCase());
+
+                    // Pengaman: pastikan saat filter lokasi aktif hanya produk dengan qty > 0 di lokasi terpilih yang dirender
+                    const products = selectedLocation
+                        ? rawProducts.filter((p) => {
+                              const stList = p.Stocks || p.stocks || [];
+                              const match = stList.find(
+                                  (s) =>
+                                      String(s.Location || s.location || "")
+                                          .trim()
+                                          .toLowerCase() ===
+                                      selectedLocation.toLowerCase(),
+                              );
+                              const q = match
+                                  ? Number(match.Saldo !== undefined ? match.Saldo : match.saldo || 0)
+                                  : 0;
+                              return q > 0;
+                          })
+                        : rawProducts;
+
+                    const total = serverAppliedLocationFilter
+                        ? result.total !== undefined
                             ? result.total
-                            : products.length;
+                            : products.length
+                        : products.length;
+
+                    if (selectedLocation && !serverAppliedLocationFilter) {
+                        const banner = document.getElementById("activeLocationBanner");
+                        if (banner) {
+                            banner.className =
+                                "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900";
+                            const nameEl = document.getElementById("activeLocationName");
+                            if (nameEl) {
+                                nameEl.innerText = `${selectedLocation} (⚠️ Server backend perlu direstart agar filter lokasi aktif penuh)`;
+                            }
+                        }
+                    }
 
                     if (products.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="5" class="px-8 py-20 text-center text-slate-400">Data tidak ditemukan</td></tr>`;
+                        const emptyMsg = selectedLocation
+                            ? !serverAppliedLocationFilter
+                                ? `Server backend belum menjalankan filter lokasi terbaru. Restart backend lalu muat ulang halaman untuk melihat produk stok &gt; 0 di <strong>${escapeHTML(selectedLocation)}</strong>.`
+                                : `Tidak ada produk yang dimiliki (stok &gt; 0) di <strong>${escapeHTML(selectedLocation)}</strong>${search ? ` untuk pencarian "${escapeHTML(search)}"` : ""}.`
+                            : "Data tidak ditemukan";
+                        tbody.innerHTML = `<tr><td colspan="5" class="px-8 py-20 text-center text-slate-400">${emptyMsg}</td></tr>`;
                         const countEl = document.getElementById("countInfo");
                         if (countEl) countEl.innerText = "0";
                         renderPagination(0);
@@ -1165,8 +1707,33 @@
                             const pId = p.ID || p.id;
                             const pName = p.Nama || p.nama || "-";
                             const pKode = p.Kode || p.kode || "-";
-                            const stocks = p.Stocks || p.stocks || [];
+                            const stocks = (p.Stocks || p.stocks || []).slice();
                             const images = p.Images || p.images || [];
+                            const globalSaldo = p.Saldo !== undefined ? p.Saldo : p.saldo !== undefined ? p.saldo : 0;
+
+                            let matchedLocStock = null;
+                            if (selectedLocation) {
+                                matchedLocStock = stocks.find(
+                                    (s) =>
+                                        String(s.Location || s.location || "")
+                                            .trim()
+                                            .toLowerCase() ===
+                                        selectedLocation.toLowerCase(),
+                                );
+                                // Urutkan lokasi yang sedang difilter ke posisi paling depan
+                                stocks.sort((a, b) => {
+                                    const aMatch =
+                                        String(a.Location || a.location || "").trim().toLowerCase() ===
+                                        selectedLocation.toLowerCase();
+                                    const bMatch =
+                                        String(b.Location || b.location || "").trim().toLowerCase() ===
+                                        selectedLocation.toLowerCase();
+                                    if (aMatch && !bMatch) return -1;
+                                    if (!aMatch && bMatch) return 1;
+                                    return 0;
+                                });
+                            }
+
                             let badgesHTML = "";
                             if (stocks.length > 0) {
                                 badgesHTML = `<div class="flex flex-wrap gap-1 mt-1.5">${stocks
@@ -1180,13 +1747,43 @@
                                                 : s.saldo !== undefined
                                                   ? s.saldo
                                                   : 0;
-                                        const badgeStyle = isGudang
-                                            ? "bg-purple-50 text-purple-700 border-purple-200"
-                                            : "bg-slate-50 text-slate-700 border-slate-200";
-                                        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeStyle}" title="${escapeHTML(rawLoc)}">${escapeHTML(shortLoc)}: <span data-loc-prod="${pId}_${escapeHTML(rawLoc)}" class="ml-1 ${qty > 0 ? (isGudang ? "text-purple-700 font-black" : "text-blue-600 font-black") : "text-slate-400"}">${qty}</span></span>`;
+                                        const isActiveLoc =
+                                            selectedLocation &&
+                                            rawLoc.trim().toLowerCase() === selectedLocation.toLowerCase();
+                                        const badgeStyle = isActiveLoc
+                                            ? isGudang
+                                                ? "bg-purple-600 text-white border-purple-700 shadow-2xs"
+                                                : "bg-blue-600 text-white border-blue-700 shadow-2xs"
+                                            : isGudang
+                                              ? "bg-purple-50 text-purple-700 border-purple-200"
+                                              : "bg-slate-50 text-slate-700 border-slate-200";
+                                        const qtyClass = isActiveLoc
+                                            ? "ml-1 font-black text-white"
+                                            : `ml-1 ${qty > 0 ? (isGudang ? "text-purple-700 font-black" : "text-blue-600 font-black") : "text-slate-400"}`;
+                                        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeStyle}" title="${escapeHTML(rawLoc)}">${escapeHTML(shortLoc)}: <span data-loc-prod="${pId}_${escapeHTML(rawLoc)}" class="${qtyClass}">${qty}</span></span>`;
                                     })
                                     .join("")}</div>`;
                             }
+
+                            let primaryStockHTML = `<span id="totalStock_${pId}" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold">${globalSaldo} Unit</span>`;
+                            if (selectedLocation && matchedLocStock) {
+                                const locQty =
+                                    matchedLocStock.Saldo !== undefined
+                                        ? matchedLocStock.Saldo
+                                        : matchedLocStock.saldo || 0;
+                                const shortSel = selectedLocation.replace(/^Toko\s+/i, "").replace(/^Gudang\s+/i, "GDG ");
+                                const isSelGudang = selectedLocation.toLowerCase().includes("gudang");
+                                const primaryCls = isSelGudang
+                                    ? "bg-purple-100 text-purple-800 border border-purple-200"
+                                    : "bg-emerald-50 text-emerald-700 border border-emerald-200";
+                                primaryStockHTML = `
+                                    <div class="flex items-center flex-wrap gap-1.5">
+                                        <span id="filteredLocStock_${pId}" class="px-2.5 py-1 ${primaryCls} rounded-lg text-xs font-extrabold">${escapeHTML(shortSel)}: ${locQty} Unit</span>
+                                        <span id="totalStock_${pId}" class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md text-[10px] font-bold" title="Total Stok Global">Global: ${globalSaldo}</span>
+                                    </div>
+                                `;
+                            }
+
                             return `
             <tr class="hover:bg-slate-50/50 transition-colors" data-product-id="${pId}">
                 <td class="px-3.5 py-3 sm:px-6 sm:py-4 min-w-[160px]">
@@ -1200,7 +1797,7 @@
                     Rp ${parseFloat(p.HJual || p.Hjual || p.hjual || 0).toLocaleString("id-ID")}
                 </td>
                 <td class="px-3.5 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
-                    <span id="totalStock_${pId}" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold">${p.Saldo || p.saldo || 0} Unit</span>
+                    ${primaryStockHTML}
                     ${badgesHTML}
                 </td>
                 <td class="px-3.5 py-3 sm:px-6 sm:py-4 text-right whitespace-nowrap">
@@ -1208,9 +1805,9 @@
                         <button onclick="openProductGalleryModal('${pId}', '${encodeURIComponent(pName)}', '${encodeURIComponent(pKode)}')" class="text-blue-500 hover:text-blue-700 mx-1.5 transition-colors" title="Kelola & Lihat Galeri Foto Produk (Multi-Foto per Lokasi)"><i class="fas fa-camera"></i></button>
                         <button onclick="openStockCardModal('${pId}', '${encodeURIComponent(pName)}', '${encodeURIComponent(pKode)}')" class="text-amber-500 hover:text-amber-700 mx-1.5 transition-colors" title="Lihat Kartu Stok / Audit Trail"><i class="fas fa-history"></i></button>
                         ${
-                            canEditProduct
+                            canDirectEditProduct
                                 ? `
-                        <button onclick="editProduct('${pId}')" class="text-blue-500 hover:text-blue-700 mx-1.5 transition-colors" title="Edit Produk"><i class="fas fa-edit"></i></button>
+                        <button onclick="editProduct('${pId}')" class="text-blue-500 hover:text-blue-700 mx-1.5 transition-colors" title="Edit Produk (Auto-Approve)"><i class="fas fa-edit"></i></button>
                         ${
                             canDeleteProduct
                                 ? `<button onclick="deleteProduct('${pId}')" class="text-red-400 hover:text-red-600 mx-1.5 transition-colors" title="Hapus Produk"><i class="fas fa-trash"></i></button>`
@@ -1218,11 +1815,11 @@
                         }
                         `
                                 : `
-                        <button onclick="editProduct('${pId}')" class="text-blue-500 hover:text-blue-700 mx-1.5 transition-colors" title="Lihat Detail Produk"><i class="fas fa-eye"></i></button>
+                        <button onclick="editProduct('${pId}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold mx-1 transition-all cursor-pointer" title="Ajukan Request Edit Produk (Perlu Approval Admin)"><i class="fas fa-file-signature text-[10px]"></i><span>Ajukan Edit</span></button>
                         `
                         }
                     </div>
-                    <button type="button" onclick="openProductActionMenu('${pId}', '${encodeURIComponent(pName)}', '${encodeURIComponent(pKode)}', ${!canEditProduct}, ${canDeleteProduct})" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
+                    <button type="button" onclick="openProductActionMenu('${pId}', '${encodeURIComponent(pName)}', '${encodeURIComponent(pKode)}', ${!canDirectEditProduct}, ${canDeleteProduct})" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
                         <i class="fas fa-ellipsis-v text-[10px]"></i> Aksi
                     </button>
                 </td>
@@ -1295,7 +1892,382 @@
                 }, 500);
             }
 
-            // 4. MODAL & SUBMIT (Tetap seperti kode Anda)
+            // 4. MODAL, LIVE DIFF & SUBMIT (Dukungan Auto-Approve & Request Edit Workflow)
+            function getSelectedOptionLabel(selectId) {
+                const el = document.getElementById(selectId);
+                if (!el || el.selectedIndex < 0) return "-";
+                const opt = el.options[el.selectedIndex];
+                return opt ? (opt.text || "-").trim() : "-";
+            }
+
+            function formatRpSimple(val) {
+                const n = Number(val || 0);
+                return "Rp " + Math.round(n).toLocaleString("id-ID");
+            }
+
+            function normalizeClientStockLocation(loc) {
+                const raw = String(loc || "").trim();
+                if (!raw) return "Toko Utama";
+                const low = raw.toLowerCase();
+                if (low === "pusat" || low === "utama" || low === "toko utama") return "Toko Utama";
+                if (low === "sudirman" || low === "toko sudirman") return "Toko Sudirman";
+                if (low === "paye" || low === "toko paye") return "Toko Paye";
+                if (low === "karangsokong" || low === "gudang karangsokong") return "Gudang Karangsokong";
+                if (low === "btn" || low === "gudang btn") return "Gudang BTN";
+                return raw;
+            }
+
+            function getUserAllowedStockLocation() {
+                return normalizeClientStockLocation(currentUserData?.location || "Toko Utama");
+            }
+
+            function canEditSpecificStockLocation(locName) {
+                if (canDirectEditProduct) return true; // Admin & Super Admin bisa edit semua 5 toko & gudang
+                return normalizeClientStockLocation(locName) === getUserAllowedStockLocation();
+            }
+
+            function formatQtyShort(v) {
+                const n = Number(v || 0);
+                if (Math.abs(n - Math.round(n)) < 0.0001) return String(Math.round(n));
+                return String(Number(n.toFixed(2)));
+            }
+
+            function formatDeltaLabel(delta) {
+                if (Math.abs(delta) < 0.0001) return "";
+                return delta > 0 ? ` (+${formatQtyShort(delta)})` : ` (-${formatQtyShort(Math.abs(delta))})`;
+            }
+
+            function getTotalLocationDelta() {
+                let total = 0;
+                OFFICIAL_STOCK_LOCATIONS.forEach((locObj) => {
+                    const loc = locObj.name;
+                    const oldQ = Number(currentOriginalLocationStocks[loc] ?? 0);
+                    const newQ = Number(currentEditLocationStocks[loc] ?? oldQ);
+                    const d = newQ - oldQ;
+                    if (Math.abs(d) > 0.0001) total += d;
+                });
+                return total;
+            }
+
+            function updateGlobalStockSyncHint() {
+                const hint = document.getElementById("globalStockSyncHint");
+                if (!hint) return;
+                const id = document.getElementById("productId")?.value;
+                if (!id || !currentEditOriginalSnapshot) {
+                    hint.classList.add("hidden");
+                    return;
+                }
+                hint.classList.remove("hidden");
+                const locDelta = getTotalLocationDelta();
+                if (Math.abs(locDelta) > 0.0001 && !globalStockManualEdited) {
+                    const sign = locDelta > 0 ? `+${formatQtyShort(locDelta)}` : `-${formatQtyShort(Math.abs(locDelta))}`;
+                    hint.className = "text-[10px] font-extrabold mt-1.5 ml-1 text-emerald-600 leading-snug";
+                    hint.innerHTML = `<i class="fas fa-bolt mr-1"></i>Otomatis ${sign} mengikuti perubahan stok lokasi`;
+                } else if (globalStockManualEdited && Math.abs(locDelta) > 0.0001) {
+                    const sign = locDelta > 0 ? `+${formatQtyShort(locDelta)}` : `-${formatQtyShort(Math.abs(locDelta))}`;
+                    hint.className = "text-[10px] font-extrabold mt-1.5 ml-1 text-blue-600 leading-snug";
+                    hint.innerHTML = `<i class="fas fa-pen mr-1"></i>Diubah manual + auto-sync lokasi (${sign})`;
+                } else if (globalStockManualEdited) {
+                    hint.className = "text-[10px] font-extrabold mt-1.5 ml-1 text-blue-600 leading-snug";
+                    hint.innerHTML = `<i class="fas fa-info-circle mr-1"></i>Stok Global diubah manual — stok per toko/gudang tidak berubah`;
+                } else {
+                    hint.className = "text-[10px] font-bold mt-1.5 ml-1 text-slate-400 leading-snug";
+                    hint.innerText = "Mengubah Stok Global tidak mengubah stok per toko/gudang.";
+                }
+            }
+
+            function renderModalLocationStocksGrid() {
+                const section = document.getElementById("locationStocksSection");
+                const grid = document.getElementById("modalLocationStocksGrid");
+                const scopeBadge = document.getElementById("locationStockScopeBadge");
+                if (!section || !grid) return;
+
+                const allowedLoc = getUserAllowedStockLocation();
+                if (scopeBadge) {
+                    if (canDirectEditProduct) {
+                        scopeBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-black border bg-emerald-50 text-emerald-700 border-emerald-200 self-start sm:self-center shrink-0";
+                        scopeBadge.innerHTML = `<i class="fas fa-unlock-alt"></i> Semua 5 Toko &amp; Gudang`;
+                    } else {
+                        scopeBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-black border bg-amber-50 text-amber-800 border-amber-200 self-start sm:self-center shrink-0";
+                        scopeBadge.innerHTML = `<i class="fas fa-store"></i> Hanya ${escapeHTML(allowedLoc)}`;
+                    }
+                }
+
+                grid.innerHTML = OFFICIAL_STOCK_LOCATIONS.map((locObj, idx) => {
+                    const loc = locObj.name;
+                    const isGudang = locObj.type === "gudang";
+                    const editable = canEditSpecificStockLocation(loc);
+                    const isMyBranch = !canDirectEditProduct && loc === allowedLoc;
+                    const oldQ = Number(currentOriginalLocationStocks[loc] ?? 0);
+                    const curQ = Number(currentEditLocationStocks[loc] ?? oldQ);
+                    const delta = curQ - oldQ;
+
+                    let deltaHtml = "";
+                    if (Math.abs(delta) > 0.0001) {
+                        deltaHtml = delta > 0
+                            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-700 border border-emerald-200">+${formatQtyShort(delta)}</span>`
+                            : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">-${formatQtyShort(Math.abs(delta))}</span>`;
+                    }
+
+                    const cardClass = editable
+                        ? (Math.abs(delta) > 0.0001
+                            ? (isGudang ? "bg-purple-50/70 border-purple-300 ring-1 ring-purple-200" : "bg-blue-50/60 border-blue-300 ring-1 ring-blue-200")
+                            : "bg-white border-slate-200 hover:border-blue-300")
+                        : "bg-slate-100/70 border-slate-200/70 opacity-75";
+
+                    return `
+                        <div class="rounded-xl border p-2.5 transition-all ${cardClass}" data-loc-card="${idx}">
+                            <div class="flex items-center justify-between gap-1.5 mb-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] shrink-0 ${isGudang ? "bg-purple-100 text-purple-600" : "bg-blue-100 text-blue-600"}">
+                                        <i class="fas ${isGudang ? "fa-warehouse" : "fa-store"}"></i>
+                                    </span>
+                                    <span class="text-[11px] font-extrabold text-slate-700 truncate" title="${escapeHTML(loc)}">${escapeHTML(loc)}</span>
+                                </div>
+                                ${
+                                    deltaHtml
+                                        ? deltaHtml
+                                        : isMyBranch
+                                          ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black bg-amber-100 text-amber-800 border border-amber-200 shrink-0">Cabang Anda</span>`
+                                          : !editable
+                                            ? `<span class="text-[10px] text-slate-400 shrink-0" title="Terkunci untuk role Anda"><i class="fas fa-lock"></i></span>`
+                                            : ""
+                                }
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    ${editable ? "" : "disabled"}
+                                    data-loc-locked="${editable ? "0" : "1"}"
+                                    onclick="stepModalLocationStock(${idx}, -1)"
+                                    class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 font-black text-xs flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                                >
+                                    <i class="fas fa-minus text-[10px]"></i>
+                                </button>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    id="locStockInput_${idx}"
+                                    data-loc-name="${escapeHTML(loc)}"
+                                    data-loc-locked="${editable ? "0" : "1"}"
+                                    value="${formatQtyShort(curQ)}"
+                                    ${editable ? "" : "disabled"}
+                                    oninput="handleModalLocationStockInput(${idx}, this.value)"
+                                    class="w-full h-8 text-center rounded-lg border border-slate-200 bg-white text-xs font-black text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
+                                />
+                                <button
+                                    type="button"
+                                    ${editable ? "" : "disabled"}
+                                    data-loc-locked="${editable ? "0" : "1"}"
+                                    onclick="stepModalLocationStock(${idx}, 1)"
+                                    class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 text-slate-600 font-black text-xs flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                                >
+                                    <i class="fas fa-plus text-[10px]"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-400 font-semibold">
+                                <span>Saat ini: ${formatQtyShort(oldQ)}</span>
+                                ${editable ? `<span class="text-blue-500 font-bold">Bisa diubah</span>` : `<span>Hanya lihat</span>`}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            function syncGlobalInputFromLocationChanges(flashHighlight = true) {
+                const saldoEl = document.getElementById("saldo");
+                if (!saldoEl || !currentEditOriginalSnapshot) return;
+                const totalLocDelta = getTotalLocationDelta();
+                const nextGlobal = globalStockManualBase + totalLocDelta;
+                saldoEl.value = formatQtyShort(nextGlobal);
+                if (flashHighlight) {
+                    saldoEl.classList.add("ring-2", "ring-emerald-400", "bg-emerald-50/60");
+                    setTimeout(() => {
+                        saldoEl.classList.remove("ring-2", "ring-emerald-400", "bg-emerald-50/60");
+                    }, 600);
+                }
+                updateGlobalStockSyncHint();
+                renderFormLiveDiffPreview();
+            }
+
+            function handleModalLocationStockInput(idx, rawVal) {
+                const locObj = OFFICIAL_STOCK_LOCATIONS[idx];
+                if (!locObj || !canEditSpecificStockLocation(locObj.name)) return;
+                let num = parseFloat(rawVal);
+                if (isNaN(num) || num < 0) num = 0;
+                currentEditLocationStocks[locObj.name] = num;
+                // Update badge delta kartu tanpa merender ulang input agar kursor tidak loncat
+                const card = document.querySelector(`[data-loc-card="${idx}"]`);
+                const oldQ = Number(currentOriginalLocationStocks[locObj.name] ?? 0);
+                const delta = num - oldQ;
+                if (card) {
+                    const isGudang = locObj.type === "gudang";
+                    card.className = `rounded-xl border p-2.5 transition-all ${
+                        Math.abs(delta) > 0.0001
+                            ? (isGudang ? "bg-purple-50/70 border-purple-300 ring-1 ring-purple-200" : "bg-blue-50/60 border-blue-300 ring-1 ring-blue-200")
+                            : "bg-white border-slate-200 hover:border-blue-300"
+                    }`;
+                    const headerRow = card.firstElementChild;
+                    if (headerRow && headerRow.children.length > 1) {
+                        const allowedLoc = getUserAllowedStockLocation();
+                        const isMyBranch = !canDirectEditProduct && locObj.name === allowedLoc;
+                        const tagEl = headerRow.children[1];
+                        if (Math.abs(delta) > 0.0001) {
+                            tagEl.outerHTML = delta > 0
+                                ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-700 border border-emerald-200">+${formatQtyShort(delta)}</span>`
+                                : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">-${formatQtyShort(Math.abs(delta))}</span>`;
+                        } else if (isMyBranch) {
+                            tagEl.outerHTML = `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black bg-amber-100 text-amber-800 border border-amber-200 shrink-0">Cabang Anda</span>`;
+                        } else {
+                            tagEl.outerHTML = `<span></span>`;
+                        }
+                    }
+                }
+                syncGlobalInputFromLocationChanges(true);
+            }
+
+            function stepModalLocationStock(idx, step) {
+                const locObj = OFFICIAL_STOCK_LOCATIONS[idx];
+                if (!locObj || !canEditSpecificStockLocation(locObj.name)) return;
+                const cur = Number(currentEditLocationStocks[locObj.name] ?? 0);
+                const next = Math.max(0, cur + step);
+                currentEditLocationStocks[locObj.name] = next;
+                const input = document.getElementById(`locStockInput_${idx}`);
+                if (input) input.value = formatQtyShort(next);
+                renderModalLocationStocksGrid();
+                syncGlobalInputFromLocationChanges(true);
+            }
+
+            function handleManualGlobalStockInput() {
+                const id = document.getElementById("productId")?.value;
+                if (!id || !currentEditOriginalSnapshot) return;
+                const curSaldo = parseFloat(document.getElementById("saldo")?.value || 0) || 0;
+                const locDelta = getTotalLocationDelta();
+                globalStockManualBase = curSaldo - locDelta;
+                globalStockManualEdited = Math.abs(globalStockManualBase - Number(currentEditOriginalSnapshot.saldo || 0)) > 0.0001;
+                updateGlobalStockSyncHint();
+                renderFormLiveDiffPreview();
+            }
+
+            function quickEditStockFromGallery() {
+                const pid = currentGalleryProductId;
+                if (!pid) return;
+                closeProductGalleryModal();
+                editProduct(pid, true);
+            }
+
+            function readProductFormSnapshot() {
+                return {
+                    kode: (document.getElementById("kode")?.value || "").trim(),
+                    nama: (document.getElementById("nama")?.value || "").trim(),
+                    satuan: (document.getElementById("satuan")?.value || "").trim(),
+                    category_id: parseInt(document.getElementById("category_id")?.value || "0", 10) || 0,
+                    category_name: getSelectedOptionLabel("category_id"),
+                    brand_id: parseInt(document.getElementById("brand_id")?.value || "0", 10) || 0,
+                    brand_name: getSelectedOptionLabel("brand_id"),
+                    supplier_id: (document.getElementById("supplier_id")?.value || "").trim(),
+                    supplier_name: getSelectedOptionLabel("supplier_id"),
+                    h_beli: parseFloat(document.getElementById("hbeli")?.value || 0) || 0,
+                    h_pokok: parseFloat(document.getElementById("hpokok")?.value || 0) || 0,
+                    h_jual: parseFloat(document.getElementById("hjual")?.value || 0) || 0,
+                    saldo: parseFloat(document.getElementById("saldo")?.value || 0) || 0,
+                    location_stocks: { ...currentEditLocationStocks },
+                };
+            }
+
+            function computeFormLiveDiffs() {
+                if (!currentEditOriginalSnapshot) return [];
+                const o = currentEditOriginalSnapshot;
+                const n = readProductFormSnapshot();
+                const diffs = [];
+                if (o.kode !== n.kode) diffs.push({ label: "Kode Produk", oldVal: o.kode || "-", newVal: n.kode || "-" });
+                if (o.nama !== n.nama) diffs.push({ label: "Nama Produk", oldVal: o.nama || "-", newVal: n.nama || "-" });
+                if (o.satuan !== n.satuan) diffs.push({ label: "Satuan", oldVal: o.satuan || "-", newVal: n.satuan || "-" });
+                if (o.category_id !== n.category_id) diffs.push({ label: "Kategori", oldVal: o.category_name || "-", newVal: n.category_name || "-" });
+                if (o.brand_id !== n.brand_id) diffs.push({ label: "Brand", oldVal: o.brand_name || "-", newVal: n.brand_name || "-" });
+                if (o.supplier_id !== n.supplier_id) diffs.push({ label: "Supplier", oldVal: o.supplier_name || "-", newVal: n.supplier_name || "-" });
+                if (Math.abs(o.h_beli - n.h_beli) > 0.0001) diffs.push({ label: "Harga Beli", oldVal: formatRpSimple(o.h_beli), newVal: formatRpSimple(n.h_beli) });
+                if (Math.abs(o.h_pokok - n.h_pokok) > 0.0001) diffs.push({ label: "Harga Pokok", oldVal: formatRpSimple(o.h_pokok), newVal: formatRpSimple(n.h_pokok) });
+                if (Math.abs(o.h_jual - n.h_jual) > 0.0001) diffs.push({ label: "Harga Jual", oldVal: formatRpSimple(o.h_jual), newVal: formatRpSimple(n.h_jual) });
+
+                let totalLocDelta = 0;
+                OFFICIAL_STOCK_LOCATIONS.forEach((locObj) => {
+                    const loc = locObj.name;
+                    const oldQ = Number(currentOriginalLocationStocks[loc] ?? 0);
+                    const newQ = Number(currentEditLocationStocks[loc] ?? oldQ);
+                    const delta = newQ - oldQ;
+                    if (Math.abs(delta) > 0.0001) {
+                        totalLocDelta += delta;
+                        diffs.push({
+                            label: `Stok ${loc}`,
+                            oldVal: `${formatQtyShort(oldQ)} Unit`,
+                            newVal: `${formatQtyShort(newQ)} Unit${formatDeltaLabel(delta)}`,
+                        });
+                    }
+                });
+
+                if (Math.abs(o.saldo - n.saldo) > 0.0001) {
+                    const gDelta = n.saldo - o.saldo;
+                    const lbl = !globalStockManualEdited && Math.abs(totalLocDelta) > 0.0001
+                        ? "Stok Global (Auto-Sync Lokasi)"
+                        : "Stok Global";
+                    diffs.push({
+                        label: lbl,
+                        oldVal: `${formatQtyShort(o.saldo)} Unit`,
+                        newVal: `${formatQtyShort(n.saldo)} Unit${formatDeltaLabel(gDelta)}`,
+                    });
+                }
+                return diffs;
+            }
+
+            function renderFormLiveDiffPreview() {
+                const box = document.getElementById("editLiveDiffBox");
+                const listEl = document.getElementById("editLiveDiffList");
+                const countEl = document.getElementById("editLiveDiffCount");
+                const id = document.getElementById("productId")?.value;
+                if (!box || !listEl || !countEl) return;
+
+                if (!id || !currentEditOriginalSnapshot) {
+                    box.classList.add("hidden");
+                    return;
+                }
+
+                box.classList.remove("hidden");
+                const diffs = computeFormLiveDiffs();
+                countEl.innerText = `${diffs.length} Perubahan`;
+                if (diffs.length === 0) {
+                    countEl.className = "px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600";
+                    listEl.innerHTML = `<p class="text-slate-400 italic text-[11px]">Belum ada perubahan. Ubah minimal 1 data produk di atas.</p>`;
+                    return;
+                }
+
+                countEl.className = "px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-600 text-white";
+                listEl.innerHTML = diffs
+                    .map(
+                        (d) => `
+                        <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">${escapeHTML(d.label)}:</span>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 line-through font-semibold text-[11px]">${escapeHTML(d.oldVal)}</span>
+                            <i class="fas fa-arrow-right text-[10px] text-slate-400"></i>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-[11px] border border-emerald-200/70">${escapeHTML(d.newVal)}</span>
+                        </div>`,
+                    )
+                    .join("");
+            }
+
+            function bindProductFormDiffListeners() {
+                const ids = ["kode", "nama", "satuan", "category_id", "brand_id", "supplier_id", "hbeli", "hpokok", "hjual", "saldo"];
+                ids.forEach((fid) => {
+                    const el = document.getElementById(fid);
+                    if (!el || el.dataset.diffBound === "1") return;
+                    el.dataset.diffBound = "1";
+                    const handler = fid === "saldo" ? handleManualGlobalStockInput : renderFormLiveDiffPreview;
+                    el.addEventListener("input", handler);
+                    el.addEventListener("change", handler);
+                });
+            }
+
             function openModal(isEdit = false) {
                 if (!isEdit && !canAddProduct) {
                     if (typeof Swal !== "undefined") {
@@ -1319,43 +2291,95 @@
                     'input, select, textarea, button[type="submit"]',
                 );
                 const modalTitle = document.getElementById("modalTitle");
-                const submitButton = document.getElementById(
-                    "submitProductButton",
-                );
+                const submitButton = document.getElementById("submitProductButton");
+                const modeBanner = document.getElementById("productEditModeBanner");
+                const modeIcon = document.getElementById("productEditModeIcon");
+                const modeTitle = document.getElementById("productEditModeTitle");
+                const modeDesc = document.getElementById("productEditModeDesc");
+                const reasonWrap = document.getElementById("editReasonWrapper");
+                const reasonInput = document.getElementById("editReasonInput");
+                const diffBox = document.getElementById("editLiveDiffBox");
+                const locSection = document.getElementById("locationStocksSection");
+                const globalHint = document.getElementById("globalStockSyncHint");
 
-                const isReadOnly = isEdit ? !canEditProduct : !canAddProduct;
-
-                if (isReadOnly) {
-                    modalTitle.innerText = "Detail Produk";
-                    formElements.forEach((el) => (el.disabled = true));
-                    if (submitButton) submitButton.style.display = "none";
-                } else {
-                    if (!isEdit) {
-                        modalTitle.innerText = "Tambah Produk Baru";
-                        form.reset();
-                        document.getElementById("productId").value = "";
-                    } else {
-                        modalTitle.innerText = "Edit Produk";
+                formElements.forEach((el) => {
+                    if (el.dataset.locLocked !== "1") {
+                        el.disabled = false;
                     }
-                    formElements.forEach((el) => (el.disabled = false));
-                    if (submitButton) submitButton.style.display = "";
+                });
+                if (submitButton) submitButton.style.display = "";
+
+                if (!isEdit) {
+                    currentEditOriginalSnapshot = null;
+                    currentEditLocationStocks = {};
+                    currentOriginalLocationStocks = {};
+                    globalStockManualEdited = false;
+                    globalStockManualBase = 0;
+                    modalTitle.innerText = "Tambah Produk Baru";
+                    form.reset();
+                    document.getElementById("productId").value = "";
+                    if (modeBanner) modeBanner.classList.add("hidden");
+                    if (reasonWrap) reasonWrap.classList.add("hidden");
+                    if (diffBox) diffBox.classList.add("hidden");
+                    if (locSection) locSection.classList.add("hidden");
+                    if (globalHint) globalHint.classList.add("hidden");
+                    if (submitButton) {
+                        submitButton.innerText = "Simpan Data Produk";
+                        submitButton.className = "w-full bg-blue-600 hover:bg-blue-700 text-white p-3 sm:p-5 rounded-xl sm:rounded-2xl font-800 transition-all shadow-md sm:shadow-lg shadow-blue-100 uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm cursor-pointer";
+                    }
+                    return;
                 }
+
+                if (reasonInput) reasonInput.value = "";
+                if (reasonWrap) reasonWrap.classList.remove("hidden");
+                if (locSection) locSection.classList.remove("hidden");
+                renderModalLocationStocksGrid();
+                updateGlobalStockSyncHint();
+
+                if (canDirectEditProduct) {
+                    modalTitle.innerText = "Edit Produk (Auto-Approve)";
+                    if (modeBanner) {
+                        modeBanner.className = "col-span-1 sm:col-span-2 rounded-2xl p-3 sm:p-4 border border-emerald-200 bg-emerald-50/80 text-emerald-900 flex items-start gap-3";
+                        if (modeIcon) {
+                            modeIcon.className = "w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs";
+                            modeIcon.innerHTML = '<i class="fas fa-bolt"></i>';
+                        }
+                        if (modeTitle) modeTitle.innerText = "Mode Admin / Super Admin — Auto-Approve Aktif";
+                        if (modeDesc) modeDesc.innerText = "Perubahan yang Anda simpan langsung diterapkan ke Master Produk dan otomatis tercatat pada riwayat audit.";
+                    }
+                    if (submitButton) {
+                        submitButton.innerText = "Simpan Perubahan (Auto-Approve)";
+                        submitButton.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3 sm:p-5 rounded-xl sm:rounded-2xl font-800 transition-all shadow-md sm:shadow-lg shadow-emerald-100 uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm cursor-pointer";
+                    }
+                } else {
+                    modalTitle.innerText = "Ajukan Request Edit Produk";
+                    if (modeBanner) {
+                        modeBanner.className = "col-span-1 sm:col-span-2 rounded-2xl p-3 sm:p-4 border border-amber-200 bg-amber-50/90 text-amber-900 flex items-start gap-3";
+                        if (modeIcon) {
+                            modeIcon.className = "w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs";
+                            modeIcon.innerHTML = '<i class="fas fa-file-signature"></i>';
+                        }
+                        if (modeTitle) modeTitle.innerText = "Perlu Persetujuan Admin / Super Admin";
+                        if (modeDesc) modeDesc.innerText = "Data master produk belum berubah sebelum request ini disetujui oleh Admin atau Super Admin. Anda dapat memantau statusnya di tab Request Edit.";
+                    }
+                    if (submitButton) {
+                        submitButton.innerText = "Kirim Request Edit Produk";
+                        submitButton.className = "w-full bg-amber-500 hover:bg-amber-600 text-white p-3 sm:p-5 rounded-xl sm:rounded-2xl font-800 transition-all shadow-md sm:shadow-lg shadow-amber-100 uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm cursor-pointer";
+                    }
+                }
+                renderFormLiveDiffPreview();
             }
 
             function closeModal() {
                 document.getElementById("productModal").classList.add("hidden");
                 document.body.classList.remove("modal-active");
+                currentEditOriginalSnapshot = null;
             }
 
             document.getElementById("productForm").onsubmit = async (e) => {
                 e.preventDefault();
                 const id = document.getElementById("productId").value;
-                if (id && !canEditProduct) return;
                 if (!id && !canAddProduct) return;
-                const method = id ? "PUT" : "POST";
-                const url = id
-                    ? `${BASE_URL}/api/products/${id}`
-                    : `${BASE_URL}/api/products`;
 
                 const categoryId = parseInt(document.getElementById("category_id").value) || 0;
                 const brandId = parseInt(document.getElementById("brand_id").value) || 0;
@@ -1375,45 +2399,78 @@
                     return;
                 }
 
+                // Saat edit produk, pastikan minimal ada 1 field yang berubah
+                if (id && currentEditOriginalSnapshot) {
+                    const liveDiffs = computeFormLiveDiffs();
+                    if (liveDiffs.length === 0) {
+                        if (typeof Swal !== "undefined") {
+                            Swal.fire({
+                                icon: "info",
+                                title: "Belum Ada Perubahan",
+                                text: "Anda belum mengubah kolom apa pun pada data produk ini.",
+                                confirmButtonColor: "#2563eb",
+                            });
+                        } else {
+                            alert("Belum ada perubahan data produk.");
+                        }
+                        return;
+                    }
+                }
+
+                const reasonVal = (document.getElementById("editReasonInput")?.value || "").trim();
                 const payload = {
                     kode: document.getElementById("kode").value.trim(),
                     nama: document.getElementById("nama").value.trim(),
                     satuan: document.getElementById("satuan").value.trim(),
-                    saldo: parseFloat(
-                        document.getElementById("saldo").value || 0,
-                    ),
-                    h_beli: parseFloat(
-                        document.getElementById("hbeli").value || 0,
-                    ),
-                    h_pokok: parseFloat(
-                        document.getElementById("hpokok").value || 0,
-                    ),
-                    h_jual: parseFloat(
-                        document.getElementById("hjual").value || 0,
-                    ),
+                    saldo: parseFloat(document.getElementById("saldo").value || 0),
+                    h_beli: parseFloat(document.getElementById("hbeli").value || 0),
+                    h_pokok: parseFloat(document.getElementById("hpokok").value || 0),
+                    h_jual: parseFloat(document.getElementById("hjual").value || 0),
                     category_id: categoryId,
                     brand_id: brandId,
                     supplier_id: supplierId,
+                    reason: reasonVal,
+                    global_stock_manual: globalStockManualEdited,
+                    location_stocks: (() => {
+                        const out = {};
+                        OFFICIAL_STOCK_LOCATIONS.forEach((locObj) => {
+                            const loc = locObj.name;
+                            if (!canEditSpecificStockLocation(loc)) return;
+                            const oldQ = Number(currentOriginalLocationStocks[loc] ?? 0);
+                            const newQ = Number(currentEditLocationStocks[loc] ?? oldQ);
+                            if (Math.abs(newQ - oldQ) > 0.0001) {
+                                out[loc] = newQ;
+                            }
+                        });
+                        return out;
+                    })(),
                     // Sertakan juga PascalCase untuk backward-compatibility
                     Kode: document.getElementById("kode").value.trim(),
                     Nama: document.getElementById("nama").value.trim(),
                     Satuan: document.getElementById("satuan").value.trim(),
-                    Saldo: parseFloat(
-                        document.getElementById("saldo").value || 0,
-                    ),
-                    HBeli: parseFloat(
-                        document.getElementById("hbeli").value || 0,
-                    ),
-                    HPokok: parseFloat(
-                        document.getElementById("hpokok").value || 0,
-                    ),
-                    HJual: parseFloat(
-                        document.getElementById("hjual").value || 0,
-                    ),
+                    Saldo: parseFloat(document.getElementById("saldo").value || 0),
+                    HBeli: parseFloat(document.getElementById("hbeli").value || 0),
+                    HPokok: parseFloat(document.getElementById("hpokok").value || 0),
+                    HJual: parseFloat(document.getElementById("hjual").value || 0),
                     CategoryID: categoryId,
                     BrandID: brandId,
                     SupplierID: supplierId,
                 };
+
+                // Semua operasi edit masuk ke endpoint unified /edit-requests:
+                // - Admin & Super Admin -> langsung Auto-Approve + update tabel products + catat audit log
+                // - Role bawah (super-kasir, kasir, akuntan, super-subkasir) -> status Pending menunggu approval Admin
+                const method = "POST";
+                const url = id
+                    ? `${BASE_URL}/api/products/${id}/edit-requests`
+                    : `${BASE_URL}/api/products`;
+
+                const submitBtn = document.getElementById("submitProductButton");
+                const origBtnText = submitBtn ? submitBtn.innerText : "";
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = "Memproses...";
+                }
 
                 try {
                     const res = await fetch(url, {
@@ -1422,25 +2479,62 @@
                         body: JSON.stringify(payload),
                     });
 
+                    const resData = await res.json().catch(() => ({}));
+
                     if (res.ok) {
                         closeModal();
                         fetchProducts();
+                        fetchEditRequestsSummaryOnly();
+                        if (activeProductSubTab === "edit-requests") {
+                            fetchEditRequests();
+                        }
+
                         if (typeof Swal !== "undefined") {
-                            Swal.fire({
-                                icon: "success",
-                                title: "Berhasil",
-                                text: id ? "Data produk berhasil diperbarui" : "Produk baru berhasil ditambahkan",
-                                timer: 1500,
-                                showConfirmButton: false,
-                            });
+                            if (!id) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Berhasil",
+                                    text: "Produk baru berhasil ditambahkan",
+                                    timer: 1600,
+                                    showConfirmButton: false,
+                                });
+                            } else if (resData.auto_approved) {
+                                const reqNo = resData.data?.request_no || "";
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Perubahan Diterapkan (Auto-Approve)",
+                                    html: `<p class="text-sm text-slate-600">Data master produk telah diperbarui secara langsung dan tercatat di riwayat audit${reqNo ? ` (<span class="font-mono font-bold text-slate-800">${escapeHTML(reqNo)}</span>)` : ""}.</p>`,
+                                    timer: 2200,
+                                    showConfirmButton: false,
+                                });
+                            } else {
+                                const reqNo = resData.data?.request_no || "";
+                                const changeCnt = Array.isArray(resData.data?.changes) ? resData.data.changes.length : 0;
+                                const sw = await Swal.fire({
+                                    icon: "success",
+                                    title: "Request Edit Berhasil Diajukan!",
+                                    html: `<div class="text-left bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
+                                        <p><strong>No. Request:</strong> <span class="font-mono">${escapeHTML(reqNo)}</span></p>
+                                        <p><strong>Jumlah Perubahan:</strong> ${changeCnt} kolom data produk</p>
+                                        <p><strong>Status:</strong> Menunggu persetujuan Admin / Super Admin</p>
+                                    </div>`,
+                                    showCancelButton: true,
+                                    confirmButtonText: '<i class="fas fa-file-signature mr-1"></i> Lihat Status Request',
+                                    cancelButtonText: "Tetap di Daftar Produk",
+                                    confirmButtonColor: "#d97706",
+                                    cancelButtonColor: "#64748b",
+                                });
+                                if (sw.isConfirmed) {
+                                    switchProductSubTab("edit-requests");
+                                }
+                            }
                         }
                     } else {
-                        const errData = await res.json().catch(() => ({}));
-                        const errMsg = errData.message || errData.error || res.statusText || "Gagal menyimpan data";
+                        const errMsg = resData.message || resData.error || res.statusText || "Gagal menyimpan data";
                         if (typeof Swal !== "undefined") {
                             Swal.fire({
                                 icon: "error",
-                                title: "Gagal Menyimpan Produk",
+                                title: "Gagal Menyimpan",
                                 text: errMsg,
                                 confirmButtonColor: "#2563eb",
                             });
@@ -1450,10 +2544,15 @@
                     }
                 } catch (err) {
                     alert("Koneksi Error: " + err.message);
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = origBtnText;
+                    }
                 }
             };
 
-            function openProductActionMenu(pId, encName, encKode, isReadOnly, canDelete = false) {
+            function openProductActionMenu(pId, encName, encKode, isRequestOnly, canDelete = false) {
                 const pName = decodeURIComponent(encName);
                 const pKode = decodeURIComponent(encKode);
                 const actions = [
@@ -1472,10 +2571,12 @@
                         onClick: () => openStockCardModal(pId, encName, encKode),
                     },
                     {
-                        label: isReadOnly ? "Lihat Detail Produk" : "Edit Produk",
-                        icon: isReadOnly ? "fas fa-eye" : "fas fa-edit",
-                        color: "blue",
-                        desc: isReadOnly ? "Lihat informasi spesifikasi produk" : "Ubah nama, harga, atau stok",
+                        label: isRequestOnly ? "Ajukan Request Edit Produk" : "Edit Produk (Auto-Approve)",
+                        icon: isRequestOnly ? "fas fa-file-signature" : "fas fa-edit",
+                        color: isRequestOnly ? "amber" : "blue",
+                        desc: isRequestOnly
+                            ? "Ajukan perubahan nama, harga, atau stok untuk disetujui Admin"
+                            : "Ubah nama, harga, atau stok secara langsung",
                         onClick: () => editProduct(pId),
                     },
                 ];
@@ -1497,67 +2598,603 @@
                 });
             }
 
-            async function editProduct(id) {
-                if (!canEditProduct) {
-                    openModal(true); // Open modal in view-only mode
+            async function editProduct(id, focusStockSection = false) {
+                try {
                     const res = await fetch(`${BASE_URL}/api/products/${id}`);
                     const data = await res.json();
                     const p = data.data || data;
 
+                    const initialSaldo = Number(p.Saldo ?? p.saldo ?? 0) || 0;
                     document.getElementById("productId").value = p.ID || p.id;
-                    document.getElementById("kode").value =
-                        p.Kode || p.kode || "";
-                    document.getElementById("nama").value =
-                        p.Nama || p.nama || "";
-                    document.getElementById("satuan").value =
-                        p.Satuan || p.satuan || "";
-                    document.getElementById("saldo").value =
-                        p.Saldo || p.saldo || 0;
-                    document.getElementById("hbeli").value =
-                        p.HBeli || p.hbeli || 0;
-                    document.getElementById("hpokok").value =
-                        p.HPokok || p.hpokok || 0;
-                    document.getElementById("hjual").value =
-                        p.HJual || p.hjual || 0;
-                    document.getElementById("category_id").value =
-                        p.CategoryID || p.category_id;
-                    document.getElementById("brand_id").value =
-                        p.BrandID || p.brand_id;
-                    document.getElementById("supplier_id").value =
-                        p.SupplierID || p.supplier_id;
+                    document.getElementById("kode").value = p.Kode || p.kode || "";
+                    document.getElementById("nama").value = p.Nama || p.nama || "";
+                    document.getElementById("satuan").value = p.Satuan || p.satuan || "";
+                    document.getElementById("saldo").value = formatQtyShort(initialSaldo);
+                    document.getElementById("hbeli").value = p.HBeli ?? p.hbeli ?? 0;
+                    document.getElementById("hpokok").value = p.HPokok ?? p.hpokok ?? 0;
+                    document.getElementById("hjual").value = p.HJual ?? p.hjual ?? 0;
+                    document.getElementById("category_id").value = p.CategoryID || p.category_id || "";
+                    document.getElementById("brand_id").value = p.BrandID || p.brand_id || "";
+                    document.getElementById("supplier_id").value = p.SupplierID || p.supplier_id || "";
 
-                    document.getElementById("modalTitle").innerText =
-                        "Detail Produk";
+                    // Muat stok 5 lokasi resmi dari p.Stocks / p.stocks
+                    const stockMap = {};
+                    OFFICIAL_STOCK_LOCATIONS.forEach((locObj) => {
+                        stockMap[locObj.name] = 0;
+                    });
+                    const rawStocks = p.Stocks || p.stocks || [];
+                    rawStocks.forEach((st) => {
+                        const norm = normalizeClientStockLocation(st.Location || st.location || "");
+                        if (Object.prototype.hasOwnProperty.call(stockMap, norm)) {
+                            stockMap[norm] = Number(st.Saldo ?? st.saldo ?? 0) || 0;
+                        }
+                    });
+
+                    currentOriginalLocationStocks = { ...stockMap };
+                    currentEditLocationStocks = { ...stockMap };
+                    globalStockManualEdited = false;
+                    globalStockManualBase = initialSaldo;
+
+                    // Simpan snapshot awal untuk kalkulasi live diff sebelum -> sesudah
+                    currentEditOriginalSnapshot = readProductFormSnapshot();
+                    openModal(true);
+
+                    if (focusStockSection) {
+                        setTimeout(() => {
+                            const sec = document.getElementById("locationStocksSection");
+                            if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }, 120);
+                    }
+                } catch (err) {
+                    console.error("editProduct error:", err);
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire("Gagal Memuat Produk", err.message || "Koneksi terputus", "error");
+                    }
+                }
+            }
+
+            // =========================================================================
+            // SUB-HALAMAN REQUEST EDIT PRODUK & APPROVAL WORKFLOW
+            // =========================================================================
+            function switchProductSubTab(tabName) {
+                activeProductSubTab = tabName === "edit-requests" ? "edit-requests" : "products";
+                const prodView = document.getElementById("productsListTabView");
+                const reqView = document.getElementById("editRequestsTabView");
+                const btnProd = document.getElementById("tabBtnProducts");
+                const btnReq = document.getElementById("tabBtnEditRequests");
+
+                const activeCls = "flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm cursor-pointer";
+                const idleCls = "flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50 cursor-pointer";
+
+                if (activeProductSubTab === "edit-requests") {
+                    if (prodView) prodView.classList.add("hidden");
+                    if (reqView) reqView.classList.remove("hidden");
+                    if (btnProd) btnProd.className = idleCls;
+                    if (btnReq) btnReq.className = activeCls;
+                    fetchEditRequests();
+                } else {
+                    if (reqView) reqView.classList.add("hidden");
+                    if (prodView) prodView.classList.remove("hidden");
+                    if (btnProd) btnProd.className = activeCls;
+                    if (btnReq) btnReq.className = idleCls;
+                }
+            }
+
+            function updateEditRequestsSummaryUI(summary) {
+                if (!summary) return;
+                const pending = Number(summary.pending_count || 0);
+                const approved = Number(summary.approved_count || 0);
+                const rejected = Number(summary.rejected_count || 0);
+                const total = Number(summary.total_count || 0);
+
+                const elP = document.getElementById("kpiEditPending");
+                const elA = document.getElementById("kpiEditApproved");
+                const elR = document.getElementById("kpiEditRejected");
+                const elT = document.getElementById("kpiEditTotal");
+                if (elP) elP.innerText = pending;
+                if (elA) elA.innerText = approved;
+                if (elR) elR.innerText = rejected;
+                if (elT) elT.innerText = total;
+
+                const badge = document.getElementById("pendingEditReqBadge");
+                if (badge) {
+                    if (pending > 0) {
+                        badge.innerText = pending > 99 ? "99+" : String(pending);
+                        badge.classList.remove("hidden");
+                    } else {
+                        badge.classList.add("hidden");
+                    }
+                }
+            }
+
+            async function fetchEditRequestsSummaryOnly() {
+                try {
+                    const res = await fetch(`${BASE_URL}/api/products/edit-requests?page=1&limit=1`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data && data.summary) {
+                        updateEditRequestsSummaryUI(data.summary);
+                    }
+                } catch (_) {}
+            }
+
+            function updateKpiActiveStyles() {
+                const styleMap = {
+                    Pending: "border-2 border-amber-400 ring-2 ring-amber-100",
+                    Approved: "border-2 border-emerald-400 ring-2 ring-emerald-100",
+                    Rejected: "border-2 border-rose-400 ring-2 ring-rose-100",
+                    all: "border-2 border-blue-500 ring-2 ring-blue-100",
+                };
+                document.querySelectorAll(".edit-req-kpi-card").forEach((card) => {
+                    const key = card.getAttribute("data-req-kpi");
+                    const isSelected = key === editReqStatusFilter;
+                    card.className = `edit-req-kpi-card text-left bg-white p-3.5 sm:p-5 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer ${
+                        isSelected ? styleMap[key] || "border-2 border-blue-500 ring-2 ring-blue-100" : "border border-slate-200/80"
+                    }`;
+                });
+            }
+
+            function filterEditRequestsByStatus(status) {
+                editReqStatusFilter = status || "all";
+                editReqPage = 1;
+                updateKpiActiveStyles();
+                fetchEditRequests();
+            }
+
+            function toggleEditReqMineOnly() {
+                editReqMineOnly = !editReqMineOnly;
+                editReqPage = 1;
+                const btn = document.getElementById("editReqMineToggle");
+                if (btn) {
+                    btn.className = editReqMineOnly
+                        ? "flex-1 md:flex-none px-3.5 py-2.5 rounded-xl border border-blue-500 bg-blue-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                        : "flex-1 md:flex-none px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer";
+                }
+                fetchEditRequests();
+            }
+
+            function debounceEditReqSearch() {
+                clearTimeout(editReqSearchTimer);
+                editReqSearchTimer = setTimeout(() => {
+                    editReqPage = 1;
+                    fetchEditRequests();
+                }, 350);
+            }
+
+            function formatReqDateTime(dtStr) {
+                if (!dtStr) return "-";
+                const d = new Date(dtStr);
+                if (isNaN(d.getTime())) return "-";
+                return d.toLocaleString("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+            }
+
+            function getInitials(name) {
+                const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return "?";
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            function formatRoleLabel(role) {
+                const r = String(role || "").toLowerCase().trim();
+                const map = {
+                    superadmin: "Super Admin",
+                    "super-admin": "Super Admin",
+                    admin: "Admin",
+                    "super-kasir": "Super Kasir",
+                    superkasir: "Super Kasir",
+                    "super-subkasir": "Super Subkasir",
+                    supersubkasir: "Super Subkasir",
+                    kasir: "Kasir",
+                    akuntan: "Akuntan",
+                };
+                return map[r] || (role ? String(role).toUpperCase() : "Staff");
+            }
+
+            async function fetchEditRequests() {
+                const container = document.getElementById("editRequestsListContainer");
+                if (!container) return;
+
+                if (editReqAbortController) {
+                    try { editReqAbortController.abort(); } catch (_) {}
+                }
+                editReqAbortController = new AbortController();
+
+                const search = (document.getElementById("editReqSearchInput")?.value || "").trim();
+                const params = new URLSearchParams({
+                    page: String(editReqPage),
+                    limit: String(editReqLimit),
+                });
+                if (editReqStatusFilter && editReqStatusFilter !== "all") {
+                    params.set("status", editReqStatusFilter);
+                }
+                if (search) params.set("search", search);
+                if (editReqMineOnly) params.set("mine_only", "true");
+
+                try {
+                    const res = await fetch(`${BASE_URL}/api/products/edit-requests?${params.toString()}`, {
+                        signal: editReqAbortController.signal,
+                    });
+                    if (!res.ok) throw new Error("Gagal mengambil daftar request edit");
+                    const result = await res.json();
+
+                    if (result.summary) {
+                        updateEditRequestsSummaryUI(result.summary);
+                    }
+                    updateKpiActiveStyles();
+
+                    const list = Array.isArray(result.data) ? result.data : [];
+                    const total = Number(result.total || 0);
+                    const countEl = document.getElementById("editReqCountInfo");
+                    if (countEl) countEl.innerText = total;
+
+                    renderEditRequestsList(list);
+                    renderEditReqPagination(total);
+                } catch (err) {
+                    if (err.name === "AbortError") return;
+                    container.innerHTML = `<div class="py-12 text-center text-rose-500 text-xs sm:text-sm font-bold"><i class="fas fa-exclamation-triangle mr-1.5"></i>${escapeHTML(err.message)}</div>`;
+                }
+            }
+
+            function renderEditRequestsList(list) {
+                const container = document.getElementById("editRequestsListContainer");
+                if (!container) return;
+
+                if (!list || list.length === 0) {
+                    const emptyHint = editReqStatusFilter === "Pending"
+                        ? "Semua request edit produk sudah diproses — tidak ada antrean menunggu approval."
+                        : "Belum ada data pengajuan edit produk untuk filter ini.";
+                    container.innerHTML = `
+                        <div class="py-14 px-4 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-slate-200 text-slate-300 flex items-center justify-center text-2xl mb-3 shadow-2xs">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <p class="text-sm font-extrabold text-slate-700">Tidak Ada Request Edit</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">${escapeHTML(emptyHint)}</p>
+                            <button
+                                type="button"
+                                onclick="switchProductSubTab('products')"
+                                class="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                            >
+                                <i class="fas fa-boxes-stacked text-[11px]"></i>
+                                <span>Kembali ke Daftar Produk</span>
+                            </button>
+                        </div>
+                    `;
                     return;
                 }
 
-                // Edit mode untuk admin, superadmin, dan super-kasir
-                const res = await fetch(`${BASE_URL}/api/products/${id}`);
-                const data = await res.json();
-                const p = data.data || data;
+                const myUserId = String(currentUserData?.user_id || "");
 
-                document.getElementById("productId").value = p.ID || p.id;
-                document.getElementById("kode").value = p.Kode || p.kode || "";
-                document.getElementById("nama").value = p.Nama || p.nama || "";
-                document.getElementById("satuan").value =
-                    p.Satuan || p.satuan || "";
-                document.getElementById("saldo").value =
-                    p.Saldo || p.saldo || 0;
-                document.getElementById("hbeli").value =
-                    p.HBeli || p.hbeli || 0;
-                document.getElementById("hpokok").value =
-                    p.HPokok || p.hpokok || 0;
-                document.getElementById("hjual").value =
-                    p.HJual || p.hjual || 0;
-                document.getElementById("category_id").value =
-                    p.CategoryID || p.category_id;
-                document.getElementById("brand_id").value =
-                    p.BrandID || p.brand_id;
-                document.getElementById("supplier_id").value =
-                    p.SupplierID || p.supplier_id;
+                container.innerHTML = list.map((item) => {
+                    const reqId = item.ID || item.id;
+                    const status = item.status || "Pending";
+                    const isAuto = Boolean(item.is_auto_approved);
+                    const changes = Array.isArray(item.changes) ? item.changes : [];
+                    const isPending = status === "Pending";
+                    const isOwner = myUserId && String(item.requested_by_id || "") === myUserId;
 
-                document.getElementById("modalTitle").innerText = "Edit Produk";
-                openModal(true);
+                    let statusBadge = "";
+                    let cardAccent = "border-slate-200/80";
+                    if (isPending) {
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300"><i class="fas fa-hourglass-half text-[10px]"></i> Menunggu Approval</span>`;
+                        cardAccent = "border-amber-200 bg-amber-50/20";
+                    } else if (status === "Approved" && isAuto) {
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-teal-100 text-teal-800 border border-teal-300"><i class="fas fa-bolt text-[10px]"></i> Auto-Approve</span>`;
+                        cardAccent = "border-teal-200/80";
+                    } else if (status === "Approved") {
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300"><i class="fas fa-check-circle text-[10px]"></i> Disetujui</span>`;
+                        cardAccent = "border-emerald-200/80";
+                    } else if (status === "Rejected") {
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300"><i class="fas fa-times-circle text-[10px]"></i> Ditolak</span>`;
+                        cardAccent = "border-rose-200/80";
+                    } else {
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-100 text-slate-600 border border-slate-300"><i class="fas fa-ban text-[10px]"></i> Dibatalkan</span>`;
+                    }
+
+                    const diffRowsHtml = changes.length > 0
+                        ? changes.map((c) => `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200/70">
+                                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider shrink-0">${escapeHTML(c.label || c.field)}</span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                    <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 line-through font-semibold">${escapeHTML(c.old_value || "-")}</span>
+                                    <i class="fas fa-arrow-right text-[10px] text-slate-400"></i>
+                                    <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-black border border-emerald-200">${escapeHTML(c.new_value || "-")}</span>
+                                </div>
+                            </div>
+                        `).join("")
+                        : `<p class="text-xs text-slate-400 italic">Detail perubahan tidak tersedia.</p>`;
+
+                    const reasonHtml = item.reason
+                        ? `<div class="px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 flex items-start gap-2">
+                               <i class="fas fa-comment-dots text-blue-500 mt-0.5 shrink-0"></i>
+                               <div><span class="font-bold text-blue-700">Alasan Pengaju:</span> ${escapeHTML(item.reason)}</div>
+                           </div>`
+                        : "";
+
+                    const reviewNoteHtml = item.review_note
+                        ? `<div class="px-3 py-2 rounded-xl ${status === "Rejected" ? "bg-rose-50/80 border-rose-200 text-rose-800" : "bg-emerald-50/70 border-emerald-200 text-emerald-900"} border text-xs flex items-start gap-2">
+                               <i class="fas ${status === "Rejected" ? "fa-circle-xmark text-rose-500" : "fa-clipboard-check text-emerald-600"} mt-0.5 shrink-0"></i>
+                               <div><span class="font-bold">${status === "Rejected" ? "Catatan Penolakan:" : "Catatan Approval:"}</span> ${escapeHTML(item.review_note)}</div>
+                           </div>`
+                        : "";
+
+                    const reviewerSection = isPending
+                        ? `<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                               <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs shrink-0">
+                                   <i class="fas fa-clock"></i>
+                               </div>
+                               <div class="min-w-0">
+                                   <p class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Persetujuan</p>
+                                   <p class="text-xs font-extrabold text-amber-900 truncate">Menunggu Admin / Super Admin</p>
+                               </div>
+                           </div>`
+                        : `<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                               <div class="w-8 h-8 rounded-full ${status === "Rejected" ? "bg-rose-600" : status === "Cancelled" ? "bg-slate-500" : "bg-emerald-600"} text-white font-black text-[11px] flex items-center justify-center shrink-0">
+                                   ${escapeHTML(getInitials(item.reviewed_by_name))}
+                               </div>
+                               <div class="min-w-0 flex-1">
+                                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                       ${status === "Rejected" ? "Ditolak oleh" : status === "Cancelled" ? "Dibatalkan oleh" : isAuto ? "Auto-Approve oleh" : "Disetujui oleh"}
+                                   </p>
+                                   <div class="flex items-center gap-1.5 flex-wrap">
+                                       <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(item.reviewed_by_name || "-")}</span>
+                                       <span class="px-1.5 py-0.2 rounded-md text-[9px] font-black uppercase bg-white border border-slate-200 text-slate-600">${escapeHTML(formatRoleLabel(item.reviewed_by_role))}</span>
+                                   </div>
+                                   <p class="text-[10px] text-slate-400 mt-0.5"><i class="far fa-clock mr-1"></i>${escapeHTML(formatReqDateTime(item.reviewed_at))}</p>
+                               </div>
+                           </div>`;
+
+                    let actionBtnsHtml = "";
+                    if (isPending) {
+                        const adminBtns = canApproveEditRequest
+                            ? `
+                                <button
+                                    type="button"
+                                    onclick="approveEditRequestAction(${reqId}, '${encodeURIComponent(item.product_nama || "")}')"
+                                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-100 transition-all cursor-pointer"
+                                >
+                                    <i class="fas fa-check"></i>
+                                    <span>Setujui & Terapkan</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="rejectEditRequestAction(${reqId}, '${encodeURIComponent(item.product_nama || "")}')"
+                                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                >
+                                    <i class="fas fa-times"></i>
+                                    <span>Tolak</span>
+                                </button>
+                              `
+                            : "";
+
+                        const cancelBtn = (isOwner || canApproveEditRequest)
+                            ? `
+                                <button
+                                    type="button"
+                                    onclick="cancelEditRequestAction(${reqId}, '${encodeURIComponent(item.request_no || "")}')"
+                                    class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                >
+                                    <i class="fas fa-ban text-[11px]"></i>
+                                    <span>Batalkan</span>
+                                </button>
+                              `
+                            : "";
+
+                        if (adminBtns || cancelBtn) {
+                            actionBtnsHtml = `<div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">${cancelBtn}${adminBtns}</div>`;
+                        }
+                    }
+
+                    return `
+                        <div class="rounded-2xl border ${cardAccent} bg-white p-3.5 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-3.5">
+                            <!-- HEADER KARTU -->
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-mono text-[11px] font-black text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-lg">${escapeHTML(item.request_no || `#${reqId}`)}</span>
+                                        <span class="text-[11px] text-slate-400 font-medium"><i class="far fa-clock mr-1"></i>${escapeHTML(formatReqDateTime(item.CreatedAt || item.created_at))}</span>
+                                    </div>
+                                    <h4 class="text-sm sm:text-base font-extrabold text-slate-800 mt-1.5 leading-snug">
+                                        ${escapeHTML(item.product_nama || "-")}
+                                        <span class="font-mono text-xs font-bold text-slate-400 ml-1">(${escapeHTML(item.product_kode || "-")})</span>
+                                    </h4>
+                                </div>
+                                <div class="shrink-0">${statusBadge}</div>
+                            </div>
+
+                            <!-- PANEL DIFF BEFORE -> AFTER -->
+                            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/70 p-2.5 sm:p-3 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                                        <i class="fas fa-code-compare text-blue-500"></i>
+                                        Detail Perubahan (${changes.length} Kolom)
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                                    ${diffRowsHtml}
+                                </div>
+                            </div>
+
+                            ${reasonHtml}
+                            ${reviewNoteHtml}
+
+                            <!-- JEJAK AUDIT: PENGAJU & APPROVER -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">
+                                        ${escapeHTML(getInitials(item.requested_by_name))}
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diajukan oleh</p>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(item.requested_by_name || "-")}</span>
+                                            <span class="px-1.5 py-0.2 rounded-md text-[9px] font-black uppercase bg-white border border-slate-200 text-blue-600">${escapeHTML(formatRoleLabel(item.requested_by_role))}</span>
+                                        </div>
+                                        ${item.requested_by_location ? `<p class="text-[10px] text-slate-400 mt-0.5"><i class="fas fa-store-alt mr-1"></i>${escapeHTML(item.requested_by_location)}</p>` : ""}
+                                    </div>
+                                </div>
+                                ${reviewerSection}
+                            </div>
+
+                            ${actionBtnsHtml}
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            function renderEditReqPagination(total) {
+                const container = document.getElementById("editReqPaginationControls");
+                if (!container) return;
+                const totalPages = Math.ceil(total / editReqLimit);
+                if (totalPages <= 1) {
+                    container.innerHTML = "";
+                    return;
+                }
+                let html = `<button onclick="changeEditReqPage(${editReqPage - 1})" ${editReqPage === 1 ? "disabled" : ""} class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"><i class="fas fa-chevron-left text-xs"></i></button>`;
+                let start = Math.max(1, editReqPage - 2);
+                let end = Math.min(totalPages, start + 4);
+                if (end - start < 4) start = Math.max(1, end - 4);
+                for (let i = start; i <= end; i++) {
+                    html += `<button onclick="changeEditReqPage(${i})" class="w-9 h-9 rounded-xl font-bold text-xs transition-all cursor-pointer ${editReqPage === i ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-200"}">${i}</button>`;
+                }
+                html += `<button onclick="changeEditReqPage(${editReqPage + 1})" ${editReqPage === totalPages ? "disabled" : ""} class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"><i class="fas fa-chevron-right text-xs"></i></button>`;
+                container.innerHTML = html;
+            }
+
+            function changeEditReqPage(page) {
+                if (page < 1) return;
+                editReqPage = page;
+                fetchEditRequests();
+            }
+
+            async function approveEditRequestAction(reqId, encProdName) {
+                if (!canApproveEditRequest) return;
+                const prodName = decodeURIComponent(encProdName || "");
+                const conf = await Swal.fire({
+                    icon: "question",
+                    title: "Setujui Perubahan Produk?",
+                    html: `<p class="text-xs sm:text-sm text-slate-600 mb-3">Perubahan untuk <strong>${escapeHTML(prodName)}</strong> akan langsung diterapkan ke Master Produk.</p>`,
+                    input: "text",
+                    inputLabel: "Catatan Approval (Opsional)",
+                    inputPlaceholder: "Contoh: Data sudah sesuai nota / katalog resmi",
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fas fa-check mr-1"></i> Ya, Setujui & Terapkan',
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: "#059669",
+                    cancelButtonColor: "#64748b",
+                    reverseButtons: true,
+                });
+                if (!conf.isConfirmed) return;
+
+                try {
+                    const res = await fetch(`${BASE_URL}/api/products/edit-requests/${reqId}/approve`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ review_note: (conf.value || "").trim() }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || data.message || "Gagal menyetujui request");
+
+                    Swal.fire({
+                        icon: "success",
+                        title: "Request Disetujui!",
+                        text: "Data Master Produk telah berhasil diperbarui.",
+                        timer: 1800,
+                        showConfirmButton: false,
+                    });
+                    fetchEditRequests();
+                    fetchProducts();
+                } catch (err) {
+                    Swal.fire("Gagal Menyetujui", err.message, "error");
+                }
+            }
+
+            async function rejectEditRequestAction(reqId, encProdName) {
+                if (!canApproveEditRequest) return;
+                const prodName = decodeURIComponent(encProdName || "");
+                const conf = await Swal.fire({
+                    icon: "warning",
+                    title: "Tolak Request Edit?",
+                    html: `<p class="text-xs sm:text-sm text-slate-600 mb-3">Perubahan untuk <strong>${escapeHTML(prodName)}</strong> tidak akan diterapkan ke Master Produk.</p>`,
+                    input: "textarea",
+                    inputLabel: "Alasan Penolakan",
+                    inputPlaceholder: "Jelaskan mengapa perubahan ini ditolak agar pengaju mengetahui alasannya...",
+                    inputValidator: (value) => {
+                        if (!value || !value.trim()) {
+                            return "Mohon tuliskan alasan penolakan singkat.";
+                        }
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fas fa-times mr-1"></i> Ya, Tolak Request',
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: "#e11d48",
+                    cancelButtonColor: "#64748b",
+                    reverseButtons: true,
+                });
+                if (!conf.isConfirmed) return;
+
+                try {
+                    const res = await fetch(`${BASE_URL}/api/products/edit-requests/${reqId}/reject`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ review_note: (conf.value || "").trim() }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || data.message || "Gagal menolak request");
+
+                    Swal.fire({
+                        icon: "info",
+                        title: "Request Ditolak",
+                        text: "Data Master Produk tetap tidak berubah.",
+                        timer: 1800,
+                        showConfirmButton: false,
+                    });
+                    fetchEditRequests();
+                } catch (err) {
+                    Swal.fire("Gagal Menolak", err.message, "error");
+                }
+            }
+
+            async function cancelEditRequestAction(reqId, encReqNo) {
+                const reqNo = decodeURIComponent(encReqNo || `#${reqId}`);
+                const conf = await Swal.fire({
+                    icon: "warning",
+                    title: "Batalkan Request Edit?",
+                    text: `Request ${reqNo} akan dibatalkan dan tidak diproses oleh Admin.`,
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Batalkan",
+                    cancelButtonText: "Kembali",
+                    confirmButtonColor: "#e11d48",
+                    cancelButtonColor: "#64748b",
+                    reverseButtons: true,
+                });
+                if (!conf.isConfirmed) return;
+
+                try {
+                    const res = await fetch(`${BASE_URL}/api/products/edit-requests/${reqId}/cancel`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || data.message || "Gagal membatalkan request");
+
+                    Swal.fire({
+                        icon: "success",
+                        title: "Request Dibatalkan",
+                        timer: 1500,
+                        showConfirmButton: false,
+                    });
+                    fetchEditRequests();
+                } catch (err) {
+                    Swal.fire("Gagal Membatalkan", err.message, "error");
+                }
             }
 
             async function deleteProduct(id) {
@@ -1691,6 +3328,7 @@
                 kasir: [
                     "dashboard.html",
                     "riwayat.html",
+                    "product.html",
                     "expense.html",
                     "opname.html",
                 ],
@@ -1783,10 +3421,12 @@
                 const allowedPages = ROLE_PERMISSIONS[userRole] ||
                     ROLE_PERMISSIONS[normalizedRole] || ["dashboard.html"];
 
-                // Hak Akses Master Produk:
-                // - Admin & Super Admin: Tambah, Edit, Hapus
-                // - Super-Kasir: Tambah, Edit (TIDAK boleh Hapus)
-                // - Role Lain (supersubkasir, akuntan): Hanya Lihat Detail (View-Only)
+                currentUserData = userData;
+
+                // Hak Akses Master Produk & Request Edit Approval Workflow:
+                // - Admin & Super Admin: Tambah, Edit Langsung (Auto-Approve), Approve/Reject Request, Hapus
+                // - Super-Kasir: Tambah, Ajukan Request Edit (Perlu Approval Admin), Upload Foto
+                // - Kasir / Super-Subkasir / Akuntan: Ajukan Request Edit (Perlu Approval Admin), Lihat Produk & Galeri
                 const isAdminOrSuperAdmin = (normalizedRole === "admin" || normalizedRole === "superadmin");
                 const isSuperKasirRole = (
                     normalizedRole === "superkasir" ||
@@ -1796,9 +3436,33 @@
                 );
 
                 canAddProduct = isAdminOrSuperAdmin || isSuperKasirRole;
-                canEditProduct = isAdminOrSuperAdmin || isSuperKasirRole;
+                canDirectEditProduct = isAdminOrSuperAdmin;
+                canRequestEditProduct = !isAdminOrSuperAdmin;
+                canApproveEditRequest = isAdminOrSuperAdmin;
+                canUploadGalleryImage = isAdminOrSuperAdmin || isSuperKasirRole;
+                canEditProduct = true;
                 canDeleteProduct = isAdminOrSuperAdmin;
-                isSuperSubKasir = !canEditProduct;
+                isSuperSubKasir = !canDirectEditProduct;
+
+                const modeBadge = document.getElementById("editModeRoleBadge");
+                const modeText = document.getElementById("editModeRoleText");
+                if (modeBadge && modeText) {
+                    if (isAdminOrSuperAdmin) {
+                        modeBadge.className = "hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0";
+                        modeBadge.querySelector("i").className = "fas fa-bolt text-emerald-500";
+                        modeText.innerText = "Auto-Approve Aktif • Bisa Menyetujui Request";
+                    } else {
+                        modeBadge.className = "hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border bg-amber-50 text-amber-800 border-amber-200 shrink-0";
+                        modeBadge.querySelector("i").className = "fas fa-file-signature text-amber-500";
+                        modeText.innerText = "Edit Produk via Approval Admin / Super Admin";
+                    }
+                }
+
+                // Sembunyikan kontrol upload foto galeri jika role bukan uploader (kasir/akuntan/supersubkasir)
+                const galleryUploadBtn = document.getElementById("galleryUploadBtn");
+                const galleryUploadLoc = document.getElementById("galleryUploadLocation");
+                if (galleryUploadBtn) galleryUploadBtn.style.display = canUploadGalleryImage ? "" : "none";
+                if (galleryUploadLoc) galleryUploadLoc.style.display = canUploadGalleryImage ? "" : "none";
 
                 if (!allowedPages.includes(currentPage)) {
                     let fallback = "dashboard.html";
@@ -2070,10 +3734,7 @@
                 if (location && location !== "Semua Toko") {
                     url += `&location=${encodeURIComponent(location)}`;
                 }
-                if (userRole) {
-                    url += `&role=${encodeURIComponent(userRole)}`;
-                }
-                window.open(url, "_blank");
+                window.downloadAuthenticatedFile(url, `valuasi-stok-${cutoff}.xlsx`);
             }
 
             // ==========================================
@@ -2398,8 +4059,8 @@
                 { name: "Gudang BTN", type: "gudang", icon: "fas fa-boxes-packing", label: "Gudang BTN" },
             ];
 
-            // Image Compression Helper Max 2MB
-            async function compressProductImageToMax2MB(file, maxBytes = 2 * 1024 * 1024) {
+            // Image Compression Helper Max 500KB (hemat storage MinIO)
+            async function compressProductImageToMax2MB(file, maxBytes = 500 * 1024) {
                 if (!file || !file.type.startsWith("image/")) return file;
                 if (file.size <= maxBytes) return file;
 
@@ -2412,7 +4073,7 @@
                         img.onload = () => {
                             let width = img.width;
                             let height = img.height;
-                            const maxDim = 1920;
+                            const maxDim = 1600;
                             if (width > maxDim || height > maxDim) {
                                 if (width > height) {
                                     height = Math.round((height * maxDim) / width);
@@ -2424,37 +4085,44 @@
                             }
 
                             const canvas = document.createElement("canvas");
-                            canvas.width = width;
-                            canvas.height = height;
                             const ctx = canvas.getContext("2d");
-                            ctx.drawImage(img, 0, 0, width, height);
+                            let scale = 1;
+                            let quality = 0.82;
 
-                            let quality = 0.85;
-                            function tryCompress() {
+                            function drawAndCompress() {
+                                canvas.width = Math.max(1, Math.round(width * scale));
+                                canvas.height = Math.max(1, Math.round(height * scale));
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
                                 canvas.toBlob(
                                     (blob) => {
                                         if (!blob) {
                                             resolve(file);
                                             return;
                                         }
-                                        if (blob.size <= maxBytes || quality <= 0.3) {
+                                        if (blob.size <= maxBytes || (quality <= 0.35 && scale <= 0.45)) {
                                             const cleanName = (file.name || "photo.jpg").replace(/\.[^/.]+$/, "") + ".jpg";
                                             const compressedFile = new File([blob], cleanName, {
                                                 type: "image/jpeg",
                                                 lastModified: Date.now(),
                                             });
-                                            console.log(`[COMPRESS] Asli: ${(file.size / 1024 / 1024).toFixed(2)} MB -> Terkompresi: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
+                                            console.log(`[COMPRESS] Asli: ${(file.size / 1024).toFixed(0)} KB -> Terkompresi: ${(compressedFile.size / 1024).toFixed(0)} KB`);
                                             resolve(compressedFile);
+                                        } else if (quality > 0.38) {
+                                            quality = Number((quality - 0.12).toFixed(2));
+                                            drawAndCompress();
                                         } else {
-                                            quality -= 0.15;
-                                            tryCompress();
+                                            scale = Number((scale * 0.78).toFixed(2));
+                                            quality = 0.72;
+                                            drawAndCompress();
                                         }
                                     },
                                     "image/jpeg",
                                     quality
                                 );
                             }
-                            tryCompress();
+                            drawAndCompress();
                         };
                         img.onerror = () => resolve(file);
                     };
@@ -2482,9 +4150,9 @@
                 // Update filter tombol aktif
                 document.querySelectorAll(".gallery-loc-btn").forEach((btn) => {
                     if (btn.getAttribute("data-loc") === "") {
-                        btn.className = "gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white transition-all shrink-0";
+                        btn.className = "gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white border border-blue-600 shadow-2xs transition-all shrink-0 whitespace-nowrap cursor-pointer";
                     } else {
-                        btn.className = "gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0";
+                        btn.className = "gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer";
                     }
                 });
 
@@ -2531,17 +4199,17 @@
                         const badgeBg = isGudang ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700";
 
                         return `
-                            <div class="p-3.5 rounded-2xl border ${cardBg} flex flex-col justify-between">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${badgeBg}">
+                            <div class="p-3 sm:p-3.5 rounded-2xl border ${cardBg} flex flex-col justify-between gap-2 min-w-0 transition-all hover:shadow-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${badgeBg}">
                                         ${badgeType}
                                     </span>
-                                    <i class="${loc.icon} ${iconColor} text-sm"></i>
+                                    <i class="${loc.icon} ${iconColor} text-sm shrink-0"></i>
                                 </div>
-                                <div>
-                                    <h5 class="text-xs font-bold text-slate-700 truncate" title="${loc.label}">${loc.label}</h5>
-                                    <div class="flex items-baseline gap-1 mt-1">
-                                        <span class="text-xl font-black ${saldo > 0 ? (isGudang ? "text-purple-700" : "text-blue-700") : "text-slate-400"}">${saldo.toLocaleString("id-ID")}</span>
+                                <div class="min-w-0">
+                                    <h5 class="text-[11.5px] sm:text-xs font-bold text-slate-700 leading-snug" title="${loc.label}">${loc.label}</h5>
+                                    <div class="flex items-baseline gap-1 mt-1.5">
+                                        <span class="text-lg sm:text-xl font-black leading-none ${saldo > 0 ? (isGudang ? "text-purple-700" : "text-blue-700") : "text-slate-400"}">${saldo.toLocaleString("id-ID")}</span>
                                         <span class="text-[10px] text-slate-400 font-bold uppercase">Unit</span>
                                     </div>
                                 </div>
@@ -2570,9 +4238,9 @@
                 document.querySelectorAll(".gallery-loc-btn").forEach((btn) => {
                     const btnLoc = btn.getAttribute("data-loc");
                     if (btnLoc === location) {
-                        btn.className = "gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white transition-all shrink-0";
+                        btn.className = "gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white border border-blue-600 shadow-2xs transition-all shrink-0 whitespace-nowrap cursor-pointer";
                     } else {
-                        btn.className = "gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0";
+                        btn.className = "gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer";
                     }
                 });
                 renderGalleryImagesGrid();
@@ -2618,12 +4286,20 @@
                     list = list.filter((img) => (img.Location || img.location || "") === currentGallerySelectedLoc);
                 }
 
+                const countBadge = document.getElementById("galleryPhotoCountBadge");
+                if (countBadge) {
+                    countBadge.innerText = `${list.length} Foto`;
+                }
+
                 if (list.length === 0) {
                     currentRenderedGalleryList = [];
                     grid.innerHTML = `
-                        <div class="col-span-full py-12 text-center text-slate-400">
-                            <i class="fas fa-images text-3xl mb-2 text-slate-300"></i>
-                            <p class="text-xs font-semibold">Belum ada foto untuk ${currentGallerySelectedLoc || "semua lokasi"}.</p>
+                        <div class="col-span-full py-10 sm:py-12 px-4 rounded-2xl border border-dashed border-slate-300/80 bg-slate-50/70 flex flex-col items-center justify-center text-center">
+                            <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 text-slate-300 flex items-center justify-center mb-3 shadow-2xs">
+                                <i class="fas fa-images text-xl"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-slate-500">Belum ada foto untuk ${currentGallerySelectedLoc || "semua lokasi"}.</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Pilih lokasi di kanan atas lalu klik <span class="font-bold text-blue-600">Upload Foto</span> untuk menambahkan dokumentasi produk.</p>
                         </div>
                     `;
                     return;
@@ -2697,9 +4373,12 @@
 
                     return `
                         <div class="group relative bg-white border ${isOpname ? "border-emerald-200" : "border-slate-200"} rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
-                            <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductPhotoPreviewByIndex(${idx})">
+                            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" onclick="openProductPhotoPreviewByIndex(${idx})">
                                 <img src="${fullUrl}" alt="Foto Produk" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                 ${isOpname ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-600/90 text-white shadow-xs backdrop-blur-xs">Foto SO</span>` : ""}
+                                <span class="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-slate-900/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[11px] backdrop-blur-xs">
+                                    <i class="fas fa-expand-alt"></i>
+                                </span>
                             </div>
                             <div class="p-2 flex items-center justify-between gap-1 bg-white border-t border-slate-100">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isGudang ? "bg-purple-50 text-purple-700 border border-purple-200" : "bg-blue-50 text-blue-700 border border-blue-200"} truncate max-w-[130px]">
@@ -2708,14 +4387,16 @@
                                 ${
                                     isOpname
                                         ? `<span class="text-[10px] text-emerald-600 font-bold" title="Foto bukti audit Stock Opname"><i class="fas fa-shield-halved"></i></span>`
-                                        : `<button
-                                            type="button"
-                                            onclick="deleteProductGalleryImage(${imgId})"
-                                            class="text-slate-400 hover:text-rose-600 p-1 transition-colors"
-                                            title="Hapus foto"
-                                        >
-                                            <i class="fas fa-trash-alt text-xs"></i>
-                                        </button>`
+                                        : canUploadGalleryImage
+                                          ? `<button
+                                              type="button"
+                                              onclick="deleteProductGalleryImage(${imgId})"
+                                              class="text-slate-400 hover:text-rose-600 p-1 transition-colors"
+                                              title="Hapus foto"
+                                          >
+                                              <i class="fas fa-trash-alt text-xs"></i>
+                                          </button>`
+                                          : ""
                                 }
                             </div>
                             ${metaHtml}
@@ -2738,7 +4419,7 @@
 
                 Swal.fire({
                     title: "Mengunggah Foto Produk...",
-                    text: rawFile.size > 2 * 1024 * 1024 ? "Mengompresi foto ke maks 2MB sebelum dikirim..." : "Mengunggah foto ke MinIO...",
+                    text: rawFile.size > 500 * 1024 ? "Mengompresi foto ke maks 500KB sebelum dikirim..." : "Mengunggah foto ke MinIO...",
                     allowOutsideClick: false,
                     didOpen: () => Swal.showLoading(),
                 });
@@ -2753,11 +4434,18 @@
                     const token = localStorage.getItem("token");
                     const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-                    const res = await fetch(`${BASE_URL}/api/products/${currentGalleryProductId}/images`, {
-                        method: "POST",
-                        headers,
-                        body: formData,
-                    });
+                    const uploadUrl = `${BASE_URL}/api/products/${currentGalleryProductId}/images`;
+                    const res = window.uploadPhotoWithQueueFeedback
+                        ? await window.uploadPhotoWithQueueFeedback(uploadUrl, formData, {
+                            headers,
+                            uploadingTitle: "Mengunggah Foto Produk...",
+                            uploadingText: "Mengunggah & memverifikasi foto ke MinIO...",
+                        })
+                        : await fetch(uploadUrl, {
+                            method: "POST",
+                            headers,
+                            body: formData,
+                        });
 
                     if (!res.ok) {
                         const err = await res.json().catch(() => ({}));
@@ -2819,55 +4507,70 @@
         <!-- MODAL DETAIL PERSEBARAN STOK & GALERI FOTO PRODUK (MULTI-FOTO PER CABANG) -->
         <div
             id="productGalleryModal"
-            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2.5 sm:p-4"
+            onclick="closeProductGalleryModal()"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2.5 sm:p-5"
         >
             <div
-                class="bg-white w-full max-w-4xl rounded-2xl sm:rounded-[2.5rem] shadow-2xl animate-fade-in overflow-hidden max-h-[92vh] flex flex-col"
+                onclick="event.stopPropagation()"
+                class="bg-white w-full max-w-5xl rounded-2xl sm:rounded-3xl shadow-2xl animate-fade-in overflow-hidden max-h-[92vh] flex flex-col border border-slate-200/80"
             >
                 <!-- MODAL HEADER -->
                 <div
-                    class="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-center shrink-0 bg-slate-50/50"
+                    class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200/70 flex justify-between items-center gap-3 shrink-0 bg-slate-50/70"
                 >
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
                         <div
-                            class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg font-bold"
+                            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-100/90 text-blue-600 border border-blue-200/70 flex items-center justify-center text-base sm:text-lg font-bold shrink-0"
                         >
                             <i class="fas fa-boxes-stacked"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0 flex-1">
                             <h3
                                 id="galleryModalTitle"
-                                class="text-base sm:text-xl font-black text-slate-800 leading-tight"
+                                class="text-sm sm:text-lg font-black text-slate-800 leading-tight truncate"
                             >
                                 Detail Produk & Galeri Foto
                             </h3>
                             <p
                                 id="galleryModalSubtitle"
-                                class="text-xs text-slate-400 font-mono font-bold mt-0.5"
+                                class="text-[11px] sm:text-xs text-slate-500 font-mono font-bold mt-0.5 truncate"
                             >
                                 PROD-001 • Kulkas Sharp 2 Pintu
                             </p>
                         </div>
                     </div>
                     <button
+                        type="button"
                         onclick="closeProductGalleryModal()"
-                        class="w-8 h-8 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors flex items-center justify-center"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white hover:bg-slate-200/80 border border-slate-200/80 text-slate-500 hover:text-slate-700 transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                        aria-label="Tutup modal"
                     >
-                        <i class="fas fa-times text-lg"></i>
+                        <i class="fas fa-times text-sm sm:text-base"></i>
                     </button>
                 </div>
 
-                <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-6">
+                <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-5 sm:space-y-6">
                     <!-- 1. KARTU PERSEBARAN STOK 5 TITIK LOKASI -->
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                                <i class="fas fa-map-marker-alt text-blue-500"></i>
-                                Persebaran Stok Fisik di 5 Titik Lokasi
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h4 class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2 min-w-0">
+                                <i class="fas fa-map-marker-alt text-blue-500 shrink-0"></i>
+                                <span class="truncate">Persebaran Stok Fisik di 5 Titik Lokasi</span>
                             </h4>
-                            <span id="galleryTotalStockBadge" class="px-2.5 py-1 bg-blue-50 text-blue-700 font-black text-xs rounded-xl border border-blue-200">
-                                Total: 0 Unit
-                            </span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="galleryTotalStockBadge" class="px-2.5 sm:px-3 py-1 bg-blue-50 text-blue-700 font-black text-[11px] sm:text-xs rounded-xl border border-blue-200 whitespace-nowrap">
+                                    Total: 0 Unit
+                                </span>
+                                <button
+                                    type="button"
+                                    onclick="quickEditStockFromGallery()"
+                                    class="px-2.5 sm:px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl font-extrabold text-[11px] sm:text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                                    title="Update stok global atau stok per toko/gudang"
+                                >
+                                    <i class="fas fa-sliders-h text-[10px]"></i>
+                                    <span>Update Stok</span>
+                                </button>
+                            </div>
                         </div>
                         <div id="galleryStockBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
                             <!-- Diisi dinamis -->
@@ -2875,21 +4578,26 @@
                     </div>
 
                     <!-- 2. GALERI FOTO BUKTI PRODUK PER CABANG (MINIO STORAGE) -->
-                    <div class="pt-4 border-t border-slate-100">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                            <div>
-                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                                    <i class="fas fa-images text-emerald-500"></i>
-                                    Galeri Foto Produk di Toko & Gudang
-                                </h4>
-                                <p class="text-[11px] text-slate-400 mt-0.5">
-                                    Dapat mengunggah lebih dari 1 foto untuk masing-masing cabang toko & gudang (terkompresi otomatis maks 2MB).
+                    <div class="pt-5 border-t border-slate-200/70">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3.5">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                        <i class="fas fa-images text-emerald-500"></i>
+                                        Galeri Foto Produk di Toko & Gudang
+                                    </h4>
+                                    <span id="galleryPhotoCountBadge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">
+                                        0 Foto
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    Dapat mengunggah lebih dari 1 foto per cabang toko & gudang (terkompresi otomatis maks 500KB).
                                 </p>
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center gap-2 shrink-0 flex-nowrap w-full md:w-auto">
                                 <select
                                     id="galleryUploadLocation"
-                                    class="bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 outline-none cursor-pointer"
+                                    class="flex-1 md:flex-none md:w-48 h-9 bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer shadow-2xs"
                                 >
                                     <option value="Toko Utama">🏬 Toko Utama</option>
                                     <option value="Toko Sudirman">🏬 Toko Sudirman</option>
@@ -2898,11 +4606,12 @@
                                     <option value="Gudang BTN">🏭 Gudang BTN</option>
                                 </select>
                                 <button
+                                    id="galleryUploadBtn"
                                     type="button"
                                     onclick="triggerUploadProductImage()"
-                                    class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                                    class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-blue-200 transition-all inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
                                 >
-                                    <i class="fas fa-upload"></i>
+                                    <i class="fas fa-upload text-[11px]"></i>
                                     <span>Upload Foto</span>
                                 </button>
                                 <input
@@ -2916,45 +4625,51 @@
                         </div>
 
                         <!-- FILTER FOTO PER CABANG -->
-                        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 text-xs">
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 -mx-1 px-1 text-[11px] sm:text-xs">
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('')"
-                                class="gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white transition-all shrink-0"
+                                class="gallery-loc-btn active px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white border border-blue-600 shadow-2xs transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc=""
                             >
                                 Semua Lokasi
                             </button>
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('Toko Utama')"
-                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0"
+                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc="Toko Utama"
                             >
                                 Toko Utama
                             </button>
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('Toko Sudirman')"
-                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0"
+                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc="Toko Sudirman"
                             >
                                 Toko Sudirman
                             </button>
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('Toko Paye')"
-                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0"
+                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc="Toko Paye"
                             >
                                 Toko Paye
                             </button>
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('Gudang Karangsokong')"
-                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0"
+                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc="Gudang Karangsokong"
                             >
                                 Gudang Karangsokong
                             </button>
                             <button
+                                type="button"
                                 onclick="filterGalleryByLocation('Gudang BTN')"
-                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shrink-0"
+                                class="gallery-loc-btn px-3 py-1.5 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                                 data-loc="Gudang BTN"
                             >
                                 Gudang BTN
@@ -2962,10 +4677,12 @@
                         </div>
 
                         <!-- GRID GAMBAR -->
-                        <div id="productGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 mt-3">
-                            <div class="col-span-full py-12 text-center text-slate-400">
-                                <i class="fas fa-images text-3xl mb-2 text-slate-300"></i>
-                                <p class="text-xs font-semibold">Belum ada foto yang diunggah untuk produk ini.</p>
+                        <div id="productGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5 mt-3">
+                            <div class="col-span-full py-10 sm:py-12 px-4 rounded-2xl border border-dashed border-slate-300/80 bg-slate-50/70 flex flex-col items-center justify-center text-center">
+                                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 text-slate-300 flex items-center justify-center mb-3 shadow-2xs">
+                                    <i class="fas fa-images text-xl"></i>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-500">Belum ada foto yang diunggah untuk produk ini.</p>
                             </div>
                         </div>
                     </div>

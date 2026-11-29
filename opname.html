@@ -13,7 +13,7 @@
         <link rel="icon" type="image/svg+xml" href="logo.svg" />
         <title>Stock Opname & Audit Fisik - SMARTPOS</title>
         <script src="vendor/tailwindcss.js"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
         <script src="vendor/sweetalert2.all.min.js"></script>
         <script defer src="vendor/alpine.min.js"></script>
         <script src="spa-router.js"></script>
@@ -436,33 +436,32 @@
                                         class="text-blue-800 text-xs mt-1 space-y-0.5"
                                     >
                                         <p>
-                                            <b>1. Hitung Fisik di Rak:</b> Cari
-                                            barang via kolom pencarian, lalu
-                                            ketik angka fisik aktual di kolom
-                                            <b>Fisik (Rak/Gudang)</b>.
+                                            <b>1. Cicil Lintas Hari (Mode Draft Aman):</b>
+                                            Biarkan sesi tetap <b>Draft</b> sampai
+                                            semua barang selesai dihitung. Gunakan
+                                            filter <b>Belum Dihitung</b> tiap hari
+                                            untuk melihat sisa barang.
                                         </p>
                                         <p>
-                                            <b>2. Identifikasi Selisih:</b> Jika
-                                            ada perbedaan, sistem otomatis
-                                            memberi tanda
-                                            <b>Kurang (Merah)</b> atau
-                                            <b>Lebih (Kuning)</b> serta
-                                            menghitung deviasi nilai kerugian.
+                                            <b>2. Konfirmasi / Input Fisik:</b>
+                                            Ketik angka fisik aktual di kolom
+                                            <b>Fisik</b>, atau klik
+                                            <b>Konfirmasi ✓</b> jika jumlah fisik
+                                            di rak sudah cocok dengan sistem.
                                         </p>
                                         <p>
-                                            <b>3. Foto Bukti & Alasan:</b>
-                                            Sertakan alasan & foto barang bila
-                                            rusak/cacat/hilang. Baris otomatis
-                                            tersimpan.
+                                            <b>3. Mutasi Lintas Hari Otomatis Aman:</b>
+                                            Penjualan, pembelian masuk, maupun retur
+                                            yang terjadi <b>setelah barang dihitung</b>
+                                            otomatis dikalkulasi sistem saat Approval
+                                            (tidak akan tertimpa).
                                         </p>
                                         <p>
-                                            <b>4. Selesaikan Sesi:</b> Klik
-                                            tombol biru
-                                            <b>"Ajukan Approval"</b> agar
-                                            Supervisor/Admin dapat memeriksa dan
-                                            menekan
-                                            <b>"Setujui & Terapkan"</b> untuk
-                                            mengupdate stok riil.
+                                            <b>4. Foto Bukti & Penyelesaian:</b>
+                                            Upload foto/edit catatan belakangan
+                                            tidak menggeser waktu hitung. Setelah
+                                            tuntas, klik <b>"Ajukan Approval"</b>
+                                            lalu <b>"Setujui"</b>.
                                         </p>
                                     </div>
                                 </div>
@@ -541,8 +540,26 @@
                             <!-- TOMBOL AKSI ALUR WORKFLOW -->
                             <div
                                 id="sessionActionButtons"
-                                class="flex items-center gap-2 w-full lg:w-auto no-print"
+                                class="flex items-center gap-2 w-full lg:w-auto flex-wrap no-print"
                             >
+                                <button
+                                    id="btnSyncMissingProducts"
+                                    onclick="syncMissingProducts()"
+                                    class="hidden flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all inline-flex items-center justify-center gap-1.5 shrink-0"
+                                    title="Tarik produk baru di Master Produk yang baru dibuat setelah sesi Draft ini dibuka"
+                                >
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Tarik Produk Baru</span>
+                                </button>
+                                <button
+                                    id="btnReopenDraft"
+                                    onclick="reopenDraftSession()"
+                                    class="hidden flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all inline-flex items-center justify-center gap-1.5 shrink-0"
+                                    title="Kembalikan sesi ke Draft agar tim SO bisa melanjutkan penghitungan"
+                                >
+                                    <i class="fas fa-undo"></i>
+                                    <span>Kembali ke Draft</span>
+                                </button>
                                 <button
                                     id="btnCancelSession"
                                     onclick="cancelActiveSession()"
@@ -596,11 +613,14 @@
                                     0
                                 </h4>
                                 <p
-                                    class="text-[10px] text-slate-400 font-semibold mt-0.5"
+                                    class="text-[10px] text-slate-500 font-bold mt-1 flex items-center justify-between gap-1"
                                 >
-                                    <span id="kpiCountedRatio">0</span> telah
-                                    dihitung
+                                    <span><span id="kpiCountedRatio">0 dari 0</span> dihitung</span>
+                                    <span id="kpiCountedPercent" class="text-blue-600">0%</span>
                                 </p>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                                    <div id="kpiCountedProgressBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </div>
                             <div
                                 class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-emerald-500"
@@ -702,13 +722,39 @@
                                 />
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
+                                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+                                    <button
+                                        type="button"
+                                        id="quickFilterAll"
+                                        onclick="setQuickStatusFilter('ALL')"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-xs transition-all"
+                                    >Semua</button>
+                                    <button
+                                        type="button"
+                                        id="quickFilterUncounted"
+                                        onclick="setQuickStatusFilter('UNCOUNTED')"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-amber-700 transition-all"
+                                    >Belum Dihitung (<span id="quickCountUncounted">0</span>)</button>
+                                    <button
+                                        type="button"
+                                        id="quickFilterCounted"
+                                        onclick="setQuickStatusFilter('COUNTED')"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-emerald-700 transition-all"
+                                    >Sudah Dihitung (<span id="quickCountCounted">0</span>)</button>
+                                </div>
                                 <select
                                     id="opnameStatusFilter"
-                                    onchange="filterOpnameItems()"
+                                    onchange="onStatusFilterDropdownChange()"
                                     class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-blue-400"
                                 >
                                     <option value="ALL">
-                                        Semua Status Selisih
+                                        Semua Barang
+                                    </option>
+                                    <option value="UNCOUNTED">
+                                        Belum Dihitung (Sisa PR)
+                                    </option>
+                                    <option value="COUNTED">
+                                        Sudah Dihitung
                                     </option>
                                     <option value="DEFICIT">
                                         Kurang (Selisih Negatif)
@@ -1180,6 +1226,27 @@
                         }
                     });
 
+                    opnameSSE.addEventListener("session_synced", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            if (activeSession && Number(data.stock_opname_id) === Number(activeSession.id || activeSession.ID)) {
+                                loadActiveSession(data.stock_opname_id);
+                                if (window.Swal && data.added_count > 0) {
+                                    Swal.fire({
+                                        toast: true,
+                                        position: "top-end",
+                                        icon: "info",
+                                        title: `${data.added_count} produk baru ditambahkan ke sesi`,
+                                        showConfirmButton: false,
+                                        timer: 3500,
+                                    });
+                                }
+                            }
+                        } catch (err) {
+                            console.error("Error parsing session_synced event:", err);
+                        }
+                    });
+
                     opnameSSE.onerror = function () {
                         if (badge) {
                             badge.className =
@@ -1221,6 +1288,23 @@
                     item.photo_url = data.photo_url;
                     item.PhotoURL = data.photo_url;
                 }
+                if (data.is_counted !== undefined) {
+                    item.is_counted = Boolean(data.is_counted);
+                    item.IsCounted = Boolean(data.is_counted);
+                }
+                if (data.counted_at !== undefined) {
+                    item.counted_at = data.counted_at;
+                    item.CountedAt = data.counted_at;
+                }
+                if (data.post_count_delta !== undefined) {
+                    item.post_count_delta = Number(data.post_count_delta || 0);
+                    item.PostCountDelta = Number(data.post_count_delta || 0);
+                }
+                if (data.estimated_final_qty !== undefined) {
+                    item.estimated_final_qty = Number(data.estimated_final_qty || 0);
+                    item.EstimatedFinalQty = Number(data.estimated_final_qty || 0);
+                }
+                updateItemCountStatusBadgeUI(prodId, item);
 
                 const sys = Number(data.system_qty || 0);
                 const phys = Number(data.physical_qty || 0);
@@ -1642,6 +1726,8 @@
                 const btnCancel = document.getElementById("btnCancelSession");
                 const btnSubmit = document.getElementById("btnSubmitApproval");
                 const btnApprove = document.getElementById("btnApproveSession");
+                const btnSyncProds = document.getElementById("btnSyncMissingProducts");
+                const btnReopen = document.getElementById("btnReopenDraft");
 
                 const userData = getUserDataFromToken();
                 const userRole = (
@@ -1663,12 +1749,16 @@
                     btnCancel.classList.remove("hidden");
                     btnSubmit.classList.remove("hidden");
                     btnApprove.classList.add("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.remove("hidden");
+                    if (btnReopen) btnReopen.classList.add("hidden");
                 } else if (rawStatus === "Waiting Approval") {
                     statusBadge.className =
                         "px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200";
                     statusBadge.innerHTML = `<i class="fas fa-clock mr-1"></i>Menunggu Persetujuan`;
                     btnSubmit.classList.add("hidden");
                     btnCancel.classList.remove("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.add("hidden");
+                    if (btnReopen) btnReopen.classList.remove("hidden");
                     if (isSupervisorOrAdmin) {
                         btnApprove.classList.remove("hidden");
                     } else {
@@ -1681,6 +1771,8 @@
                     btnCancel.classList.add("hidden");
                     btnSubmit.classList.add("hidden");
                     btnApprove.classList.add("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.add("hidden");
+                    if (btnReopen) btnReopen.classList.add("hidden");
                 } else if (rawStatus === "Cancelled") {
                     statusBadge.className =
                         "px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200";
@@ -1688,6 +1780,8 @@
                     btnCancel.classList.add("hidden");
                     btnSubmit.classList.add("hidden");
                     btnApprove.classList.add("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.add("hidden");
+                    if (btnReopen) btnReopen.classList.add("hidden");
                 } else {
                     statusBadge.className =
                         "px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200";
@@ -1695,6 +1789,8 @@
                     btnCancel.classList.remove("hidden");
                     btnSubmit.classList.remove("hidden");
                     btnApprove.classList.add("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.add("hidden");
+                    if (btnReopen) btnReopen.classList.add("hidden");
                 }
 
                 calculateKPIs();
@@ -1730,8 +1826,8 @@
                             : item.HBeli || 0,
                     );
 
-                    const physVal = item.physical_qty !== undefined ? item.physical_qty : item.PhysicalQty;
-                    if (physVal !== null && physVal !== undefined) {
+                    const isCounted = Boolean(item.is_counted || item.IsCounted);
+                    if (isCounted) {
                         counted++;
                     }
 
@@ -1746,9 +1842,23 @@
                     totalDiffNominal += diff * hbeli;
                 });
 
+                const uncounted = Math.max(0, total - counted);
+                const pct = total > 0 ? Math.round((counted / total) * 100) : 0;
+
                 document.getElementById("kpiTotalItems").innerText = total;
                 document.getElementById("kpiCountedRatio").innerText =
                     `${counted} dari ${total}`;
+                const pctEl = document.getElementById("kpiCountedPercent");
+                if (pctEl) pctEl.innerText = `${pct}%`;
+                const barEl = document.getElementById("kpiCountedProgressBar");
+                if (barEl) {
+                    barEl.style.width = `${pct}%`;
+                    barEl.className = `h-full rounded-full transition-all duration-300 ${pct === 100 ? "bg-emerald-500" : "bg-blue-600"}`;
+                }
+                const qUnc = document.getElementById("quickCountUncounted");
+                if (qUnc) qUnc.innerText = uncounted.toLocaleString("id-ID");
+                const qCnt = document.getElementById("quickCountCounted");
+                if (qCnt) qCnt.innerText = counted.toLocaleString("id-ID");
                 document.getElementById("kpiMatched").innerText = matched;
                 document.getElementById("kpiDeficit").innerText = deficit;
                 document.getElementById("kpiSurplus").innerText = surplus;
@@ -1808,8 +1918,11 @@
                     );
                     const diff = phys - sys;
 
+                    const isCounted = Boolean(item.is_counted || item.IsCounted);
                     let matchFilter = true;
-                    if (filter === "DEFICIT") matchFilter = diff < 0;
+                    if (filter === "UNCOUNTED") matchFilter = !isCounted;
+                    else if (filter === "COUNTED") matchFilter = isCounted;
+                    else if (filter === "DEFICIT") matchFilter = diff < 0;
                     else if (filter === "SURPLUS") matchFilter = diff > 0;
                     else if (filter === "MATCH") matchFilter = diff === 0;
 
@@ -1952,9 +2065,10 @@
 
                             return `
                             <tr class="hover:bg-slate-50/70 transition-colors" data-prod-id="${prodId}">
-                                <td class="p-3.5 pl-6 min-w-[200px]">
+                                <td class="p-3.5 pl-6 min-w-[220px]">
                                     <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHTML(prodName)}</div>
                                     <div class="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-tight">${escapeHTML(prodCode)}</div>
+                                    <div id="countStatus_${prodId}" class="mt-1 flex items-center gap-1 flex-wrap">${buildCountStatusBadgeHTML(item)}</div>
                                 </td>
                                 <td class="p-3.5 text-right font-mono font-semibold text-slate-600 whitespace-nowrap">
                                     Rp ${hbeli.toLocaleString("id-ID")}
@@ -2005,7 +2119,7 @@
                                     <div class="space-y-1">
                                         <select
                                             id="selectReason_${prodId}"
-                                            onchange="saveRowItem('${prodId}')"
+                                            onchange="saveRowItem('${prodId}', false, true)"
                                             class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-[11px] font-bold text-slate-700 outline-none focus:border-blue-400"
                                         >
                                             <option value="Cocok" ${reason === "Cocok" ? "selected" : ""}>Cocok / Sesuai</option>
@@ -2020,7 +2134,7 @@
                                             id="inputNotes_${prodId}"
                                             value="${escapeHTML(notes)}"
                                             placeholder="Keterangan..."
-                                            onchange="saveRowItem('${prodId}')"
+                                            onchange="saveRowItem('${prodId}', false, true)"
                                             class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1 text-[10px] text-slate-700 outline-none focus:border-blue-400"
                                         />
                                     </div>
@@ -2040,11 +2154,12 @@
                                             ? `
                                     <button
                                         id="btnSaveRow_${prodId}"
-                                        onclick="saveRowItem('${prodId}')"
-                                        class="text-blue-600 hover:text-blue-800 p-2 transition-colors font-bold text-xs"
-                                        title="Simpan Baris Ini"
+                                        onclick="saveRowItem('${prodId}', false, false)"
+                                        class="${Boolean(item.is_counted || item.IsCounted) ? "px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200" : "px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"} transition-colors font-bold text-[11px] inline-flex items-center gap-1"
+                                        title="${Boolean(item.is_counted || item.IsCounted) ? "Perbarui ulang hasil hitung fisik saat ini" : "Konfirmasi barang ini sudah dihitung fisik (Cocok / Simpan)"}"
                                     >
-                                        <i class="fas fa-save"></i>
+                                        <i class="fas ${Boolean(item.is_counted || item.IsCounted) ? "fa-save" : "fa-check"}"></i>
+                                        <span>${Boolean(item.is_counted || item.IsCounted) ? "Simpan" : "Konfirmasi"}</span>
                                     </button>
                                     `
                                             : `<i class="fas fa-lock text-slate-300"></i>`
@@ -2162,6 +2277,7 @@
                                                 H.Beli: Rp ${hbeli.toLocaleString("id-ID")}
                                             </span>
                                         </div>
+                                        <div id="countStatus_m_${prodId}" class="mt-1.5 flex items-center gap-1 flex-wrap">${buildCountStatusBadgeHTML(item)}</div>
                                     </div>
                                     <div class="shrink-0" id="badgeDiff_m_${prodId}">
                                         ${diffBadge}
@@ -2261,11 +2377,11 @@
                                         </div>
                                         <button
                                             id="btnSaveRow_m_${prodId}"
-                                            onclick="saveRowItem('${prodId}')"
-                                            class="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-50 active:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold transition-all border border-blue-200 shadow-2xs"
+                                            onclick="saveRowItem('${prodId}', false, false)"
+                                            class="inline-flex items-center gap-1.5 px-3 py-2 ${Boolean(item.is_counted || item.IsCounted) ? "bg-blue-50 active:bg-blue-100 text-blue-700 border border-blue-200" : "bg-emerald-600 active:bg-emerald-700 text-white border border-emerald-600 shadow-xs"} rounded-xl text-xs font-bold transition-all"
                                         >
-                                            <i class="fas fa-save"></i>
-                                            <span>Simpan</span>
+                                            <i class="fas ${Boolean(item.is_counted || item.IsCounted) ? "fa-save" : "fa-check"}"></i>
+                                            <span>${Boolean(item.is_counted || item.IsCounted) ? "Simpan" : "Konfirmasi ✓"}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -2329,6 +2445,99 @@
                 if (mobileContainer && window.innerWidth < 768) {
                     mobileContainer.scrollIntoView({ behavior: "smooth", block: "start" });
                 }
+            }
+
+            function formatCountedTimeShort(ts) {
+                if (!ts) return "";
+                const d = new Date(ts);
+                if (isNaN(d)) return "";
+                return d.toLocaleDateString("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+            }
+
+            function buildCountStatusBadgeHTML(item) {
+                const isSkipped = Boolean(item.skipped || item.Skipped);
+                const isCounted = Boolean(item.is_counted || item.IsCounted);
+                const countedAt = item.counted_at || item.CountedAt || null;
+                const postDelta = Number(
+                    item.post_count_delta !== undefined
+                        ? item.post_count_delta
+                        : item.PostCountDelta || 0,
+                );
+                const estFinal = Number(
+                    item.estimated_final_qty !== undefined
+                        ? item.estimated_final_qty
+                        : item.EstimatedFinalQty !== undefined
+                          ? item.EstimatedFinalQty
+                          : item.physical_qty || item.PhysicalQty || 0,
+                );
+
+                let html = "";
+                if (isSkipped) {
+                    html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200"><i class="fas fa-forward text-[9px]"></i>Dilewati (Tidak Diubah)</span>`;
+                } else if (isCounted) {
+                    const timeStr = formatCountedTimeShort(countedAt);
+                    html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fas fa-check-circle text-[9px]"></i>Dihitung${timeStr ? ` • ${escapeHTML(timeStr)}` : ""}</span>`;
+                    if (Math.abs(postDelta) > 0.0001) {
+                        const sign = postDelta > 0 ? "+" : "";
+                        html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" title="Mutasi penjualan/pembelian/retur yang terjadi setelah barang ini dihitung fisik"><i class="fas fa-exchange-alt text-[9px]"></i>Mutasi: ${sign}${postDelta} → Est. akhir: ${estFinal}</span>`;
+                    }
+                } else {
+                    html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-dashed border-amber-300"><i class="fas fa-hourglass-half text-[9px]"></i>Belum Dihitung</span>`;
+                }
+                return html;
+            }
+
+            function updateItemCountStatusBadgeUI(prodId, item) {
+                const html = buildCountStatusBadgeHTML(item);
+                const deskEl = document.getElementById(`countStatus_${prodId}`);
+                if (deskEl) deskEl.innerHTML = html;
+                const mobEl = document.getElementById(`countStatus_m_${prodId}`);
+                if (mobEl) mobEl.innerHTML = html;
+
+                const isCounted = Boolean(item.is_counted || item.IsCounted);
+                const saveBtn = document.getElementById(`btnSaveRow_${prodId}`);
+                if (saveBtn) {
+                    saveBtn.className = `${isCounted ? "px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200" : "px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"} transition-colors font-bold text-[11px] inline-flex items-center gap-1`;
+                    saveBtn.innerHTML = `<i class="fas ${isCounted ? "fa-save" : "fa-check"}"></i><span>${isCounted ? "Simpan" : "Konfirmasi"}</span>`;
+                }
+                const saveBtnMob = document.getElementById(`btnSaveRow_m_${prodId}`);
+                if (saveBtnMob) {
+                    saveBtnMob.className = `inline-flex items-center gap-1.5 px-3 py-2 ${isCounted ? "bg-blue-50 active:bg-blue-100 text-blue-700 border border-blue-200" : "bg-emerald-600 active:bg-emerald-700 text-white border border-emerald-600 shadow-xs"} rounded-xl text-xs font-bold transition-all`;
+                    saveBtnMob.innerHTML = `<i class="fas ${isCounted ? "fa-save" : "fa-check"}"></i><span>${isCounted ? "Simpan" : "Konfirmasi ✓"}</span>`;
+                }
+            }
+
+            function syncQuickFilterButtonsUI(val) {
+                const styles = {
+                    active: "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-xs transition-all",
+                    idle: "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all",
+                };
+                const btnAll = document.getElementById("quickFilterAll");
+                const btnUnc = document.getElementById("quickFilterUncounted");
+                const btnCnt = document.getElementById("quickFilterCounted");
+                if (btnAll) btnAll.className = val === "ALL" ? styles.active : styles.idle;
+                if (btnUnc) btnUnc.className = val === "UNCOUNTED" ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white shadow-xs transition-all" : styles.idle;
+                if (btnCnt) btnCnt.className = val === "COUNTED" ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition-all" : styles.idle;
+            }
+
+            function setQuickStatusFilter(val) {
+                const sel = document.getElementById("opnameStatusFilter");
+                if (sel) sel.value = val;
+                syncQuickFilterButtonsUI(val);
+                countSheetPage = 1;
+                renderCountSheetTable();
+            }
+
+            function onStatusFilterDropdownChange() {
+                const sel = document.getElementById("opnameStatusFilter");
+                syncQuickFilterButtonsUI(sel ? sel.value : "ALL");
+                countSheetPage = 1;
+                renderCountSheetTable();
             }
 
             function filterOpnameItems() {
@@ -2460,7 +2669,7 @@
                 const selDesk = document.getElementById(`selectReason_${productId}`);
                 if (selMob && selDesk) selDesk.value = selMob.value;
                 else if (selDesk && selMob) selMob.value = selDesk.value;
-                saveRowItem(productId);
+                saveRowItem(productId, false, true);
             }
 
             function syncAndSaveNotes(productId) {
@@ -2468,10 +2677,10 @@
                 const noteDesk = document.getElementById(`inputNotes_${productId}`);
                 if (noteMob && noteDesk) noteDesk.value = noteMob.value;
                 else if (noteDesk && noteMob) noteMob.value = noteDesk.value;
-                saveRowItem(productId);
+                saveRowItem(productId, false, true);
             }
 
-            async function saveRowItem(productId, silent = false) {
+            async function saveRowItem(productId, silent = false, metadataOnly = false) {
                 if (!activeSession) return;
                 const item = sessionItems.find(
                     (i) => (i.ProductID || i.product_id) == productId,
@@ -2517,6 +2726,9 @@
                     const headers = { "Content-Type": "application/json" };
                     if (token) headers["Authorization"] = `Bearer ${token}`;
 
+                    const alreadyCounted = Boolean(item.is_counted || item.IsCounted);
+                    const sendMetadataOnly = Boolean(metadataOnly && alreadyCounted);
+
                     const res = await fetch(
                         `${BASE_URL}/api/stock-opnames/${activeSession.id || activeSession.ID}/items/${productId}`,
                         {
@@ -2528,6 +2740,7 @@
                                 notes: notesVal,
                                 photo_url:
                                     item.PhotoURL || item.photo_url || "",
+                                metadata_only: sendMetadataOnly,
                             }),
                         },
                     );
@@ -2539,19 +2752,46 @@
                         );
                     }
 
+                    const savedJson = await res.json().catch(() => ({}));
+                    const savedItem = savedJson.data || null;
+                    if (savedItem) {
+                        item.is_counted = Boolean(savedItem.is_counted);
+                        item.IsCounted = Boolean(savedItem.is_counted);
+                        item.counted_at = savedItem.counted_at || item.counted_at;
+                        item.CountedAt = savedItem.counted_at || item.CountedAt;
+                        item.post_count_delta = Number(savedItem.post_count_delta || 0);
+                        item.PostCountDelta = Number(savedItem.post_count_delta || 0);
+                        item.estimated_final_qty = Number(
+                            savedItem.estimated_final_qty !== undefined
+                                ? savedItem.estimated_final_qty
+                                : physVal,
+                        );
+                        item.EstimatedFinalQty = item.estimated_final_qty;
+                    } else if (!sendMetadataOnly) {
+                        item.is_counted = true;
+                        item.IsCounted = true;
+                        item.counted_at = new Date().toISOString();
+                        item.CountedAt = item.counted_at;
+                        item.post_count_delta = 0;
+                        item.PostCountDelta = 0;
+                        item.estimated_final_qty = physVal;
+                        item.EstimatedFinalQty = physVal;
+                    }
+
+                    calculateKPIs();
+                    updateItemCountStatusBadgeUI(productId, item);
+
                     if (saveBtn) {
-                        saveBtn.innerHTML = `<i class="fas fa-check text-emerald-500"></i>`;
+                        saveBtn.innerHTML = `<i class="fas fa-check text-emerald-500"></i><span>Tersimpan</span>`;
                         setTimeout(() => {
-                            if (saveBtn)
-                                saveBtn.innerHTML = `<i class="fas fa-save"></i>`;
-                        }, 1500);
+                            updateItemCountStatusBadgeUI(productId, item);
+                        }, 1200);
                     }
                     if (saveBtnMob) {
-                        saveBtnMob.innerHTML = `<i class="fas fa-check text-emerald-600 mr-1"></i><span>Tersimpan</span>`;
+                        saveBtnMob.innerHTML = `<i class="fas fa-check mr-1"></i><span>Tersimpan</span>`;
                         setTimeout(() => {
-                            if (saveBtnMob)
-                                saveBtnMob.innerHTML = `<i class="fas fa-save mr-1"></i><span>Simpan</span>`;
-                        }, 1500);
+                            updateItemCountStatusBadgeUI(productId, item);
+                        }, 1200);
                     }
                     if (statusMob) {
                         statusMob.innerHTML = `<span class="text-emerald-600 font-semibold text-[10px]"><i class="fas fa-check mr-1"></i>Tersimpan</span>`;
@@ -2587,11 +2827,11 @@
 
 
             // ==========================================
-            // IMAGE COMPRESSION HELPER (MAX 2MB)
+            // IMAGE COMPRESSION HELPER (MAX 500KB)
             // ==========================================
-            async function compressImageToMax2MB(file, maxBytes = 2 * 1024 * 1024) {
+            async function compressImageToMax2MB(file, maxBytes = 500 * 1024) {
                 if (!file || !file.type.startsWith("image/")) return file;
-                if (file.size <= maxBytes) return file; // Jika sudah <= 2MB, langsung kirim
+                if (file.size <= maxBytes) return file; // Jika sudah <= 500KB, langsung kirim
 
                 return new Promise((resolve) => {
                     const reader = new FileReader();
@@ -2602,7 +2842,7 @@
                         img.onload = () => {
                             let width = img.width;
                             let height = img.height;
-                            const maxDim = 1920; // Max Full HD
+                            const maxDim = 1600;
                             if (width > maxDim || height > maxDim) {
                                 if (width > height) {
                                     height = Math.round((height * maxDim) / width);
@@ -2614,37 +2854,44 @@
                             }
 
                             const canvas = document.createElement("canvas");
-                            canvas.width = width;
-                            canvas.height = height;
                             const ctx = canvas.getContext("2d");
-                            ctx.drawImage(img, 0, 0, width, height);
+                            let scale = 1;
+                            let quality = 0.82;
 
-                            let quality = 0.85;
-                            function tryCompress() {
+                            function drawAndCompress() {
+                                canvas.width = Math.max(1, Math.round(width * scale));
+                                canvas.height = Math.max(1, Math.round(height * scale));
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
                                 canvas.toBlob(
                                     (blob) => {
                                         if (!blob) {
                                             resolve(file);
                                             return;
                                         }
-                                        if (blob.size <= maxBytes || quality <= 0.3) {
+                                        if (blob.size <= maxBytes || (quality <= 0.35 && scale <= 0.45)) {
                                             const cleanName = (file.name || "photo.jpg").replace(/\.[^/.]+$/, "") + ".jpg";
                                             const compressedFile = new File([blob], cleanName, {
                                                 type: "image/jpeg",
                                                 lastModified: Date.now(),
                                             });
-                                            console.log(`[COMPRESS] Ukuran asli: ${(file.size / 1024 / 1024).toFixed(2)} MB -> Terkompresi: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
+                                            console.log(`[COMPRESS] Ukuran asli: ${(file.size / 1024).toFixed(0)} KB -> Terkompresi: ${(compressedFile.size / 1024).toFixed(0)} KB`);
                                             resolve(compressedFile);
+                                        } else if (quality > 0.38) {
+                                            quality = Number((quality - 0.12).toFixed(2));
+                                            drawAndCompress();
                                         } else {
-                                            quality -= 0.15;
-                                            tryCompress();
+                                            scale = Number((scale * 0.78).toFixed(2));
+                                            quality = 0.72;
+                                            drawAndCompress();
                                         }
                                     },
                                     "image/jpeg",
                                     quality
                                 );
                             }
-                            tryCompress();
+                            drawAndCompress();
                         };
                         img.onerror = () => resolve(file);
                     };
@@ -2665,7 +2912,7 @@
 
                 Swal.fire({
                     title: "Mengunggah Foto...",
-                    text: rawFile.size > 2 * 1024 * 1024 ? "Mengompresi foto ke maks 2MB sebelum diunggah..." : "Mohon tunggu, bukti foto sedang dikirim ke MinIO",
+                    text: rawFile.size > 500 * 1024 ? "Mengompresi foto ke maks 500KB sebelum diunggah..." : "Mohon tunggu, bukti foto sedang dikirim ke MinIO",
                     allowOutsideClick: false,
                     didOpen: () => Swal.showLoading(),
                 });
@@ -2681,14 +2928,18 @@
                         ? { Authorization: `Bearer ${token}` }
                         : {};
 
-                    const res = await fetch(
-                        `${BASE_URL}/api/stock-opnames/${activeSession.id || activeSession.ID}/upload-photo`,
-                        {
+                    const uploadUrl = `${BASE_URL}/api/stock-opnames/${activeSession.id || activeSession.ID}/upload-photo`;
+                    const res = window.uploadPhotoWithQueueFeedback
+                        ? await window.uploadPhotoWithQueueFeedback(uploadUrl, formData, {
+                            headers,
+                            uploadingTitle: "Mengunggah Foto Bukti...",
+                            uploadingText: "Mohon tunggu, bukti foto sedang dikirim & diverifikasi ke MinIO...",
+                        })
+                        : await fetch(uploadUrl, {
                             method: "POST",
                             headers,
                             body: formData,
-                        },
-                    );
+                        });
 
                     if (!res.ok) {
                         const err = await res.json().catch(() => ({}));
@@ -2703,8 +2954,8 @@
                     item.PhotoURL = photoUrl;
                     item.photo_url = photoUrl;
 
-                    // Simpan update item dengan photo_url baru
-                    await saveRowItem(productId, true);
+                    // Simpan update item dengan photo_url baru (metadataOnly=true agar CountedAt tidak bergeser!)
+                    await saveRowItem(productId, true, true);
 
                     Swal.fire(
                         "Berhasil",
@@ -2803,15 +3054,104 @@
                 }
             }
 
+            async function syncMissingProducts() {
+                if (!activeSession) return;
+                const sId = activeSession.id || activeSession.ID;
+                const btn = document.getElementById("btnSyncMissingProducts");
+                if (btn) btn.disabled = true;
+
+                Swal.fire({
+                    title: "Memeriksa Produk Baru...",
+                    text: "Menarik produk baru dari Master Produk yang belum ada pada sesi Draft ini...",
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                try {
+                    const token = localStorage.getItem("token");
+                    const headers = { "Content-Type": "application/json" };
+                    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                    const res = await fetch(`${BASE_URL}/api/stock-opnames/${sId}/sync-products`, {
+                        method: "POST",
+                        headers,
+                    });
+                    const resJson = await res.json();
+                    if (!res.ok) throw new Error(resJson.error || "Gagal sinkronisasi produk baru");
+
+                    const added = resJson.data?.added_count || 0;
+                    await Swal.fire(
+                        added > 0 ? "Produk Baru Ditambahkan" : "Sudah Terbaru",
+                        resJson.message || (added > 0 ? `${added} produk baru ditambahkan.` : "Tidak ada produk baru."),
+                        added > 0 ? "success" : "info",
+                    );
+                    if (added > 0) {
+                        await loadActiveSession(sId);
+                    }
+                } catch (err) {
+                    Swal.fire("Gagal", err.message, "error");
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            }
+
+            async function reopenDraftSession() {
+                if (!activeSession) return;
+                const sId = activeSession.id || activeSession.ID;
+                const result = await Swal.fire({
+                    title: "Kembalikan ke Draft?",
+                    text: "Sesi akan dibuka kembali sebagai Draft agar tim SO bisa melanjutkan penghitungan sisa barang.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Buka Kembali Draft",
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: "#d97706",
+                });
+                if (!result.isConfirmed) return;
+
+                try {
+                    const token = localStorage.getItem("token");
+                    const headers = { "Content-Type": "application/json" };
+                    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                    const res = await fetch(`${BASE_URL}/api/stock-opnames/${sId}/reopen-draft`, {
+                        method: "POST",
+                        headers,
+                    });
+                    const resJson = await res.json();
+                    if (!res.ok) throw new Error(resJson.error || "Gagal mengembalikan ke Draft");
+
+                    await Swal.fire("Berhasil", "Sesi kembali berstatus Draft dan siap dilanjutkan.", "success");
+                    await loadActiveSession(sId);
+                } catch (err) {
+                    Swal.fire("Gagal", err.message, "error");
+                }
+            }
+
             async function submitForApproval() {
                 if (!activeSession) return;
 
+                const total = sessionItems.length;
+                const counted = sessionItems.filter((it) => Boolean(it.is_counted || it.IsCounted)).length;
+                const uncounted = Math.max(0, total - counted);
+
+                let warnHTML = `<p class="text-xs text-slate-600">Seluruh <b>${counted} dari ${total}</b> produk telah dihitung fisik. Sesi akan diserahkan ke Supervisor / Super Admin untuk persetujuan.</p>`;
+                if (uncounted > 0) {
+                    warnHTML = `
+                        <div class="text-left text-xs space-y-2 p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900">
+                            <p class="font-bold"><i class="fas fa-exclamation-triangle mr-1"></i>Masih ada ${uncounted} dari ${total} barang yang BELUM dihitung!</p>
+                            <p>Sudah dihitung: <b>${counted} barang</b> | Belum dihitung: <b>${uncounted} barang</b>.</p>
+                            <p class="text-[11px] text-amber-800">Jika tim masih mau melanjutkan cicilan besok, klik <b>Batal</b> agar sesi tetap <b>Draft</b>. Anda tetap bisa mengajukan sekarang bila ingin menerapkan sebagian barang yang sudah dihitung saja.</p>
+                        </div>
+                    `;
+                }
+
                 const result = await Swal.fire({
                     title: "Ajukan untuk Approval?",
-                    text: "Sesi hitungan opname akan dikunci dan diserahkan kepada Supervisor / Admin untuk diperiksa dan disetujui.",
-                    icon: "question",
+                    html: warnHTML,
+                    icon: uncounted > 0 ? "warning" : "question",
                     showCancelButton: true,
-                    confirmButtonText: "Ya, Ajukan Approval",
+                    confirmButtonText: uncounted > 0 ? "Tetap Ajukan Approval" : "Ya, Ajukan Approval",
                     cancelButtonText: "Batal",
                     confirmButtonColor: "#2563eb",
                 });
@@ -2870,20 +3210,41 @@
 
                 const docNo = activeSession.opname_no || activeSession.OpnameNo || "-";
                 const locName = activeSession.location || activeSession.Location || "-";
-                const totalItems = activeSession.total_items || activeSession.TotalItems || (activeSession.items || activeSession.Items || []).length || 0;
+                const totalItems = sessionItems.length || activeSession.total_items || activeSession.TotalItems || 0;
+                const countedItems = sessionItems.filter((it) => Boolean(it.is_counted || it.IsCounted)).length;
+                const uncountedItems = Math.max(0, totalItems - countedItems);
+
+                const partialOptionsHTML = uncountedItems > 0 && countedItems > 0
+                    ? `
+                        <div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-amber-950">
+                            <p class="font-bold text-[11px]"><i class="fas fa-exclamation-triangle text-amber-600 mr-1"></i>Progres Hitung: ${countedItems} sudah dihitung, ${uncountedItems} belum dihitung.</p>
+                            <label class="flex items-start gap-2 cursor-pointer text-[11px]">
+                                <input type="radio" name="approveScopeMode" value="only_counted" checked class="mt-0.5 accent-emerald-600" />
+                                <span><b>Terapkan HANYA ${countedItems} barang yang sudah dihitung</b> (Disarankan — ${uncountedItems} barang sisanya dilewati &amp; stoknya tidak disentuh).</span>
+                            </label>
+                            <label class="flex items-start gap-2 cursor-pointer text-[11px]">
+                                <input type="radio" name="approveScopeMode" value="all" class="mt-0.5 accent-emerald-600" />
+                                <span><b>Terapkan semua ${totalItems} barang</b> (sisa barang mengikuti saldo awal + seluruh mutasi sejak sesi dibuka).</span>
+                            </label>
+                        </div>
+                    `
+                    : (uncountedItems > 0 && countedItems === 0
+                        ? `<div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900"><b>Catatan:</b> Belum ada barang yang ditandai <i>Konfirmasi/Dihitung</i> pada sesi ini. Jika dilanjutkan, seluruh barang akan mengikuti angka fisik saat ini ditambah seluruh mutasi pasca-sesi dibuka.</div>`
+                        : "");
 
                 const result = await Swal.fire({
                     title: "Setujui & Terapkan Penyesuaian?",
                     html: `
                         <div class="text-left text-xs text-slate-600 space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
                             <p><b>Dokumen:</b> ${escapeHTML(docNo)}</p>
-                            <p><b>Lokasi:</b> ${escapeHTML(locName)} (${totalItems} produk)</p>
-                            <p class="text-rose-600 font-bold">Tindakan ini akan secara atomik:</p>
+                            <p><b>Lokasi:</b> ${escapeHTML(locName)} (${countedItems}/${totalItems} barang dihitung)</p>
+                            <p class="text-emerald-700 font-bold">Tindakan ini akan secara atomik:</p>
                             <ol class="list-decimal pl-4 space-y-1">
-                                <li>Memperbarui saldo fisik lokasi <b>${escapeHTML(locName)}</b> (dikurangi penjualan kasir setelah waktu hitung).</li>
+                                <li>Memperbarui saldo fisik lokasi <b>${escapeHTML(locName)}</b> dengan otomatis menghitung <b>seluruh mutasi pasca-hitung</b> (penjualan, pembelian masuk, dan retur).</li>
                                 <li>Mencatat mutasi audit ke kartu stok (<b>OPNAME_ADJUST</b>).</li>
                                 <li>Menyinkronkan stok global secara aman (otomatis <b>naik</b> bila total fisik cabang melebihi stok global, dan <b>sinkron penuh</b> otomatis setelah ke-5 lokasi selesai di-SO).</li>
                             </ol>
+                            ${partialOptionsHTML}
                         </div>
                     `,
                     icon: "warning",
@@ -2891,9 +3252,14 @@
                     confirmButtonText: "Setujui & Eksekusi Sekarang",
                     cancelButtonText: "Batal",
                     confirmButtonColor: "#059669",
+                    preConfirm: () => {
+                        const checked = document.querySelector('input[name="approveScopeMode"]:checked');
+                        return { onlyCounted: checked ? checked.value === "only_counted" : false };
+                    },
                 });
 
                 if (!result.isConfirmed) return;
+                const onlyCounted = Boolean(result.value && result.value.onlyCounted);
 
                 const btnApprove = document.getElementById("btnApproveSession");
                 if (btnApprove) btnApprove.disabled = true;
@@ -2902,7 +3268,7 @@
                     title: "Sedang Memproses Persetujuan SO...",
                     html: `
                         <div class="text-xs text-slate-600 space-y-2 mt-1">
-                            <p>Menyimpan hasil hitung fisik <b>${escapeHTML(locName)}</b> (${totalItems} produk), mencatat kartu stok (<b>OPNAME_ADJUST</b>), dan menyinkronkan stok global...</p>
+                            <p>Menyimpan hasil hitung fisik <b>${escapeHTML(locName)}</b> (${onlyCounted ? countedItems : totalItems} produk), memperhitungkan seluruh mutasi lintas hari, dan menyinkronkan stok global...</p>
                             <p class="text-amber-600 font-bold">Mohon tunggu dan jangan tutup atau muat ulang halaman sampai proses selesai.</p>
                         </div>
                     `,
@@ -2922,6 +3288,9 @@
                         {
                             method: "POST",
                             headers,
+                            body: JSON.stringify({
+                                only_counted: onlyCounted,
+                            }),
                         },
                     );
 
@@ -3437,6 +3806,7 @@
                 kasir: [
                     "dashboard.html",
                     "riwayat.html",
+                    "product.html",
                     "expense.html",
                     "opname.html",
                 ],

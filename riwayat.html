@@ -13,7 +13,7 @@
         <link rel="icon" type="image/svg+xml" href="logo.svg" />
         <title>Riwayat Transaksi - SMARTPOS</title>
         <script src="vendor/tailwindcss.js"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
         <script src="vendor/sweetalert2.all.min.js"></script>
         <script defer src="vendor/alpine.min.js"></script>
         <script src="spa-router.js"></script>
@@ -372,7 +372,40 @@
                 id="riwayatScrollContainer"
                 class="flex-1 p-2 sm:p-6 lg:p-10 overflow-y-auto custom-scroll"
             >
+                <!-- SUB-TAB BAR: RIWAYAT TRANSAKSI vs INBOX PERSETUJUAN -->
+                <div class="mb-3 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                    <div class="inline-flex items-center bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-2xs gap-1 w-full sm:w-auto">
+                        <button
+                            id="tabBtnRiwayat"
+                            type="button"
+                            onclick="switchRiwayatTab('riwayat')"
+                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer bg-blue-600 text-white shadow-sm"
+                        >
+                            <i class="fas fa-receipt text-xs"></i>
+                            <span>Riwayat Penjualan</span>
+                        </button>
+                        <button
+                            id="tabBtnApprovals"
+                            type="button"
+                            onclick="switchRiwayatTab('approvals')"
+                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer text-slate-600 hover:bg-slate-50"
+                        >
+                            <i class="fas fa-inbox text-xs"></i>
+                            <span>Inbox Persetujuan</span>
+                            <span
+                                id="pendingApprovalBadge"
+                                class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-xs"
+                            >0</span>
+                        </button>
+                    </div>
+                    <div id="approvalQuickHint" class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-semibold">
+                        <i class="fas fa-shield-halved text-blue-500"></i>
+                        <span id="approvalQuickHintText">Hapus penjualan & retur oleh Kasir/Super-Kasir memerlukan persetujuan Admin / Super Admin</span>
+                    </div>
+                </div>
+
                 <div
+                    id="salesHistoryCard"
                     class="bg-white rounded-xl sm:rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden"
                 >
                     <div
@@ -792,6 +825,149 @@
                     <!-- Sentinel for Infinite Scroll trigger -->
                     <div id="infiniteScrollSentinel" class="h-6 w-full"></div>
                 </div>
+
+                <!-- INBOX PERSETUJUAN (HAPUS PENJUALAN & RETUR) -->
+                <div
+                    id="approvalInboxSection"
+                    class="hidden space-y-4 sm:space-y-6"
+                >
+                    <!-- Header Banner -->
+                    <div class="bg-white rounded-xl sm:rounded-[2rem] shadow-sm border border-slate-200 p-4 sm:p-6 lg:p-8">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-5">
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-sm shadow-2xs">
+                                        <i class="fas fa-inbox"></i>
+                                    </span>
+                                    <div>
+                                        <h3 id="inboxHeadingTitle" class="font-extrabold text-slate-800 text-base sm:text-xl tracking-tight">
+                                            Inbox Persetujuan Hapus Penjualan &amp; Retur
+                                        </h3>
+                                        <p id="inboxHeadingSubtitle" class="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">
+                                            Tinjau pengajuan hapus nota penjualan &amp; retur dari Kasir / Super-Kasir sebelum stok dan data diubah.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onclick="fetchApprovalInbox()"
+                                    class="inline-flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                                >
+                                    <i class="fas fa-sync-alt text-blue-600"></i>
+                                    <span>Refresh Inbox</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 KPI Cards -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5">
+                            <button
+                                type="button"
+                                onclick="setInboxStatusFilter('Pending')"
+                                class="text-left p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition-all cursor-pointer group"
+                            >
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-700">Menunggu Approval</span>
+                                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><i class="fas fa-clock"></i></span>
+                                </div>
+                                <p id="inboxStatPending" class="text-xl sm:text-2xl font-black text-amber-700">0</p>
+                                <p id="inboxStatPendingBreak" class="text-[10px] sm:text-[11px] font-semibold text-amber-600/90 mt-0.5">0 hapus • 0 retur</p>
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="setInboxStatusFilter('Approved')"
+                                class="text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-50/60 hover:bg-emerald-50 border border-emerald-200/80 transition-all cursor-pointer"
+                            >
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700">Disetujui</span>
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                                <p id="inboxStatApproved" class="text-xl sm:text-2xl font-black text-emerald-700">0</p>
+                                <p class="text-[10px] sm:text-[11px] font-semibold text-emerald-600/80 mt-0.5">Termasuk auto-approve</p>
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="setInboxStatusFilter('Rejected')"
+                                class="text-left p-3.5 sm:p-4 rounded-2xl bg-rose-50/60 hover:bg-rose-50 border border-rose-200/80 transition-all cursor-pointer"
+                            >
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-700">Ditolak</span>
+                                    <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs"><i class="fas fa-ban"></i></span>
+                                </div>
+                                <p id="inboxStatRejected" class="text-xl sm:text-2xl font-black text-rose-700">0</p>
+                                <p class="text-[10px] sm:text-[11px] font-semibold text-rose-600/80 mt-0.5">Nota &amp; stok tetap utuh</p>
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="setInboxStatusFilter('all')"
+                                class="text-left p-3.5 sm:p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200 transition-all cursor-pointer"
+                            >
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-600">Total Pengajuan</span>
+                                    <span class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-600 flex items-center justify-center text-xs"><i class="fas fa-layer-group"></i></span>
+                                </div>
+                                <p id="inboxStatTotal" class="text-xl sm:text-2xl font-black text-slate-800">0</p>
+                                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">Gabungan hapus &amp; retur</p>
+                            </button>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 pt-4 border-t border-slate-100">
+                            <div class="inline-flex items-center bg-slate-100/80 p-1 rounded-xl gap-1 overflow-x-auto no-scrollbar">
+                                <button
+                                    type="button"
+                                    id="inboxTypeAll"
+                                    onclick="setInboxTypeFilter('all')"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-2xs whitespace-nowrap"
+                                >Semua Jenis</button>
+                                <button
+                                    type="button"
+                                    id="inboxTypeDelete"
+                                    onclick="setInboxTypeFilter('delete')"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-800 whitespace-nowrap"
+                                ><i class="fas fa-trash-can mr-1 text-rose-500"></i>Hapus Penjualan</button>
+                                <button
+                                    type="button"
+                                    id="inboxTypeRetur"
+                                    onclick="setInboxTypeFilter('retur')"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-800 whitespace-nowrap"
+                                ><i class="fas fa-undo mr-1 text-indigo-500"></i>Pengajuan Retur</button>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                <select
+                                    id="inboxStatusFilter"
+                                    onchange="renderApprovalInbox()"
+                                    class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-500 cursor-pointer"
+                                >
+                                    <option value="Pending">⏳ Menunggu Approval</option>
+                                    <option value="Approved">✅ Disetujui</option>
+                                    <option value="Rejected">❌ Ditolak</option>
+                                    <option value="Cancelled">⚪ Dibatalkan</option>
+                                    <option value="all">🌐 Semua Status</option>
+                                </select>
+                                <div class="relative min-w-[220px] flex-1">
+                                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input
+                                        id="inboxSearchInput"
+                                        type="text"
+                                        oninput="renderApprovalInbox()"
+                                        placeholder="Cari invoice, produk, pengaju, alasan..."
+                                        class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-blue-500"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unified Approval Cards List -->
+                    <div id="approvalInboxList" class="space-y-3 sm:space-y-4"></div>
+                </div>
             </div>
         </main>
 
@@ -856,6 +1032,51 @@
                             handleLiveReturCreated(retur);
                         } catch (err) {
                             console.error("Error parsing retur_created:", err);
+                        }
+                    });
+
+                    salesSSE.addEventListener("sales_delete_request_created", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            handleLiveApprovalEvent("delete_created", data);
+                        } catch (err) {
+                            console.error("Error parsing sales_delete_request_created:", err);
+                        }
+                    });
+
+                    salesSSE.addEventListener("sales_delete_request_updated", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            handleLiveApprovalEvent("delete_updated", data);
+                        } catch (err) {
+                            console.error("Error parsing sales_delete_request_updated:", err);
+                        }
+                    });
+
+                    salesSSE.addEventListener("sale_deleted", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            handleLiveApprovalEvent("sale_deleted", data);
+                        } catch (err) {
+                            console.error("Error parsing sale_deleted:", err);
+                        }
+                    });
+
+                    salesSSE.addEventListener("retur_request_created", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            handleLiveApprovalEvent("retur_created_pending", data);
+                        } catch (err) {
+                            console.error("Error parsing retur_request_created:", err);
+                        }
+                    });
+
+                    salesSSE.addEventListener("retur_request_updated", function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            handleLiveApprovalEvent("retur_updated", data);
+                        } catch (err) {
+                            console.error("Error parsing retur_request_updated:", err);
                         }
                     });
 
@@ -1537,13 +1758,32 @@
 </button>
 `;
 
+                        const isPendingRetur =
+                            pendingReturInvoiceSet.has(invoice) ||
+                            saleItems.some((it) =>
+                                pendingReturSalesIdSet.has(String(it.id || it.ID || "")),
+                            );
+                        const allItemsPendingRetur =
+                            saleItems.length > 0 &&
+                            saleItems.every((it) =>
+                                pendingReturSalesIdSet.has(String(it.id || it.ID || "")),
+                            );
+
                         // 4. Tombol Retur Barang (Hanya jika bukan role akuntan)
                         if (!isAkuntan) {
-                            actionButtons += `
-<button onclick="openReturModal(${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 w-8 h-8 rounded-xl inline-flex items-center justify-center text-xs font-bold transition-all shadow-xs" title="Retur Barang">
+                            if (allItemsPendingRetur && normRole !== "admin" && normRole !== "superadmin") {
+                                actionButtons += `
+<button onclick="switchRiwayatTab('approvals'); setInboxTypeFilter('retur');" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-300 px-2 h-8 rounded-xl inline-flex items-center justify-center gap-1 text-[11px] font-extrabold transition-all shadow-xs" title="Pengajuan retur menunggu persetujuan Admin / Super Admin">
+    <i class="fas fa-clock"></i><span>Pending Retur</span>
+</button>
+`;
+                            } else {
+                                actionButtons += `
+<button onclick="openReturModal(${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 w-8 h-8 rounded-xl inline-flex items-center justify-center text-xs font-bold transition-all shadow-xs" title="${normRole === "admin" || normRole === "superadmin" ? "Retur Barang (Auto-Approve)" : "Ajukan Retur Barang (Perlu Approval Admin / Super Admin)"}">
     <i class="fas fa-undo"></i>
 </button>
 `;
+                            }
                         }
 
                         // 5. Tombol Expand Rincian Item
@@ -1555,12 +1795,34 @@
 `;
                         }
 
-                        if (normRole === "admin" || normRole === "superadmin") {
-                            actionButtons += `
-                            <button onclick="deleteTransaction('${escapeHTML(invoice)}')" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 w-8 h-8 rounded-xl inline-flex items-center justify-center text-xs font-bold transition-all shadow-xs" title="Hapus & Batalkan Transaksi (Rollback Stok)">
+                        const isPendingDelete = pendingDeleteInvoiceSet.has(invoice);
+                        const canDeleteOrRequest =
+                            normRole === "admin" ||
+                            normRole === "superadmin" ||
+                            normRole === "kasir" ||
+                            normRole === "superkasir" ||
+                            normRole === "supersubkasir";
+
+                        if (canDeleteOrRequest) {
+                            if (normRole === "admin" || normRole === "superadmin") {
+                                actionButtons += `
+                            <button onclick="deleteTransaction('${escapeHTML(invoice)}')" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 w-8 h-8 rounded-xl inline-flex items-center justify-center text-xs font-bold transition-all shadow-xs" title="Hapus & Batalkan Transaksi (Auto-Approve & Rollback Stok)">
                                 <i class="fas fa-trash"></i>
                             </button>
                         `;
+                            } else if (isPendingDelete) {
+                                actionButtons += `
+                            <button onclick="switchRiwayatTab('approvals')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-2 h-8 rounded-xl inline-flex items-center justify-center gap-1 text-[11px] font-extrabold transition-all shadow-xs" title="Menunggu persetujuan hapus oleh Admin / Super Admin">
+                                <i class="fas fa-clock"></i><span>Pending</span>
+                            </button>
+                        `;
+                            } else {
+                                actionButtons += `
+                            <button onclick="deleteTransaction('${escapeHTML(invoice)}')" class="bg-amber-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 w-8 h-8 rounded-xl inline-flex items-center justify-center text-xs font-bold transition-all shadow-xs" title="Ajukan Hapus Transaksi (Perlu Persetujuan Admin / Super Admin)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        `;
+                            }
                         }
 
                         // Tombol Undo Shift Transaksi (Khusus Superadmin jika transaksi sudah pernah tutup shift)
@@ -1667,6 +1929,9 @@
                         <span class="bg-slate-100 text-slate-600 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold border border-slate-200">
                             <i class="fas fa-store mr-0.5 sm:mr-1 text-blue-500"></i>${escapeHTML(storeLocation)}
                         </span>
+                        ${isPendingDelete ? `<span onclick="event.stopPropagation(); switchRiwayatTab('approvals'); setInboxTypeFilter('delete');" class="bg-amber-50 text-amber-700 border border-amber-300 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-amber-100" title="Pengajuan hapus menunggu approval Admin / Super Admin"><i class="fas fa-clock text-[9px] animate-pulse"></i>Menunggu Approval Hapus</span>` : ""}
+                        ${Number(s.total_returned_qty || s.TotalReturnedQty || 0) > 0 ? `<span class="bg-orange-50 text-orange-700 border border-orange-200 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] font-extrabold inline-flex items-center gap-1" title="Sebagian barang pada nota ini sudah diretur"><i class="fas fa-undo text-[9px]"></i>Sebagian Diretur (${Number(s.total_returned_qty || s.TotalReturnedQty || 0)} pcs)</span>` : ""}
+                        ${isPendingRetur ? `<span onclick="event.stopPropagation(); switchRiwayatTab('approvals'); setInboxTypeFilter('retur');" class="bg-indigo-50 text-indigo-700 border border-indigo-300 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-indigo-100" title="Pengajuan retur menunggu approval Admin / Super Admin"><i class="fas fa-clock text-[9px] animate-pulse"></i>Menunggu Approval Retur</span>` : ""}
                         <span class="sm:hidden ${mobileBadgeClass} border px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1">
                             <i class="fas ${mobileBadgeIcon} text-[9px]"></i>${mobileBadgeText}
                         </span>
@@ -1734,6 +1999,7 @@
                                         it.product?.Satuan ||
                                         "PCS";
                                     const itQty = Number(it.qty || it.Qty || 0);
+                                    const itReturnedQty = Number(it.returned_qty || it.ReturnedQty || 0);
                                     const itPrice = Number(
                                         it.h_jual || it.HJual || it.price || 0,
                                     );
@@ -1746,20 +2012,24 @@
                                             itQty * itPrice - itDiscount,
                                     );
 
+                                    const itSaleId = String(it.id || it.ID || "");
+                                    const itPendingRetur = pendingReturSalesIdSet.has(itSaleId);
+                                    const itReturActionHtml = isAkuntan
+                                        ? '<span class="text-slate-400 text-[10px] sm:text-xs italic">-</span>'
+                                        : itPendingRetur
+                                        ? `<button onclick="event.stopPropagation(); switchRiwayatTab('approvals'); setInboxTypeFilter('retur');" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-extrabold inline-flex items-center gap-1 transition-all cursor-pointer" title="Klik untuk melihat status approval retur"><i class="fas fa-clock text-[9px] animate-pulse"></i> Menunggu Approval Retur</button>`
+                                        : `<button onclick="openReturModal(${idx}, ${itemIdx})" class="bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-600 border border-rose-200 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all shadow-xs"><i class="fas fa-undo mr-0.5 sm:mr-1"></i> Retur</button>`;
+
                                     return `
                         <tr class="border-b border-slate-100 hover:bg-slate-50/80 text-[11px] sm:text-sm transition-all cursor-pointer font-semibold text-slate-700">
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 font-mono font-bold text-slate-500">${escapeHTML(itCode)}</td>
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 font-bold text-slate-800">${escapeHTML(itName)}</td>
-                            <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-center font-bold text-slate-600">${itQty} ${escapeHTML(itSatuan)}</td>
+                            <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-center font-bold text-slate-600">${itQty} ${escapeHTML(itSatuan)}${itReturnedQty > 0 ? `<span class="block text-[10px] font-extrabold text-orange-600 mt-0.5"><i class="fas fa-undo mr-0.5"></i>Diretur: ${itReturnedQty}</span>` : ""}</td>
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-right font-semibold text-slate-600 font-mono">IDR ${itPrice.toLocaleString("id-ID")}</td>
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-right text-slate-400 font-semibold font-mono">${itDiscount > 0 ? `IDR ${itDiscount.toLocaleString("id-ID")}` : "-"}</td>
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-right font-bold text-slate-800 font-mono">IDR ${itSubtotal.toLocaleString("id-ID")}</td>
                             <td class="py-2 px-2.5 sm:py-3 sm:px-4 text-center">
-                                ${isAkuntan ? '<span class="text-slate-400 text-[10px] sm:text-xs italic">-</span>' : `
-                                <button onclick="openReturModal(${idx}, ${itemIdx})" class="bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-600 border border-rose-200 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all shadow-xs">
-                                    <i class="fas fa-undo mr-0.5 sm:mr-1"></i> Retur
-                                </button>
-                                `}
+                                ${itReturActionHtml}
                             </td>
                         </tr>
                     `;
@@ -2566,12 +2836,31 @@
                 });
 
                 // 4. Retur Barang (hanya jika bukan role akuntan)
+                const isPendingReturMobile =
+                    pendingReturInvoiceSet.has(invoice) ||
+                    saleItems.some((it) =>
+                        pendingReturSalesIdSet.has(String(it.id || it.ID || "")),
+                    );
                 if (!isAkuntan) {
+                    if (isPendingReturMobile) {
+                        actions.push({
+                            label: "Menunggu Approval Retur",
+                            icon: "fas fa-clock",
+                            color: "indigo",
+                            desc: "Lihat status pengajuan retur di Inbox Persetujuan",
+                            onClick: () => {
+                                switchRiwayatTab("approvals");
+                                setInboxTypeFilter("retur");
+                            },
+                        });
+                    }
                     actions.push({
-                        label: "Retur Barang",
+                        label: normRole === "admin" || normRole === "superadmin" ? "Retur Barang" : "Ajukan Retur Barang",
                         icon: "fas fa-undo",
                         color: "amber",
-                        desc: "Pengembalian barang & tukar uang/stok",
+                        desc: normRole === "admin" || normRole === "superadmin"
+                            ? "Pengembalian barang & tukar uang/stok"
+                            : "Kirim pengajuan retur ke Inbox Admin / Super Admin",
                         onClick: () => openReturModal(idx),
                     });
                 }
@@ -2587,15 +2876,33 @@
                     });
                 }
 
-                // 6. Hapus & Batalkan Transaksi (Admin/Superadmin)
+                // 6. Hapus & Batalkan Transaksi (Admin/Superadmin langsung; Kasir/Super-Kasir lewat Inbox Approval)
                 if (normRole === "admin" || normRole === "superadmin") {
                     actions.push({
                         label: "Hapus & Batalkan Transaksi",
                         icon: "fas fa-trash",
                         color: "rose",
-                        desc: "Rollback saldo stok & void transaksi",
+                        desc: "Auto-approve: rollback saldo stok & hapus transaksi",
                         onClick: () => deleteTransaction(invoice),
                     });
+                } else if (normRole === "kasir" || normRole === "superkasir" || normRole === "supersubkasir") {
+                    if (pendingDeleteInvoiceSet.has(invoice)) {
+                        actions.push({
+                            label: "Lihat Status Pengajuan Hapus",
+                            icon: "fas fa-clock",
+                            color: "amber",
+                            desc: "Sedang menunggu persetujuan Admin / Super Admin",
+                            onClick: () => switchRiwayatTab("approvals"),
+                        });
+                    } else {
+                        actions.push({
+                            label: "Ajukan Hapus Transaksi",
+                            icon: "fas fa-trash",
+                            color: "rose",
+                            desc: "Kirim ke Inbox Persetujuan Admin / Super Admin",
+                            onClick: () => deleteTransaction(invoice),
+                        });
+                    }
                 }
 
                 // Opsi Undo Shift untuk Super Admin di menu aksi mobile
@@ -3110,6 +3417,8 @@
             function showReturForm(item, invoiceNo) {
                 const saleId = item.id || item.ID || 0;
                 const maxQty = Number(item.qty || item.Qty || 1);
+                const itemTotalNetto = Number(item.total_netto ?? item.TotalNetto ?? (Number(item.h_jual || item.HJual || 0) * maxQty));
+                const unitNettoEst = maxQty > 0 ? (itemTotalNetto / maxQty) : 0;
                 const itemName =
                     item.product?.nama ||
                     item.product?.Nama ||
@@ -3124,12 +3433,19 @@
                 const currentUserRole = (
                     userData.role || "kasir"
                 ).toUpperCase();
+                const normReturRole = (userData.role || "kasir")
+                    .toLowerCase()
+                    .replace(/[-_]/g, "");
+                const isReturAutoApprove =
+                    normReturRole === "admin" || normReturRole === "superadmin";
                 const currentUserId = userData.user_id
                     ? String(userData.user_id)
                     : "";
 
                 Swal.fire({
-                    title: '<span class="text-slate-800 font-bold text-lg">Retur Barang Penjualan</span>',
+                    title: isReturAutoApprove
+                        ? '<span class="text-slate-800 font-bold text-lg">Retur Barang Penjualan</span>'
+                        : '<span class="text-slate-800 font-bold text-lg">Ajukan Retur Barang Penjualan</span>',
                     html: `
                     <div class="text-left text-sm space-y-4 p-1">
                         <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100 text-xs font-semibold text-slate-600">
@@ -3138,6 +3454,16 @@
                             <p>Maksimum Qty yang Bisa Diretur: <span class="font-black text-rose-600">${maxQty} Pcs</span></p>
                         </div>
 
+                        ${!isReturAutoApprove ? `
+                        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-800 font-semibold flex items-start gap-2.5">
+                            <i class="fas fa-shield-halved text-amber-600 mt-0.5"></i>
+                            <div>
+                                <p class="font-extrabold">Perlu Persetujuan Admin / Super Admin</p>
+                                <p class="text-[11px] font-medium text-amber-700 mt-0.5">Pengajuan retur akan masuk ke Inbox Persetujuan. Stok dan status nota baru diperbarui setelah disetujui.</p>
+                            </div>
+                        </div>
+                        ` : ""}
+
                         <!-- Info Petugas Penanggung Jawab -->
                         <div class="bg-blue-50/60 p-3 rounded-xl border border-blue-100 flex items-center justify-between text-xs">
                             <div class="flex items-center gap-2.5">
@@ -3145,20 +3471,50 @@
                                     <i class="fas fa-user-shield"></i>
                                 </div>
                                 <div>
-                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Petugas Penanggung Jawab</span>
+                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Petugas Pengaju</span>
                                     <span class="font-bold text-slate-800">${escapeHTML(currentUserName)}</span>
                                 </div>
                             </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-blue-100 text-blue-700 border border-blue-200">${escapeHTML(currentUserRole)}</span>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] text-slate-400 font-bold mb-1 uppercase tracking-wider">Jumlah Qty Diretur</label>
-                            <input type="number" id="retur-qty" value="1" min="1" max="${maxQty}" class="w-full bg-white border p-3 rounded-xl font-bold text-slate-700 outline-none focus:border-rose-400">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-bold mb-1 uppercase tracking-wider">Jenis Penyelesaian Retur</label>
+                                <select id="retur-type" class="w-full bg-white border p-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-rose-400">
+                                    <option value="refund">Refund Uang / Potong Tagihan</option>
+                                    <option value="exchange">Tukar Unit / Klaim Garansi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 font-bold mb-1 uppercase tracking-wider">Jumlah Qty Diretur</label>
+                                <input type="number" id="retur-qty" value="1" min="1" max="${maxQty}" class="w-full bg-white border p-2.5 rounded-xl font-bold text-sm text-slate-700 outline-none focus:border-rose-400 text-center">
+                            </div>
+                        </div>
+
+                        <div id="retur-refund-box" class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-emerald-800">Estimasi Nilai Refund / Potong Tagihan:</span>
+                                <span id="retur-refund-preview" class="font-black text-emerald-700 font-mono">IDR ${Math.round(unitNettoEst).toLocaleString("id-ID")}</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-emerald-700 font-bold mb-1 uppercase tracking-wider">Metode Pengembalian Dana</label>
+                                <select id="retur-refund-method" class="w-full bg-white border border-emerald-200 p-2 rounded-lg font-bold text-xs text-slate-700 outline-none">
+                                    <option value="Tunai">Tunai (Kas Toko)</option>
+                                    <option value="Transfer - BCA">Transfer - BCA</option>
+                                    <option value="Transfer - BRI">Transfer - BRI</option>
+                                    <option value="Transfer - BNI">Transfer - BNI</option>
+                                    <option value="Transfer - MANDIRI">Transfer - MANDIRI</option>
+                                    <option value="Potong Piutang">Potong Piutang / Bon</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="retur-exchange-hint" class="hidden bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 text-[11px] text-indigo-800 font-semibold">
+                            <i class="fas fa-sync-alt mr-1 text-indigo-600"></i> Mode <b>Tukar Unit / Klaim Garansi</b>: Penjualan, omset, &amp; piutang tetap sah (tidak ada refund uang). Centang kirim distributor jika customer menunggu unit pengganti dari pabrik.
                         </div>
 
                         <div>
-                            <label class="block text-[11px] text-slate-400 font-bold mb-1 uppercase tracking-wider">Alasan Retur</label>
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1 uppercase tracking-wider">Alasan Retur <span class="text-rose-500">*</span></label>
                             <textarea id="retur-reason" rows="2" placeholder="Contoh: Barang cacat fisik / salah spesifikasi..." class="w-full bg-white border p-3 rounded-xl text-xs font-semibold outline-none focus:border-rose-400"></textarea>
                         </div>
 
@@ -3171,9 +3527,27 @@
                     </div>
                 `,
                     showCancelButton: true,
-                    confirmButtonText: "Proses Retur",
+                    confirmButtonText: isReturAutoApprove ? "Proses Retur" : "Kirim Pengajuan Retur",
                     cancelButtonText: "Batal",
-                    confirmButtonColor: "#F43F5E",
+                    confirmButtonColor: isReturAutoApprove ? "#F43F5E" : "#D97706",
+                    didOpen: () => {
+                        const typeEl = document.getElementById("retur-type");
+                        const qtyEl = document.getElementById("retur-qty");
+                        const refundBox = document.getElementById("retur-refund-box");
+                        const exchangeHint = document.getElementById("retur-exchange-hint");
+                        const previewEl = document.getElementById("retur-refund-preview");
+                        const syncPreview = () => {
+                            const isExch = typeEl && typeEl.value === "exchange";
+                            if (refundBox) refundBox.classList.toggle("hidden", isExch);
+                            if (exchangeHint) exchangeHint.classList.toggle("hidden", !isExch);
+                            const q = Math.max(1, Math.min(maxQty, parseInt(qtyEl?.value || 1) || 1));
+                            const val = q >= maxQty ? itemTotalNetto : Math.round(unitNettoEst * q);
+                            if (previewEl) previewEl.innerText = `IDR ${val.toLocaleString("id-ID")}`;
+                        };
+                        typeEl?.addEventListener("change", syncPreview);
+                        qtyEl?.addEventListener("input", syncPreview);
+                        syncPreview();
+                    },
                     preConfirm: () => {
                         const qtyInput = parseInt(
                             document.getElementById("retur-qty").value || 0,
@@ -3190,19 +3564,25 @@
                             );
                             return false;
                         }
-                        if (!reason) {
+                        if (reason.length < 3) {
                             Swal.showValidationMessage(
-                                "Alasan retur wajib diisi!",
+                                "Alasan retur wajib diisi minimal 3 karakter!",
                             );
                             return false;
                         }
 
+                        const returType = document.getElementById("retur-type")?.value || "refund";
+                        const refundMethod = returType === "exchange"
+                            ? "Tukar Barang / Garansi"
+                            : (document.getElementById("retur-refund-method")?.value || "Tunai");
                         return {
                             sales_id: saleId,
                             reason: reason,
                             status: "Retur Sukses",
                             is_retur: true,
                             is_retur_to_company: toCompany,
+                            retur_type: returType,
+                            refund_method: refundMethod,
                             qty_retur: qtyInput,
                             user_id: currentUserId,
                             user_name: currentUserName,
@@ -3225,6 +3605,7 @@
                 }
                 Swal.fire({
                     title: "Memproses Retur...",
+                    allowOutsideClick: false,
                     didOpen: () => Swal.showLoading(),
                 });
                 try {
@@ -3239,18 +3620,39 @@
                         body: JSON.stringify(payload),
                     });
 
+                    const resData = await res.json().catch(() => ({}));
                     if (res.ok) {
-                        Swal.fire(
-                            "Retur Sukses!",
-                            "Barang berhasil diretur dan sistem stok disesuaikan.",
-                            "success",
-                        ).then(() => fetchRiwayat());
+                        if (resData.pending_approval) {
+                            const r = await Swal.fire({
+                                icon: "info",
+                                title: "Pengajuan Retur Terkirim!",
+                                html: `<p class="text-xs text-slate-600">Pengajuan retur telah masuk ke <b>Inbox Persetujuan Admin / Super Admin</b>. Stok dan nota belum berubah sampai pengajuan disetujui.</p>`,
+                                showCancelButton: true,
+                                confirmButtonText: "Buka Inbox Persetujuan",
+                                cancelButtonText: "Tutup",
+                                confirmButtonColor: "#2563EB",
+                            });
+                            await fetchApprovalBadgeAndPendingMap();
+                            fetchRiwayat(currentPage || 1);
+                            if (r.isConfirmed) {
+                                switchRiwayatTab("approvals");
+                                setInboxTypeFilter("retur");
+                            }
+                        } else {
+                            Swal.fire(
+                                "Retur Sukses!",
+                                "Barang berhasil diretur (Auto-Approved) dan sistem stok telah disesuaikan.",
+                                "success",
+                            ).then(() => {
+                                fetchRiwayat();
+                                fetchApprovalBadgeAndPendingMap();
+                            });
+                        }
                     } else {
-                        const err = await res.json().catch(() => ({}));
                         Swal.fire(
                             "Gagal",
-                            err.error ||
-                                err.message ||
+                            resData.error ||
+                                resData.message ||
                                 "Terjadi kesalahan sistem saat retur",
                             "error",
                         );
@@ -3263,21 +3665,44 @@
             async function deleteTransaction(invoice) {
                 const curUser = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
                 const normRole = (curUser.role || "").toLowerCase().replace(/[-_]/g, "");
-                if (normRole !== "admin" && normRole !== "superadmin") {
-                    Swal.fire("Akses Ditolak", "Hanya Admin dan Super Admin yang berhak menghapus atau membatalkan transaksi.", "error");
+                const isApprover = normRole === "admin" || normRole === "superadmin";
+                const canRequest =
+                    isApprover ||
+                    normRole === "kasir" ||
+                    normRole === "superkasir" ||
+                    normRole === "supersubkasir";
+
+                if (!canRequest) {
+                    Swal.fire("Akses Ditolak", "Role Anda tidak memiliki izin untuk menghapus atau mengajukan penghapusan transaksi.", "error");
                     return;
                 }
-                const confirm = await Swal.fire({
-                    title: "Hapus & Batalkan Transaksi?",
-                    html: `<p class="text-xs text-slate-600">Nota: <b>#${escapeHTML(invoice)}</b> akan dihapus dari riwayat transaksi. Seluruh stok produk akan <b>dikembalikan otomatis</b> ke saldo toko.</p>`,
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Ya, Hapus & Rollback Stok",
-                    cancelButtonText: "Batal",
-                    confirmButtonColor: "#EF4444",
-                });
 
-                if (confirm.isConfirmed) {
+                if (isApprover) {
+                    const confirm = await Swal.fire({
+                        title: "Hapus & Batalkan Transaksi?",
+                        html: `
+                            <div class="text-left space-y-3 text-xs">
+                                <p class="text-slate-600">Nota <b>#${escapeHTML(invoice)}</b> akan langsung dihapus (<b>Auto-Approve</b>). Seluruh stok produk akan <b>dikembalikan otomatis</b> ke saldo toko dan jurnal terkait dibersihkan.</p>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Catatan / Alasan (Opsional)</label>
+                                    <input id="admin-delete-reason" type="text" placeholder="Contoh: Salah input nominal / transaksi dobel..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-rose-400" />
+                                </div>
+                            </div>
+                        `,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "Ya, Hapus & Rollback Stok",
+                        cancelButtonText: "Batal",
+                        confirmButtonColor: "#EF4444",
+                        preConfirm: () => {
+                            return {
+                                reason: (document.getElementById("admin-delete-reason")?.value || "").trim(),
+                            };
+                        },
+                    });
+
+                    if (!confirm.isConfirmed) return;
+
                     Swal.fire({
                         title: "Menghapus transaksi & mengembalikan stok...",
                         allowOutsideClick: false,
@@ -3285,36 +3710,103 @@
                     });
 
                     try {
-                        const res = await fetch(
-                            `${API_URL}/sales/${encodeURIComponent(invoice)}`,
-                            {
-                                method: "DELETE",
-                            },
-                        );
-
+                        const res = await fetch(`${API_URL}/sales/delete-requests`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                invoice: invoice,
+                                reason: confirm.value?.reason || "",
+                            }),
+                        });
+                        const data = await res.json().catch(() => ({}));
                         if (res.ok) {
                             Swal.fire(
                                 "Berhasil!",
-                                "Transaksi telah dihapus dan seluruh stok produk berhasil dikembalikan.",
+                                "Transaksi telah dihapus (Auto-Approved) dan seluruh stok produk berhasil dikembalikan.",
                                 "success",
-                            ).then(() => fetchRiwayat());
+                            ).then(() => {
+                                fetchRiwayat();
+                                fetchApprovalBadgeAndPendingMap();
+                            });
                         } else {
-                            const err = await res.json().catch(() => ({}));
-                            Swal.fire(
-                                "Gagal",
-                                err.error ||
-                                    err.message ||
-                                    "Gagal membatalkan transaksi",
-                                "error",
-                            );
+                            Swal.fire("Gagal", data.error || data.message || "Gagal membatalkan transaksi", "error");
                         }
                     } catch (e) {
-                        Swal.fire(
-                            "Error",
-                            "Gagal terhubung ke server",
-                            "error",
-                        );
+                        Swal.fire("Error", "Gagal terhubung ke server", "error");
                     }
+                    return;
+                }
+
+                // Role Kasir / Super-Kasir / Super-Subkasir -> Ajukan ke Inbox Persetujuan Admin / Super Admin
+                const reqModal = await Swal.fire({
+                    title: '<span class="text-slate-800 font-bold text-lg">Ajukan Penghapusan Penjualan</span>',
+                    html: `
+                        <div class="text-left space-y-3 text-xs p-1">
+                            <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-amber-800 flex items-start gap-2.5">
+                                <i class="fas fa-inbox text-amber-600 mt-0.5 text-sm"></i>
+                                <div>
+                                    <p class="font-extrabold">Masuk ke Inbox Persetujuan Admin / Super Admin</p>
+                                    <p class="text-[11px] font-medium text-amber-700 mt-0.5">Nota <b>#${escapeHTML(invoice)}</b> belum langsung terhapus. Admin atau Super Admin akan meninjau alasan Anda sebelum memutuskan menyetujui atau menolak.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Alasan Penghapusan <span class="text-rose-500">*</span></label>
+                                <textarea id="kasir-delete-reason" rows="3" placeholder="Jelaskan alasan penghapusan (contoh: double input nota, salah barang, customer batal beli)..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs font-semibold text-slate-700 outline-none focus:border-amber-400"></textarea>
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: "Kirim ke Inbox Persetujuan",
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: "#D97706",
+                    preConfirm: () => {
+                        const reason = (document.getElementById("kasir-delete-reason")?.value || "").trim();
+                        if (reason.length < 3) {
+                            Swal.showValidationMessage("Alasan penghapusan wajib diisi minimal 3 karakter!");
+                            return false;
+                        }
+                        return { reason };
+                    },
+                });
+
+                if (!reqModal.isConfirmed) return;
+
+                Swal.fire({
+                    title: "Mengirim pengajuan ke Inbox Admin / Super Admin...",
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                try {
+                    const res = await fetch(`${API_URL}/sales/delete-requests`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            invoice: invoice,
+                            reason: reqModal.value.reason,
+                        }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                        const next = await Swal.fire({
+                            icon: "info",
+                            title: "Pengajuan Hapus Terkirim!",
+                            html: `<p class="text-xs text-slate-600">Pengajuan hapus untuk nota <b>#${escapeHTML(invoice)}</b> telah masuk ke <b>Inbox Persetujuan Admin / Super Admin</b>.</p>`,
+                            showCancelButton: true,
+                            confirmButtonText: "Lihat Inbox Persetujuan",
+                            cancelButtonText: "Tutup",
+                            confirmButtonColor: "#2563EB",
+                        });
+                        await fetchApprovalBadgeAndPendingMap();
+                        fetchRiwayat(currentPage || 1);
+                        if (next.isConfirmed) {
+                            switchRiwayatTab("approvals");
+                        }
+                    } else {
+                        Swal.fire("Gagal Mengajukan", data.error || data.message || "Gagal mengirim pengajuan hapus", "error");
+                    }
+                } catch (e) {
+                    Swal.fire("Error", "Gagal terhubung ke server", "error");
                 }
             }
 
@@ -4127,6 +4619,7 @@
                 kasir: [
                     "dashboard.html",
                     "riwayat.html",
+                    "product.html",
                     "expense.html",
                     "opname.html",
                 ],
@@ -4364,12 +4857,678 @@
                 });
             }
 
+            // =========================================================================
+            // INBOX PERSETUJUAN (HAPUS PENJUALAN & RETUR) — REAL-TIME CONTROLLER
+            // =========================================================================
+            let activeRiwayatTab = "riwayat";
+            let inboxTypeFilter = "all";
+            let inboxDeleteRequests = [];
+            let inboxReturRequests = [];
+            let pendingDeleteInvoiceSet = new Set();
+            let pendingReturInvoiceSet = new Set();
+            let pendingReturSalesIdSet = new Set();
+
+            function rebuildPendingReturSets(returList) {
+                const invSet = new Set();
+                const sidSet = new Set();
+                (Array.isArray(returList) ? returList : []).forEach((r) => {
+                    const app = r.approval_status || r.ApprovalStatus || "";
+                    const st = r.status || r.Status || "";
+                    if (app === "Pending" || st === "Menunggu Approval") {
+                        const sales = r.Sales || r.sales || {};
+                        const inv = sales.Invoice || sales.invoice || "";
+                        if (inv) invSet.add(inv);
+                        const sid = r.sales_id || r.SalesID || sales.ID || sales.id || "";
+                        if (sid) sidSet.add(String(sid));
+                    }
+                });
+                pendingReturInvoiceSet = invSet;
+                pendingReturSalesIdSet = sidSet;
+            }
+
+            function isCurrentUserApprover() {
+                const u = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
+                const r = (u.role || "").toLowerCase().trim().replace(/[-_]/g, "");
+                return r === "admin" || r === "superadmin";
+            }
+
+            function getCurrentActorId() {
+                const u = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
+                return u.user_id ? String(u.user_id) : "";
+            }
+
+            function formatApprovalTime(dt) {
+                if (!dt) return "-";
+                try {
+                    const d = new Date(dt);
+                    if (isNaN(d.getTime())) return "-";
+                    return d.toLocaleDateString("id-ID", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    });
+                } catch (_) {
+                    return "-";
+                }
+            }
+
+            function updateApprovalBadgeUI(totalPending) {
+                const badge = document.getElementById("pendingApprovalBadge");
+                if (!badge) return;
+                const count = Number(totalPending || 0);
+                if (count > 0) {
+                    badge.innerText = count > 99 ? "99+" : String(count);
+                    badge.classList.remove("hidden");
+                } else {
+                    badge.classList.add("hidden");
+                }
+            }
+
+            async function fetchApprovalBadgeAndPendingMap() {
+                try {
+                    const [sumRes, delRes, retRes] = await Promise.all([
+                        fetch(`${API_URL}/approvals/summary`),
+                        fetch(`${API_URL}/sales/delete-requests?status=Pending&limit=200`),
+                        fetch(`${API_URL}/retur?approval_status=Pending`),
+                    ]);
+                    if (sumRes.ok) {
+                        const sumData = await sumRes.json().catch(() => ({}));
+                        updateApprovalBadgeUI(sumData.total_pending || 0);
+                    }
+                    if (delRes.ok) {
+                        const delData = await delRes.json().catch(() => ({}));
+                        const items = Array.isArray(delData.data) ? delData.data : [];
+                        pendingDeleteInvoiceSet = new Set(items.map((x) => x.invoice).filter(Boolean));
+                    }
+                    if (retRes.ok) {
+                        const retData = await retRes.json().catch(() => ([]));
+                        rebuildPendingReturSets(retData);
+                    }
+                } catch (err) {
+                    console.warn("Gagal memuat ringkasan inbox approval:", err);
+                }
+            }
+
+            function switchRiwayatTab(tab) {
+                activeRiwayatTab = tab === "approvals" ? "approvals" : "riwayat";
+                const historyCard = document.getElementById("salesHistoryCard");
+                const inboxSec = document.getElementById("approvalInboxSection");
+                const btnRiwayat = document.getElementById("tabBtnRiwayat");
+                const btnApprovals = document.getElementById("tabBtnApprovals");
+
+                if (activeRiwayatTab === "approvals") {
+                    historyCard?.classList.add("hidden");
+                    inboxSec?.classList.remove("hidden");
+                    if (btnRiwayat) {
+                        btnRiwayat.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer text-slate-600 hover:bg-slate-50";
+                    }
+                    if (btnApprovals) {
+                        btnApprovals.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer bg-blue-600 text-white shadow-sm";
+                    }
+                    const titleEl = document.getElementById("inboxHeadingTitle");
+                    const subEl = document.getElementById("inboxHeadingSubtitle");
+                    if (isCurrentUserApprover()) {
+                        if (titleEl) titleEl.innerText = "Inbox Persetujuan Hapus Penjualan & Retur";
+                        if (subEl) subEl.innerText = "Tinjau pengajuan dari Kasir / Super-Kasir dan putuskan apakah berhak disetujui atau ditolak.";
+                    } else {
+                        if (titleEl) titleEl.innerText = "Status Pengajuan Hapus Penjualan & Retur";
+                        if (subEl) subEl.innerText = "Pantau status persetujuan Admin / Super Admin atas pengajuan hapus nota & retur Anda.";
+                    }
+                    fetchApprovalInbox();
+                } else {
+                    historyCard?.classList.remove("hidden");
+                    inboxSec?.classList.add("hidden");
+                    if (btnRiwayat) {
+                        btnRiwayat.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer bg-blue-600 text-white shadow-sm";
+                    }
+                    if (btnApprovals) {
+                        btnApprovals.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer text-slate-600 hover:bg-slate-50";
+                    }
+                }
+            }
+
+            function setInboxTypeFilter(type) {
+                inboxTypeFilter = type;
+                const map = {
+                    all: document.getElementById("inboxTypeAll"),
+                    delete: document.getElementById("inboxTypeDelete"),
+                    retur: document.getElementById("inboxTypeRetur"),
+                };
+                Object.keys(map).forEach((k) => {
+                    const el = map[k];
+                    if (!el) return;
+                    if (k === type) {
+                        el.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-2xs whitespace-nowrap";
+                    } else {
+                        el.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-800 whitespace-nowrap";
+                    }
+                });
+                renderApprovalInbox();
+            }
+
+            function setInboxStatusFilter(statusVal) {
+                const sel = document.getElementById("inboxStatusFilter");
+                if (sel) sel.value = statusVal;
+                renderApprovalInbox();
+            }
+
+            async function fetchApprovalInbox() {
+                const listEl = document.getElementById("approvalInboxList");
+                if (listEl) {
+                    listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400 text-sm font-semibold"><i class="fas fa-spinner fa-spin mr-2 text-blue-600"></i>Memuat Inbox Persetujuan...</div>`;
+                }
+                try {
+                    const [delRes, retRes] = await Promise.all([
+                        fetch(`${API_URL}/sales/delete-requests?status=all&limit=200`),
+                        fetch(`${API_URL}/retur`),
+                    ]);
+                    const delJson = delRes.ok ? await delRes.json().catch(() => ({})) : {};
+                    const retJson = retRes.ok ? await retRes.json().catch(() => ([])) : [];
+
+                    inboxDeleteRequests = Array.isArray(delJson.data) ? delJson.data : [];
+                    inboxReturRequests = Array.isArray(retJson) ? retJson : [];
+
+                    pendingDeleteInvoiceSet = new Set(
+                        inboxDeleteRequests
+                            .filter((x) => x.status === "Pending")
+                            .map((x) => x.invoice)
+                            .filter(Boolean),
+                    );
+                    rebuildPendingReturSets(inboxReturRequests);
+
+                    updateInboxKPIs();
+                    renderApprovalInbox();
+                } catch (err) {
+                    console.error("Gagal memuat inbox persetujuan:", err);
+                    if (listEl) {
+                        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-rose-200 p-10 text-center text-rose-500 font-bold text-sm">Gagal memuat data Inbox Persetujuan. Silakan klik Refresh.</div>`;
+                    }
+                }
+            }
+
+            function normalizeReturApprovalStatus(r) {
+                const raw = r.approval_status || r.ApprovalStatus || "";
+                if (raw) return raw;
+                const st = r.status || r.Status || "";
+                if (st === "Menunggu Approval") return "Pending";
+                if (st === "Retur Ditolak") return "Rejected";
+                if (st === "Retur Dibatalkan") return "Cancelled";
+                return "Approved";
+            }
+
+            function updateInboxKPIs() {
+                const delPending = inboxDeleteRequests.filter((x) => x.status === "Pending").length;
+                const retPending = inboxReturRequests.filter((x) => normalizeReturApprovalStatus(x) === "Pending").length;
+                const totalPending = delPending + retPending;
+
+                const delApproved = inboxDeleteRequests.filter((x) => x.status === "Approved").length;
+                const retApproved = inboxReturRequests.filter((x) => normalizeReturApprovalStatus(x) === "Approved").length;
+
+                const delRejected = inboxDeleteRequests.filter((x) => x.status === "Rejected").length;
+                const retRejected = inboxReturRequests.filter((x) => normalizeReturApprovalStatus(x) === "Rejected").length;
+
+                const totalAll = inboxDeleteRequests.length + inboxReturRequests.length;
+
+                const elP = document.getElementById("inboxStatPending");
+                const elPB = document.getElementById("inboxStatPendingBreak");
+                const elA = document.getElementById("inboxStatApproved");
+                const elR = document.getElementById("inboxStatRejected");
+                const elT = document.getElementById("inboxStatTotal");
+
+                if (elP) elP.innerText = String(totalPending);
+                if (elPB) elPB.innerText = `${delPending} hapus • ${retPending} retur`;
+                if (elA) elA.innerText = String(delApproved + retApproved);
+                if (elR) elR.innerText = String(delRejected + retRejected);
+                if (elT) elT.innerText = String(totalAll);
+
+                updateApprovalBadgeUI(totalPending);
+            }
+
+            function renderApprovalInbox() {
+                const listEl = document.getElementById("approvalInboxList");
+                if (!listEl) return;
+
+                const statusFilter = document.getElementById("inboxStatusFilter")?.value || "Pending";
+                const q = (document.getElementById("inboxSearchInput")?.value || "").toLowerCase().trim();
+                const isApprover = isCurrentUserApprover();
+                const actorId = getCurrentActorId();
+
+                // Gabungkan SalesDeleteRequest dan Retur menjadi feed terpadu
+                const unified = [];
+
+                if (inboxTypeFilter === "all" || inboxTypeFilter === "delete") {
+                    inboxDeleteRequests.forEach((req) => {
+                        unified.push({
+                            kind: "delete",
+                            id: req.id,
+                            refNo: req.request_no || `DEL-${req.id}`,
+                            invoice: req.invoice || "-",
+                            location: req.location || "-",
+                            status: req.status || "Pending",
+                            isAutoApproved: Boolean(req.is_auto_approved),
+                            reason: req.reason || "-",
+                            reviewNote: req.review_note || "",
+                            requestedById: req.requested_by_id || "",
+                            requestedByName: req.requested_by_name || "Kasir",
+                            requestedByRole: req.requested_by_role || "kasir",
+                            reviewedByName: req.reviewed_by_name || "",
+                            reviewedByRole: req.reviewed_by_role || "",
+                            reviewedAt: req.reviewed_at || null,
+                            createdAt: req.created_at || null,
+                            totalAmount: Number(req.total_amount || 0),
+                            customerName: req.customer_name || req.member_name || "Umum",
+                            paymentMethod: req.payment_method || "Tunai",
+                            saleStatus: req.sale_status || "Lunas",
+                            items: Array.isArray(req.items) ? req.items : [],
+                            raw: req,
+                        });
+                    });
+                }
+
+                if (inboxTypeFilter === "all" || inboxTypeFilter === "retur") {
+                    inboxReturRequests.forEach((r) => {
+                        const sales = r.Sales || r.sales || {};
+                        const prod = r.Product || r.product || sales.Product || sales.product || {};
+                        const inv = sales.Invoice || sales.invoice || "";
+                        const appStatus = normalizeReturApprovalStatus(r);
+                        const qty = Number(r.qty_retur || r.QtyRetur || 1);
+                        unified.push({
+                            kind: "retur",
+                            id: r.ID || r.id,
+                            refNo: `#RET-${r.ID || r.id}`,
+                            invoice: inv || "Retur Langsung",
+                            isDirectRetur: !inv,
+                            location: r.location || r.Location || sales.location || sales.Location || "Toko Utama",
+                            status: appStatus,
+                            returLifecycleStatus: r.status || r.Status || "",
+                            isAutoApproved: Boolean(r.is_auto_approved || r.IsAutoApproved),
+                            isToCompany: Boolean(r.is_retur_to_company || r.IsReturToCompany),
+                            reason: r.reason || r.Reason || "-",
+                            reviewNote: r.review_note || r.ReviewNote || "",
+                            requestedById: String(r.user_id || r.UserID || ""),
+                            requestedByName: r.user_name || r.UserName || "Kasir",
+                            requestedByRole: r.user_role || r.UserRole || "kasir",
+                            reviewedByName: r.approved_by_name || r.ApprovedByName || "",
+                            reviewedByRole: r.approved_by_role || r.ApprovedByRole || "",
+                            reviewedAt: r.approved_at || r.ApprovedAt || null,
+                            createdAt: r.CreatedAt || r.created_at || null,
+                            productName: prod.Nama || prod.nama || `Produk #${r.product_id || r.ProductID || "-"}`,
+                            productCode: prod.Kode || prod.kode || "-",
+                            qtyRetur: qty,
+                            raw: r,
+                        });
+                    });
+                }
+
+                // Filter status & search
+                const filtered = unified.filter((item) => {
+                    if (statusFilter !== "all" && item.status !== statusFilter) return false;
+                    if (!q) return true;
+                    const haystack = [
+                        item.refNo,
+                        item.invoice,
+                        item.location,
+                        item.reason,
+                        item.requestedByName,
+                        item.reviewedByName,
+                        item.customerName || "",
+                        item.productName || "",
+                        item.productCode || "",
+                        ...(item.items || []).map((it) => `${it.product_name || ""} ${it.product_code || ""}`),
+                    ]
+                        .join(" ")
+                        .toLowerCase();
+                    return haystack.includes(q);
+                });
+
+                // Sort: Pending dulu, lalu terbaru
+                filtered.sort((a, b) => {
+                    const ap = a.status === "Pending" ? 0 : 1;
+                    const bp = b.status === "Pending" ? 0 : 1;
+                    if (ap !== bp) return ap - bp;
+                    const at = new Date(a.createdAt || 0).getTime();
+                    const bt = new Date(b.createdAt || 0).getTime();
+                    return bt - at;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-12 sm:p-16 text-center">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-300 text-2xl mb-3">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                            <p class="font-extrabold text-slate-700 text-sm">Tidak ada pengajuan untuk filter ini</p>
+                            <p class="text-xs text-slate-400 font-medium mt-1">Ubah filter status atau jenis pengajuan untuk melihat riwayat lainnya.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = filtered
+                    .map((item) => {
+                        const isPending = item.status === "Pending";
+                        const isApproved = item.status === "Approved";
+                        const isRejected = item.status === "Rejected";
+
+                        const typeBadge =
+                            item.kind === "delete"
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-trash-can"></i> Hapus Penjualan</span>`
+                                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fas fa-undo"></i> ${item.isDirectRetur ? "Retur Langsung" : "Retur Penjualan"}</span>`;
+
+                        let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-slate-100 text-slate-500 border border-slate-200">Dibatalkan</span>`;
+                        if (isPending) {
+                            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-amber-50 text-amber-700 border border-amber-300"><i class="fas fa-clock animate-pulse"></i> Menunggu Approval</span>`;
+                        } else if (isApproved) {
+                            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fas fa-check-circle"></i> ${item.isAutoApproved ? "Auto-Approved" : "Disetujui"}</span>`;
+                        } else if (isRejected) {
+                            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-times-circle"></i> Ditolak</span>`;
+                        }
+
+                        // Detail box per jenis
+                        let detailBody = "";
+                        if (item.kind === "delete") {
+                            const itemsPreview = (item.items || [])
+                                .slice(0, 4)
+                                .map(
+                                    (it) =>
+                                        `<li class="flex justify-between items-center text-[11px] text-slate-600 py-1 border-b border-slate-100 last:border-0">
+                                            <span class="font-bold text-slate-700 truncate pr-2">${escapeHTML(it.product_name || "Produk")} <span class="font-mono text-[10px] text-slate-400">(${escapeHTML(it.product_code || "-")})</span></span>
+                                            <span class="font-mono font-bold whitespace-nowrap">${Number(it.qty || 0)} pcs • Rp ${Number(it.subtotal || 0).toLocaleString("id-ID")}</span>
+                                        </li>`,
+                                )
+                                .join("");
+                            const moreCount = (item.items || []).length > 4 ? `<p class="text-[10px] text-blue-600 font-bold mt-1">+${item.items.length - 4} item lainnya</p>` : "";
+                            detailBody = `
+                                <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3 sm:p-3.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/70">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-mono font-extrabold text-xs sm:text-sm text-blue-700">#${escapeHTML(item.invoice)}</span>
+                                            <span class="text-[11px] font-bold text-slate-500">• ${escapeHTML(item.customerName)}</span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHTML(item.paymentMethod)} (${escapeHTML(item.saleStatus)})</span>
+                                        </div>
+                                        <span class="font-mono font-black text-xs sm:text-sm text-rose-600">Total: Rp ${item.totalAmount.toLocaleString("id-ID")}</span>
+                                    </div>
+                                    <ul class="space-y-0.5">${itemsPreview || '<li class="text-xs italic text-slate-400">Snapshot item tidak tersedia</li>'}</ul>
+                                    ${moreCount}
+                                </div>
+                            `;
+                        } else {
+                            detailBody = `
+                                <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-mono font-extrabold text-xs sm:text-sm text-indigo-700">${item.isDirectRetur ? "Retur Langsung ke Distributor" : "#" + escapeHTML(item.invoice)}</span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${item.isToCompany ? "Tujuan: Distributor / Pabrik" : "Tujuan: Restock ke Toko"}</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm font-extrabold text-slate-800">${escapeHTML(item.productName)} <span class="font-mono text-[10px] text-slate-400 font-bold">(${escapeHTML(item.productCode)})</span></p>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-black text-xs">
+                                            <i class="fas fa-boxes-stacked"></i> Qty Retur: ${item.qtyRetur} Pcs
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        // Action buttons
+                        let cardActions = "";
+                        if (isPending) {
+                            if (isApprover) {
+                                cardActions = `
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <button
+                                            type="button"
+                                            onclick="reviewInboxItem('${item.kind}', ${item.id}, 'approve')"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer"
+                                        >
+                                            <i class="fas fa-check"></i> Setujui
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="reviewInboxItem('${item.kind}', ${item.id}, 'reject')"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-extrabold transition-all cursor-pointer"
+                                        >
+                                            <i class="fas fa-times"></i> Tolak
+                                        </button>
+                                    </div>
+                                `;
+                            } else if (actorId && item.requestedById === actorId) {
+                                cardActions = `
+                                    <button
+                                        type="button"
+                                        onclick="cancelOwnInboxItem('${item.kind}', ${item.id})"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-bold transition-all cursor-pointer"
+                                    >
+                                        <i class="fas fa-ban"></i> Batalkan Pengajuan
+                                    </button>
+                                `;
+                            }
+                        }
+
+                        const borderAccent = isPending
+                            ? "border-amber-300 shadow-amber-100/60"
+                            : isApproved
+                            ? "border-slate-200"
+                            : "border-rose-200/80";
+
+                        return `
+                            <div class="bg-white rounded-2xl border ${borderAccent} shadow-xs p-4 sm:p-5 space-y-3 transition-all hover:shadow-md">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        ${typeBadge}
+                                        ${statusBadge}
+                                        <span class="font-mono text-[11px] font-bold text-slate-400">${escapeHTML(item.refNo)}</span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                            <i class="fas fa-store text-blue-500"></i> ${escapeHTML(item.location)}
+                                        </span>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-400">${formatApprovalTime(item.createdAt)}</span>
+                                </div>
+
+                                ${detailBody}
+
+                                <div class="bg-amber-50/60 border border-amber-200/70 rounded-xl px-3.5 py-2.5">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block mb-0.5">Alasan Pengajuan:</span>
+                                    <p class="text-xs font-semibold text-slate-700 italic">"${escapeHTML(item.reason)}"</p>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-5 text-xs">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Diajukan Oleh</span>
+                                            <span class="font-extrabold text-slate-800">${escapeHTML(item.requestedByName)}</span>
+                                            <span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-blue-50 text-blue-700 border border-blue-200">${escapeHTML(item.requestedByRole)}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Keputusan Admin / Super Admin</span>
+                                            ${
+                                                item.reviewedByName
+                                                    ? `<span class="font-extrabold text-slate-800">${escapeHTML(item.reviewedByName)}</span>
+                                                       <span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200">${escapeHTML(item.reviewedByRole || "admin")}</span>
+                                                       <span class="text-[10px] text-slate-400 block">${formatApprovalTime(item.reviewedAt)}${item.reviewNote ? ` • "${escapeHTML(item.reviewNote)}"` : ""}</span>`
+                                                    : `<span class="text-amber-600 font-bold italic">Menunggu tinjauan Admin / Super Admin</span>`
+                                            }
+                                        </div>
+                                    </div>
+                                    ${cardActions}
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join("");
+            }
+
+            async function reviewInboxItem(kind, id, decision) {
+                if (!isCurrentUserApprover()) {
+                    Swal.fire("Akses Ditolak", "Hanya Admin atau Super Admin yang berhak memutuskan pengajuan ini.", "error");
+                    return;
+                }
+                const isApprove = decision === "approve";
+                const kindLabel = kind === "delete" ? "Penghapusan Penjualan" : "Pengajuan Retur";
+                const effectDesc = isApprove
+                    ? kind === "delete"
+                        ? "Nota penjualan akan <b>dihapus permanen</b>, stok produk <b>dikembalikan otomatis</b>, dan jurnal/piutang terkait akan dibersihkan."
+                        : "Retur akan <b>dieksekusi</b> dan saldo stok produk akan langsung disesuaikan sesuai jenis retur."
+                    : "Pengajuan akan ditolak. Nota penjualan dan saldo stok <b>tetap utuh tanpa perubahan</b>.";
+
+                const modal = await Swal.fire({
+                    title: isApprove ? `Setujui ${kindLabel}?` : `Tolak ${kindLabel}?`,
+                    html: `
+                        <div class="text-left space-y-3 text-xs">
+                            <p class="text-slate-600">${effectDesc}</p>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Catatan Keputusan ${isApprove ? "(Opsional)" : "(Disarankan)"}</label>
+                                <textarea id="inbox-review-note" rows="2" placeholder="${isApprove ? "Catatan tambahan persetujuan..." : "Alasan penolakan agar diketahui kasir..."}" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-blue-400"></textarea>
+                            </div>
+                        </div>
+                    `,
+                    icon: isApprove ? "question" : "warning",
+                    showCancelButton: true,
+                    confirmButtonText: isApprove ? "Ya, Setujui Sekarang" : "Ya, Tolak Pengajuan",
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: isApprove ? "#059669" : "#E11D48",
+                    preConfirm: () => ({
+                        review_note: (document.getElementById("inbox-review-note")?.value || "").trim(),
+                    }),
+                });
+
+                if (!modal.isConfirmed) return;
+
+                Swal.fire({
+                    title: isApprove ? "Memproses Persetujuan..." : "Menolak Pengajuan...",
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                try {
+                    const endpoint =
+                        kind === "delete"
+                            ? `${API_URL}/sales/delete-requests/${id}/${decision}`
+                            : `${API_URL}/retur/${id}/${decision}`;
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ review_note: modal.value?.review_note || "" }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                        Swal.fire(
+                            isApprove ? "Disetujui!" : "Ditolak",
+                            data.message || (isApprove ? "Pengajuan berhasil disetujui." : "Pengajuan telah ditolak."),
+                            "success",
+                        );
+                        await fetchApprovalInbox();
+                        fetchRiwayat(currentPage || 1);
+                    } else {
+                        Swal.fire("Gagal", data.error || data.message || "Gagal memproses keputusan", "error");
+                    }
+                } catch (err) {
+                    Swal.fire("Error", "Gagal terhubung ke server", "error");
+                }
+            }
+
+            async function cancelOwnInboxItem(kind, id) {
+                const ok = await Swal.fire({
+                    title: "Batalkan Pengajuan?",
+                    text: "Pengajuan ini akan ditarik dari Inbox Persetujuan Admin / Super Admin.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Batalkan",
+                    cancelButtonText: "Kembali",
+                    confirmButtonColor: "#E11D48",
+                });
+                if (!ok.isConfirmed) return;
+
+                try {
+                    const endpoint =
+                        kind === "delete"
+                            ? `${API_URL}/sales/delete-requests/${id}/cancel`
+                            : `${API_URL}/retur/${id}/cancel`;
+                    const res = await fetch(endpoint, { method: "POST" });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                        Swal.fire("Dibatalkan", data.message || "Pengajuan berhasil dibatalkan.", "success");
+                        await fetchApprovalInbox();
+                        fetchRiwayat(currentPage || 1);
+                    } else {
+                        Swal.fire("Gagal", data.error || data.message || "Gagal membatalkan pengajuan", "error");
+                    }
+                } catch (err) {
+                    Swal.fire("Error", "Gagal terhubung ke server", "error");
+                }
+            }
+
+            function handleLiveApprovalEvent(evtType, payload) {
+                fetchApprovalBadgeAndPendingMap().then(() => {
+                    if (
+                        evtType === "delete_created" ||
+                        evtType === "retur_created_pending" ||
+                        evtType === "sale_deleted" ||
+                        evtType === "delete_updated" ||
+                        evtType === "retur_updated"
+                    ) {
+                        fetchRiwayat(currentPage || 1);
+                    }
+                });
+                if (activeRiwayatTab === "approvals") {
+                    fetchApprovalInbox();
+                }
+
+                if (window.Swal) {
+                    if (evtType === "delete_created" && isCurrentUserApprover()) {
+                        Swal.fire({
+                            toast: true,
+                            position: "top-end",
+                            icon: "warning",
+                            title: `Pengajuan Hapus Nota #${payload.invoice || ""} oleh ${payload.requested_by_name || "Kasir"}`,
+                            showConfirmButton: false,
+                            timer: 4500,
+                            timerProgressBar: true,
+                        });
+                    } else if (evtType === "retur_created_pending" && isCurrentUserApprover()) {
+                        Swal.fire({
+                            toast: true,
+                            position: "top-end",
+                            icon: "warning",
+                            title: `Pengajuan Retur Baru oleh ${payload.user_name || "Kasir"} menunggu approval`,
+                            showConfirmButton: false,
+                            timer: 4500,
+                            timerProgressBar: true,
+                        });
+                    } else if (evtType === "delete_updated" || evtType === "retur_updated") {
+                        const st = payload.status || payload.approval_status || "";
+                        Swal.fire({
+                            toast: true,
+                            position: "top-end",
+                            icon: st === "Approved" || st === "Retur Sukses" ? "success" : "info",
+                            title: `Status pengajuan diperbarui: ${st}`,
+                            showConfirmButton: false,
+                            timer: 3500,
+                            timerProgressBar: true,
+                        });
+                    }
+                }
+            }
+
             // Jalankan saat pertama load
             checkRoleAccess("riwayat.html");
 
-            fetchRiwayat();
+            fetchApprovalBadgeAndPendingMap().then(() => fetchRiwayat());
             setupTableRowHighlight();
             setupTableDragScroll();
+
+            // Support deep link ?tab=approvals atau #approvals
+            (function () {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get("tab") === "approvals" || window.location.hash === "#approvals") {
+                        switchRiwayatTab("approvals");
+                    }
+                } catch (_) {}
+            })();
 
             // Clock Update
             setInterval(() => {

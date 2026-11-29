@@ -13,7 +13,7 @@
         <link rel="icon" type="image/svg+xml" href="logo.svg" />
         <title>Manajemen Absensi & User - SMARTPOS</title>
         <script src="vendor/tailwindcss.js"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
         <script src="vendor/sweetalert2.all.min.js"></script>
         <script defer src="vendor/alpine.min.js"></script>
         <script src="spa-router.js"></script>
@@ -299,7 +299,7 @@
                     <button
                         onclick="openUserModal()"
                         id="btn-tambah-user"
-                        class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-3 sm:px-6 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md sm:shadow-lg shadow-emerald-100 text-xs sm:text-sm whitespace-nowrap"
+                        class="hidden flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-3 sm:px-6 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md sm:shadow-lg shadow-emerald-100 text-xs sm:text-sm whitespace-nowrap cursor-pointer"
                     >
                         <i class="fas fa-user-plus text-[10px] sm:text-xs"></i> Tambah User Baru
                     </button>
@@ -320,107 +320,16 @@
                 <button
                     onclick="switchTab('tab-user')"
                     id="btn-tab-user"
-                    class="tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center justify-center gap-1.5 sm:gap-2 shrink-0"
+                    class="hidden tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer"
                 >
-                    <i class="fas fa-users-cog text-xs"></i> Manajemen User & Role
+                    <i class="fas fa-users-cog text-xs"></i>
+                    <span>Manajemen User & Role</span>
+                    <span id="badge-total-users" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-700">0</span>
                 </button>
             </div>
 
             <!-- TAB 1: LOG ABSENSI KARYAWAN -->
             <div id="tab-absensi" class="tab-panel space-y-8 animate-fade-in">
-                <!-- LIVE CLOCK-IN / ATTENDANCE CARD -->
-                <div
-                    class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-2xl sm:rounded-[2rem] p-4 sm:p-8 text-white shadow-xl shadow-slate-200 relative overflow-hidden"
-                >
-                    <div
-                        class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"
-                    ></div>
-                    <div
-                        class="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 sm:gap-6"
-                    >
-                        <!-- SISI KIRI: JAM & IDENTITAS -->
-                        <div class="flex items-start sm:items-center gap-3.5 sm:gap-5">
-                            <div
-                                class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-xl sm:text-2xl text-blue-400 shrink-0 shadow-inner"
-                            >
-                                <i class="fas fa-fingerprint"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 mb-1">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black tracking-wider uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                                    >
-                                        <span
-                                            class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"
-                                        ></span>
-                                        Live Presensi WITA
-                                    </span>
-                                    <span
-                                        id="live-date-display"
-                                        class="text-[11px] sm:text-xs text-slate-300 font-semibold"
-                                    ></span>
-                                </div>
-                                <h2
-                                    id="live-clock-display"
-                                    class="text-2xl sm:text-4xl font-extrabold tracking-tight font-mono text-white mb-1.5 sm:mb-2"
-                                >
-                                    --:--:--
-                                </h2>
-                                <p class="text-[11px] sm:text-xs text-slate-300">
-                                    Pegawai Aktif:
-                                    <strong
-                                        id="live-user-name"
-                                        class="text-white font-bold"
-                                        >-</strong
-                                    >
-                                    <span
-                                        id="live-user-role-badge"
-                                        class="ml-1 bg-blue-500/30 text-blue-200 px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
-                                        >-</span
-                                    >
-                                    <span class="text-slate-400 ml-1"
-                                        ><i
-                                            class="fas fa-store text-blue-400 mr-1"
-                                        ></i
-                                        ><span id="live-user-location"
-                                            >-</span
-                                        ></span
-                                    >
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- SISI KANAN: STATUS KEHADIRAN & TOMBOL AKSI -->
-                        <div
-                            id="live-attendance-action-container"
-                            class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 min-w-0 sm:min-w-[320px] justify-between"
-                        >
-                            <div class="text-left w-full sm:w-auto">
-                                <p
-                                    class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1"
-                                >
-                                    Status Kehadiran Hari Ini
-                                </p>
-                                <div id="live-attendance-status-badge">
-                                    <span
-                                        class="inline-block px-3 py-1 rounded-xl text-xs font-bold bg-slate-700 text-slate-300"
-                                        >Memeriksa status...</span
-                                    >
-                                </div>
-                                <p
-                                    id="live-attendance-info"
-                                    class="text-xs text-slate-300 mt-1.5 font-medium"
-                                ></p>
-                            </div>
-                            <div
-                                id="live-attendance-button-wrapper"
-                                class="w-full sm:w-auto flex items-center gap-2"
-                            >
-                                <!-- Tombol akan dirender secara dinamis oleh JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <!-- SUMMARY CARDS -->
                 <div
                     class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3"
@@ -698,24 +607,106 @@
                 </div>
             </div>
 
-            <!-- TAB 2: MANAJEMEN USER & ROLE -->
+            <!-- TAB 2: MANAJEMEN USER & ROLE (KHUSUS SUPER ADMIN) -->
             <div
                 id="tab-user"
-                class="tab-panel space-y-8 hidden animate-fade-in"
+                class="tab-panel space-y-5 sm:space-y-6 hidden animate-fade-in"
             >
+                <!-- INFO BANNER KHUSUS SUPER ADMIN -->
+                <div class="bg-gradient-to-r from-indigo-950 via-purple-900 to-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-purple-200 shrink-0">
+                            <i class="fas fa-shield-alt text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-400/20 text-purple-200 border border-purple-300/30">
+                                    Eksklusif Super Admin
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                                    Default Password: <code class="font-mono font-black">master123</code>
+                                </span>
+                            </div>
+                            <h3 class="font-extrabold text-sm sm:text-lg mt-1">
+                                Manajemen Akun Pengguna, Role & Keamanan Password
+                            </h3>
+                            <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+                                Buat akun baru dengan role & cabang, atur hak akses, dan ubah/reset password pengguna (hanya Super Admin yang berwenang mengubah password).
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openUserModal()"
+                        class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shrink-0 cursor-pointer"
+                    >
+                        <i class="fas fa-user-plus"></i> Buat User Baru
+                    </button>
+                </div>
+
+                <!-- ROLE SUMMARY CHIPS -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+                    <button type="button" onclick="quickFilterUserRole('')" class="text-left bg-white hover:border-blue-300 p-3.5 rounded-2xl border border-slate-100 shadow-sm transition-all cursor-pointer">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total User</p>
+                        <p id="statUserTotal" class="text-lg font-extrabold text-slate-800 mt-0.5">0</p>
+                    </button>
+                    <button type="button" onclick="quickFilterUserRole('superadmin')" class="text-left bg-white hover:border-purple-300 p-3.5 rounded-2xl border border-slate-100 shadow-sm transition-all cursor-pointer">
+                        <p class="text-[10px] font-bold text-purple-500 uppercase tracking-wider">Super Admin</p>
+                        <p id="statUserSuperadmin" class="text-lg font-extrabold text-purple-700 mt-0.5">0</p>
+                    </button>
+                    <button type="button" onclick="quickFilterUserRole('admin')" class="text-left bg-white hover:border-blue-300 p-3.5 rounded-2xl border border-slate-100 shadow-sm transition-all cursor-pointer">
+                        <p class="text-[10px] font-bold text-blue-500 uppercase tracking-wider">Admin</p>
+                        <p id="statUserAdmin" class="text-lg font-extrabold text-blue-700 mt-0.5">0</p>
+                    </button>
+                    <button type="button" onclick="quickFilterUserRole('kasir_group')" class="text-left bg-white hover:border-emerald-300 p-3.5 rounded-2xl border border-slate-100 shadow-sm transition-all cursor-pointer">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Kasir & Super Kasir</p>
+                        <p id="statUserKasir" class="text-lg font-extrabold text-emerald-700 mt-0.5">0</p>
+                    </button>
+                    <button type="button" onclick="quickFilterUserRole('akuntan')" class="text-left bg-white hover:border-amber-300 p-3.5 rounded-2xl border border-slate-100 shadow-sm transition-all col-span-2 sm:col-span-1 cursor-pointer">
+                        <p class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Akuntan</p>
+                        <p id="statUserAkuntan" class="text-lg font-extrabold text-amber-700 mt-0.5">0</p>
+                    </button>
+                </div>
+
                 <div
                     class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden"
                 >
                     <div
-                        class="p-3.5 sm:p-6 md:p-8 border-b border-slate-50 flex justify-between items-center"
+                        class="p-3.5 sm:p-6 md:p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3"
                     >
                         <div>
                             <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">
                                 Daftar Pengguna & Hak Akses (Role)
                             </h3>
-                            <p class="text-xs text-slate-400 mt-0.5 sm:mt-1 font-medium">
-                                Konfigurasi akun untuk admin, kasir, super-kasir, akuntan, dan superadmin.
+                            <p class="text-xs text-slate-400 mt-0.5 font-medium">
+                                Menampilkan <span id="userFilteredCount" class="font-bold text-slate-700">0</span> akun terdaftar.
                             </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                            <div class="relative flex-1 sm:w-64">
+                                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
+                                <input
+                                    type="text"
+                                    id="userSearchInput"
+                                    oninput="renderUsersTable()"
+                                    placeholder="Cari nama, username, lokasi..."
+                                    class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-blue-400 focus:bg-white transition-all text-xs font-medium"
+                                />
+                            </div>
+                            <select
+                                id="userRoleFilter"
+                                onchange="renderUsersTable()"
+                                class="bg-slate-50 border border-slate-100 px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer focus:border-blue-400"
+                            >
+                                <option value="">Semua Role</option>
+                                <option value="superadmin">Super Admin</option>
+                                <option value="admin">Admin</option>
+                                <option value="super-kasir">Super Kasir</option>
+                                <option value="super-subkasir">Super Sub-Kasir</option>
+                                <option value="kasir">Kasir</option>
+                                <option value="kasir_group">Semua Kasir</option>
+                                <option value="akuntan">Akuntan</option>
+                            </select>
                         </div>
                     </div>
 
@@ -737,7 +728,7 @@
 
                     <div class="overflow-x-auto custom-scroll">
                         <table
-                            class="w-full text-left border-collapse min-w-full sm:min-w-[620px]"
+                            class="w-full text-left border-collapse min-w-full sm:min-w-[680px]"
                         >
                             <thead
                                 class="bg-slate-50/50 text-[10px] sm:text-[11px] uppercase tracking-widest text-slate-400 font-bold border-b border-slate-100"
@@ -932,7 +923,7 @@
             </div>
         </div>
 
-        <!-- MODAL CREATE/EDIT USER -->
+        <!-- MODAL CREATE/EDIT USER (KHUSUS SUPER ADMIN) -->
         <div
             id="userModal"
             class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4"
@@ -943,15 +934,21 @@
                 <div
                     class="p-4 sm:p-7 border-b border-slate-50 flex justify-between items-center shrink-0"
                 >
-                    <h3
-                        id="userModalTitle"
-                        class="text-base sm:text-2xl font-800 text-slate-800"
-                    >
-                        Tambah Pengguna Baru
-                    </h3>
+                    <div>
+                        <h3
+                            id="userModalTitle"
+                            class="text-base sm:text-2xl font-extrabold text-slate-800"
+                        >
+                            Tambah Pengguna Baru
+                        </h3>
+                        <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+                            Akses khusus Super Admin • Kelola profil, role, cabang & password
+                        </p>
+                    </div>
                     <button
+                        type="button"
                         onclick="closeUserModal()"
-                        class="text-slate-300 hover:text-slate-600 transition-colors p-1"
+                        class="text-slate-300 hover:text-slate-600 transition-colors p-1 cursor-pointer"
                     >
                         <i class="fas fa-times text-xl"></i>
                     </button>
@@ -974,7 +971,7 @@
                             id="user_name"
                             required
                             placeholder="Nama Karyawan..."
-                            class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
+                            class="w-full bg-slate-50 border border-slate-100 p-3.5 sm:p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
                         />
                     </div>
 
@@ -988,21 +985,43 @@
                                 type="text"
                                 id="user_username"
                                 required
+                                autocomplete="off"
                                 placeholder="username_login"
-                                class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
+                                class="w-full bg-slate-50 border border-slate-100 p-3.5 sm:p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
                             />
                         </div>
                         <div>
                             <label
                                 class="block text-[11px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-wider"
-                                >Password</label
+                                >Password <span class="text-slate-300 font-semibold normal-case">(Opsional)</span></label
                             >
-                            <input
-                                type="password"
-                                id="user_password"
-                                placeholder="••••••••"
-                                class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
-                            />
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="user_password"
+                                    autocomplete="new-password"
+                                    placeholder="Kosongkan = master123"
+                                    class="w-full bg-slate-50 border border-slate-100 p-3.5 sm:p-4 pr-11 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
+                                />
+                                <button
+                                    type="button"
+                                    onclick="togglePasswordVisibility('user_password', 'user_password_eye')"
+                                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                                    title="Tampilkan / Sembunyikan Password"
+                                >
+                                    <i id="user_password_eye" class="fas fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMIC PASSWORD HINT BANNER -->
+                    <div id="userPasswordHint" class="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs">
+                        <i class="fas fa-key text-emerald-600 mt-0.5 shrink-0"></i>
+                        <div>
+                            <span class="font-bold">Default Password Otomatis:</span>
+                            Jika kolom password dikosongkan, akun baru otomatis menggunakan password
+                            <code class="px-1.5 py-0.5 rounded bg-emerald-100 font-mono font-extrabold text-emerald-900">master123</code>.
                         </div>
                     </div>
 
@@ -1015,24 +1034,25 @@
                             <select
                                 id="user_role"
                                 required
-                                class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 cursor-pointer focus:border-blue-400"
+                                class="w-full bg-slate-50 border border-slate-100 p-3.5 sm:p-4 rounded-2xl outline-none font-bold text-slate-700 cursor-pointer focus:border-blue-400 text-xs sm:text-sm"
                             >
                                 <option value="kasir">
-                                    Kasir (Dashboard POS & Riwayat)
+                                    Kasir (POS, Riwayat, Produk, Expense, Opname)
+                                </option>
+                                <option value="super-subkasir">
+                                    Super Sub-Kasir (POS, Riwayat, Produk, Retur, Opname)
                                 </option>
                                 <option value="super-kasir">
-                                    Super Kasir (POS, Riwayat, Produk, Purchase,
-                                    Retur)
-                                </option>
-                                <option value="admin">
-                                    Admin (Tanpa Dashboard POS)
+                                    Super Kasir (POS, Riwayat, Produk, Purchase, Expense, Retur, Opname)
                                 </option>
                                 <option value="akuntan">
-                                    Akuntan (Jurnal & Keuangan, Purchase,
-                                    Expense, Retur)
+                                    Akuntan (Akuntansi, Riwayat, Produk, Purchase, Expense, Retur)
+                                </option>
+                                <option value="admin">
+                                    Admin (Operasional & Approval, Tanpa Manajemen User)
                                 </option>
                                 <option value="superadmin">
-                                    Super Admin (Akses Penuh Seluruh Halaman)
+                                    Super Admin (Akses Penuh Seluruh Sistem)
                                 </option>
                             </select>
                         </div>
@@ -1041,24 +1061,135 @@
                                 class="block text-[11px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-wider"
                                 >Lokasi / Cabang</label
                             >
-                            <input
-                                type="text"
+                            <select
                                 id="user_location"
-                                value="Pusat"
-                                placeholder="Toko Pusat"
-                                class="w-full bg-slate-50 border border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-400"
-                            />
+                                required
+                                class="w-full bg-slate-50 border border-slate-100 p-3.5 sm:p-4 rounded-2xl outline-none font-bold text-slate-700 cursor-pointer focus:border-blue-400 text-xs sm:text-sm"
+                            >
+                                <option value="Toko Utama">Toko Utama</option>
+                                <option value="Toko Sudirman">Toko Sudirman</option>
+                                <option value="Toko Paye">Toko Paye</option>
+                                <option value="Gudang Karangsokong">Gudang Karangsokong</option>
+                                <option value="Gudang BTN">Gudang BTN</option>
+                            </select>
                         </div>
                     </div>
 
-                    <div class="pt-4 pb-4">
+                    <div class="pt-3 pb-2">
                         <button
                             type="submit"
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl font-800 transition-all shadow-md sm:shadow-lg shadow-emerald-100 uppercase tracking-widest text-xs sm:text-sm"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl font-extrabold transition-all shadow-md sm:shadow-lg shadow-emerald-100 uppercase tracking-widest text-xs sm:text-sm cursor-pointer"
                         >
                             Simpan Akun Pengguna
                         </button>
                     </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL KHUSUS UBAH / RESET PASSWORD (SUPER ADMIN ONLY) -->
+        <div
+            id="passwordModal"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4"
+        >
+            <div
+                class="bg-white w-full max-w-md rounded-2xl sm:rounded-[2.25rem] shadow-2xl animate-fade-in overflow-hidden flex flex-col max-h-[90vh]"
+            >
+                <div class="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-amber-50/60">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                Ubah / Reset Password
+                            </h3>
+                            <p id="pwdTargetLabel" class="text-xs font-semibold text-slate-500">
+                                User Target
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="closePasswordModal()"
+                        class="text-slate-400 hover:text-slate-700 transition-colors p-1 cursor-pointer"
+                    >
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="passwordForm" onsubmit="submitPasswordChange(event)" class="p-4 sm:p-6 space-y-4 overflow-y-auto">
+                    <input type="hidden" id="pwdUserId" />
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">
+                            Password Baru
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="pwd_new"
+                                minlength="4"
+                                required
+                                autocomplete="new-password"
+                                placeholder="Minimal 4 karakter..."
+                                class="w-full bg-slate-50 border border-slate-200 p-3.5 pr-11 rounded-2xl outline-none font-bold text-slate-700 focus:border-amber-400 text-sm"
+                            />
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('pwd_new', 'pwd_new_eye')"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                            >
+                                <i id="pwd_new_eye" class="fas fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">
+                            Konfirmasi Password Baru
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="pwd_confirm"
+                                minlength="4"
+                                required
+                                autocomplete="new-password"
+                                placeholder="Ulangi password baru..."
+                                class="w-full bg-slate-50 border border-slate-200 p-3.5 pr-11 rounded-2xl outline-none font-bold text-slate-700 focus:border-amber-400 text-sm"
+                            />
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('pwd_confirm', 'pwd_confirm_eye')"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                            >
+                                <i id="pwd_confirm_eye" class="fas fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-white p-3.5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                    >
+                        <i class="fas fa-save mr-1.5"></i> Simpan Password Baru
+                    </button>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-slate-200"></div>
+                        <span class="flex-shrink mx-3 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Atau Aksi Cepat</span>
+                        <div class="flex-grow border-t border-slate-200"></div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="resetCurrentModalUserPassword()"
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all border border-slate-200 cursor-pointer"
+                    >
+                        <i class="fas fa-undo-alt text-amber-600"></i>
+                        Reset ke Password Default (<code class="font-mono font-extrabold text-slate-900">master123</code>)
+                    </button>
                 </form>
             </div>
         </div>
@@ -1176,6 +1307,7 @@
                 kasir: [
                     "dashboard.html",
                     "riwayat.html",
+                    "product.html",
                     "expense.html",
                     "opname.html",
                 ],
@@ -1294,21 +1426,55 @@
                     el.innerText = `${userData.name || "User"} (${userRole.toUpperCase()})`;
                 });
 
-                // Role kasir hanya fokus ke live absensi mandiri, sembunyikan manajemen user & input manual
+                // Manajemen User & Ubah Password EKSKLUSIF hanya untuk Super Admin
+                const isSuperAdmin = normalizedRole === "superadmin";
+                const btnUser = document.getElementById("btn-tab-user");
+                const btnAddUser = document.getElementById("btn-tambah-user");
+                const tabUserPanel = document.getElementById("tab-user");
+
+                if (isSuperAdmin) {
+                    if (btnUser) {
+                        btnUser.classList.remove("hidden");
+                        btnUser.classList.add("flex");
+                    }
+                    if (btnAddUser) {
+                        btnAddUser.classList.remove("hidden");
+                        btnAddUser.classList.add("flex");
+                    }
+                } else {
+                    if (btnUser) {
+                        btnUser.classList.add("hidden");
+                        btnUser.classList.remove("flex");
+                    }
+                    if (btnAddUser) {
+                        btnAddUser.classList.add("hidden");
+                        btnAddUser.classList.remove("flex");
+                    }
+                    if (tabUserPanel) {
+                        tabUserPanel.classList.add("hidden");
+                    }
+                }
+
+                // Role kasir hanya fokus ke live absensi mandiri, sembunyikan input manual
                 if (
                     userRole === "kasir" ||
                     userRole.includes("kasir") ||
                     userRole.includes("subkasir")
                 ) {
-                    const btnUser = document.getElementById("btn-tab-user");
-                    const btnAddUser =
-                        document.getElementById("btn-tambah-user");
                     const btnManualAtt =
                         document.getElementById("btn-input-absensi");
-                    if (btnUser) btnUser.style.display = "none";
-                    if (btnAddUser) btnAddUser.style.display = "none";
                     if (btnManualAtt) btnManualAtt.style.display = "none";
                 }
+            }
+
+            function isSuperAdminUser() {
+                const userData = getUserDataFromToken();
+                if (!userData || !userData.role) return false;
+                const norm = String(userData.role)
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+                return norm === "superadmin";
             }
 
             window.onload = () => {
@@ -1316,294 +1482,22 @@
                 document.getElementById("att_date").value = new Date()
                     .toISOString()
                     .split("T")[0];
-                initLiveClock();
-                checkTodayAttendance();
                 fetchAttendance();
                 loadEmployees();
-                fetchUsers();
+                if (isSuperAdminUser()) {
+                    fetchUsers();
+                }
             };
-            // ==========================================
-            // LIVE ATTENDANCE (CLOCK IN / CLOCK OUT)
-            // ==========================================
-            let liveClockInterval = null;
-
-            function initLiveClock() {
-                const dateEl = document.getElementById("live-date-display");
-                const clockEl = document.getElementById("live-clock-display");
-
-                function tick() {
-                    const now = new Date();
-                    if (dateEl) {
-                        dateEl.innerText = now.toLocaleDateString("id-ID", {
-                            weekday: "long",
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            timeZone: "Asia/Makassar",
-                        });
-                    }
-                    if (clockEl) {
-                        const timeStr = now
-                            .toLocaleTimeString("id-ID", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                second: "2-digit",
-                                timeZone: "Asia/Makassar",
-                            })
-                            .replace(/\./g, ":");
-                        clockEl.innerText = `${timeStr} WITA`;
-                    }
-                }
-                tick();
-                if (liveClockInterval) clearInterval(liveClockInterval);
-                liveClockInterval = setInterval(tick, 1000);
-            }
-
-            async function checkTodayAttendance() {
-                const userData = getUserDataFromToken();
-                if (!userData || !userData.user_id) return;
-
-                const nameEl = document.getElementById("live-user-name");
-                const roleEl = document.getElementById("live-user-role-badge");
-                const locEl = document.getElementById("live-user-location");
-                const badgeEl = document.getElementById(
-                    "live-attendance-status-badge",
-                );
-                const infoEl = document.getElementById("live-attendance-info");
-                const btnWrapper = document.getElementById(
-                    "live-attendance-button-wrapper",
-                );
-
-                if (nameEl)
-                    nameEl.innerText =
-                        userData.name || userData.username || "Karyawan";
-                if (roleEl)
-                    roleEl.innerText = (userData.role || "KASIR").toUpperCase();
-                if (locEl) locEl.innerText = userData.location || "Toko Pusat";
-
-                try {
-                    const token = localStorage.getItem("token");
-                    const res = await fetch(
-                        `${BASE_URL}/api/attendance/today/${userData.user_id}`,
-                        {
-                            headers: token
-                                ? { Authorization: `Bearer ${token}` }
-                                : {},
-                        },
-                    );
-                    if (!res.ok)
-                        throw new Error("Gagal mengambil status presensi");
-                    const status = await res.json();
-
-                    if (!status.has_attended) {
-                        // Belum clock-in
-                        badgeEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30"><i class="fas fa-clock"></i> Belum Absen Masuk</span>`;
-                        infoEl.innerText =
-                            "Shift Anda belum dimulai. Silakan lakukan absen masuk sekarang.";
-                        btnWrapper.innerHTML = `
-                            <button onclick="handleLiveClockIn('${userData.user_id}')" class="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2 transition-all transform active:scale-95">
-                                <i class="fas fa-sign-in-alt text-sm"></i> Absen Masuk (Clock In)
-                            </button>
-                        `;
-                    } else if (!status.has_clocked_out) {
-                        // Sedang bertugas (Clock-in sudah, clock-out belum)
-                        const inTime =
-                            status.attendance && status.attendance.check_in
-                                ? new Date(status.attendance.check_in)
-                                      .toLocaleTimeString("id-ID", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                          timeZone: "Asia/Makassar",
-                                      })
-                                      .replace(/\./g, ":")
-                                : "--:--";
-                        const shiftNum = status.attendance?.shift || 1;
-                        badgeEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sedang Bertugas (Shift ${shiftNum})</span>`;
-                        infoEl.innerText = `Masuk pukul ${inTime} WITA. Jangan lupa absen pulang saat shift Anda berakhir.`;
-                        btnWrapper.innerHTML = `
-                            <button onclick="handleLiveClockOut('${userData.user_id}')" class="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-amber-600 hover:from-rose-600 hover:to-amber-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-lg shadow-rose-900/30 flex items-center justify-center gap-2 transition-all transform active:scale-95">
-                                <i class="fas fa-sign-out-alt text-sm"></i> Absen Pulang (Clock Out)
-                            </button>
-                        `;
-                    } else {
-                        // Sudah selesai shift
-                        const inTime =
-                            status.attendance && status.attendance.check_in
-                                ? new Date(status.attendance.check_in)
-                                      .toLocaleTimeString("id-ID", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                          timeZone: "Asia/Makassar",
-                                      })
-                                      .replace(/\./g, ":")
-                                : "--:--";
-                        const outTime =
-                            status.attendance && status.attendance.check_out
-                                ? new Date(status.attendance.check_out)
-                                      .toLocaleTimeString("id-ID", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                          timeZone: "Asia/Makassar",
-                                      })
-                                      .replace(/\./g, ":")
-                                : "--:--";
-                        badgeEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30"><i class="fas fa-check-circle"></i> Shift Hari Ini Selesai</span>`;
-                        infoEl.innerText = `Masuk: ${inTime} WITA • Pulang: ${outTime} WITA. Terima kasih atas dedikasi Anda!`;
-                        btnWrapper.innerHTML = `
-                            <button disabled class="w-full sm:w-auto bg-slate-700/60 text-slate-400 px-5 py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 cursor-not-allowed">
-                                <i class="fas fa-calendar-check text-emerald-400"></i> Sudah Selesai
-                            </button>
-                        `;
-                    }
-                } catch (err) {
-                    console.error("Live attendance error:", err);
-                    badgeEl.innerHTML = `<span class="inline-block px-3 py-1 rounded-xl text-xs font-bold bg-slate-700 text-slate-300">Siap Absen</span>`;
-                }
-            }
-
-            async function handleLiveClockIn(userId) {
-                const nowHour = new Date().getHours();
-                const defaultShift = nowHour >= 13 ? 2 : 1;
-
-                const { value: formValues } = await Swal.fire({
-                    title: "Konfirmasi Absen Masuk",
-                    html: `
-                        <div class="text-left space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Shift Kerja</label>
-                                <select id="swal-shift" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 outline-none">
-                                    <option value="1" ${defaultShift === 1 ? "selected" : ""}>Shift 1 (Pagi: 08:00 - 16:00)</option>
-                                    <option value="2" ${defaultShift === 2 ? "selected" : ""}>Shift 2 (Siang: 13:00 - 21:00)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Keterangan (Opsional)</label>
-                                <input id="swal-notes" placeholder="Contoh: Shift regular / On time" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm outline-none text-slate-800" />
-                            </div>
-                        </div>
-                    `,
-                    icon: "question",
-                    showCancelButton: true,
-                    confirmButtonColor: "#10B981",
-                    cancelButtonColor: "#94A3B8",
-                    confirmButtonText:
-                        '<i class="fas fa-fingerprint mr-1"></i> Absen Masuk Sekarang',
-                    cancelButtonText: "Batal",
-                    preConfirm: () => {
-                        return {
-                            shift: parseInt(
-                                document.getElementById("swal-shift").value,
-                            ),
-                            notes: document.getElementById("swal-notes").value,
-                        };
-                    },
-                });
-
-                if (!formValues) return;
-
-                try {
-                    Swal.showLoading();
-                    const token = localStorage.getItem("token");
-                    const res = await fetch(
-                        `${BASE_URL}/api/attendance/clock-in`,
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                ...(token
-                                    ? { Authorization: `Bearer ${token}` }
-                                    : {}),
-                            },
-                            body: JSON.stringify({
-                                user_id: userId,
-                                shift: formValues.shift,
-                                notes: formValues.notes,
-                            }),
-                        },
-                    );
-                    const json = await res.json();
-                    if (!res.ok)
-                        throw new Error(json.error || "Gagal absen masuk");
-
-                    Swal.fire({
-                        title: "Presensi Berhasil!",
-                        text: json.message || "Selamat bertugas!",
-                        icon: "success",
-                        timer: 2000,
-                        showConfirmButton: false,
-                    });
-
-                    checkTodayAttendance();
-                    fetchAttendance();
-                } catch (err) {
-                    Swal.fire({
-                        title: "Gagal Absen",
-                        text: err.message,
-                        icon: "error",
-                    });
-                }
-            }
-
-            async function handleLiveClockOut(userId) {
-                const { value: notes } = await Swal.fire({
-                    title: "Konfirmasi Absen Pulang",
-                    text: "Apakah Anda yakin ingin menyelesaikan shift dan mencatat absen pulang sekarang?",
-                    input: "text",
-                    inputPlaceholder: "Catatan penutupan shift (opsional)...",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#F59E0B",
-                    cancelButtonColor: "#94A3B8",
-                    confirmButtonText:
-                        '<i class="fas fa-sign-out-alt mr-1"></i> Ya, Absen Pulang',
-                    cancelButtonText: "Batal",
-                });
-
-                if (notes === undefined) return;
-
-                try {
-                    Swal.showLoading();
-                    const token = localStorage.getItem("token");
-                    const res = await fetch(
-                        `${BASE_URL}/api/attendance/clock-out`,
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                ...(token
-                                    ? { Authorization: `Bearer ${token}` }
-                                    : {}),
-                            },
-                            body: JSON.stringify({
-                                user_id: userId,
-                                notes: notes || "",
-                            }),
-                        },
-                    );
-                    const json = await res.json();
-                    if (!res.ok)
-                        throw new Error(json.error || "Gagal absen pulang");
-
-                    Swal.fire({
-                        title: "Terima Kasih!",
-                        text: json.message || "Absen pulang berhasil dicatat.",
-                        icon: "success",
-                        timer: 2500,
-                        showConfirmButton: false,
-                    });
-
-                    checkTodayAttendance();
-                    fetchAttendance();
-                } catch (err) {
-                    Swal.fire({
-                        title: "Gagal Absen Pulang",
-                        text: err.message,
-                        icon: "error",
-                    });
-                }
-            }
-
             function switchTab(tabId) {
+                if (tabId === "tab-user" && !isSuperAdminUser()) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Fitur Manajemen User & Role hanya dapat diakses oleh Super Admin.",
+                    });
+                    return;
+                }
+
                 document
                     .querySelectorAll(".tab-panel")
                     .forEach((el) => el.classList.add("hidden"));
@@ -1614,14 +1508,18 @@
 
                 if (tabId === "tab-absensi") {
                     btnAbsensi.className =
-                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 shrink-0";
-                    btnUser.className =
-                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center justify-center gap-1.5 sm:gap-2 shrink-0";
+                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer";
+                    if (isSuperAdminUser() && btnUser) {
+                        btnUser.className =
+                            "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer";
+                    }
                 } else {
-                    btnUser.className =
-                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 shrink-0";
+                    if (btnUser) {
+                        btnUser.className =
+                            "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer";
+                    }
                     btnAbsensi.className =
-                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center justify-center gap-1.5 sm:gap-2 shrink-0";
+                        "tab-btn px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer";
                     fetchUsers();
                 }
             }
@@ -1731,7 +1629,7 @@
                         <tr class="hover:bg-slate-50/50 transition-colors">
                             <td class="px-3.5 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHTML(item.user?.name || item.user_id)}</div>
-                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">${escapeHTML(item.user?.role || "Karyawan")} • ${escapeHTML(item.user?.location || "Pusat")}</div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">${escapeHTML(item.user?.role || "Karyawan")} • ${escapeHTML(item.user?.location || "Toko Utama")}</div>
                             </td>
                             <td class="px-3.5 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
                                 <div class="font-semibold text-slate-600 text-xs sm:text-sm">${dateFormatted}</div>
@@ -1946,25 +1844,38 @@
             }
 
             function openUserActionMenu(userId, userName) {
+                if (!isSuperAdminUser()) return;
+                const me = getUserDataFromToken();
+                const isSelf = me && me.user_id === userId;
+                const actions = [
+                    {
+                        label: "Ubah / Reset Password",
+                        icon: "fas fa-key",
+                        color: "amber",
+                        desc: "Ganti password atau reset ke default master123",
+                        onClick: () => openPasswordModal(userId),
+                    },
+                    {
+                        label: "Edit Akun Pengguna",
+                        icon: "fas fa-user-edit",
+                        color: "blue",
+                        desc: "Ubah nama, username, role, atau lokasi cabang",
+                        onClick: () => editUser(userId),
+                    },
+                ];
+                if (!isSelf) {
+                    actions.push({
+                        label: "Hapus Akun Pengguna",
+                        icon: "fas fa-trash",
+                        color: "rose",
+                        desc: "Hapus akun akses pengguna ini secara permanen",
+                        onClick: () => deleteUser(userId),
+                    });
+                }
                 window.showRowActionMenu({
                     title: "Pilih Aksi Pengguna",
                     subtitle: `User: ${userName}`,
-                    actions: [
-                        {
-                            label: "Edit Akun Pengguna",
-                            icon: "fas fa-user-edit",
-                            color: "blue",
-                            desc: "Ubah role, lokasi, atau password",
-                            onClick: () => editUser(userId),
-                        },
-                        {
-                            label: "Hapus Akun Pengguna",
-                            icon: "fas fa-trash",
-                            color: "rose",
-                            desc: "Hapus akun akses pengguna ini",
-                            onClick: () => deleteUser(userId),
-                        },
-                    ],
+                    actions,
                 });
             }
 
@@ -2061,9 +1972,210 @@
             }
 
             // ==========================================
-            // USER MANAGEMENT LOGIC
+            // USER MANAGEMENT LOGIC (KHUSUS SUPER ADMIN)
             // ==========================================
+            const DEFAULT_USER_PASSWORD = "master123";
+            let allUsersCache = [];
+
+            function togglePasswordVisibility(inputId, iconId) {
+                const input = document.getElementById(inputId);
+                const icon = document.getElementById(iconId);
+                if (!input) return;
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                if (icon) {
+                    icon.className = isHidden
+                        ? "fas fa-eye-slash text-sm"
+                        : "fas fa-eye text-sm";
+                }
+            }
+
+            function normalizeRoleKey(role) {
+                return String(role || "kasir")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+            }
+
+            function getRoleBadgeMeta(role) {
+                const norm = normalizeRoleKey(role);
+                if (norm === "superadmin") {
+                    return {
+                        label: "Super Admin",
+                        cls: "bg-purple-100 text-purple-700 border border-purple-200 font-extrabold",
+                    };
+                }
+                if (norm === "admin") {
+                    return {
+                        label: "Admin",
+                        cls: "bg-blue-100 text-blue-700 border border-blue-200 font-bold",
+                    };
+                }
+                if (norm === "superkasir") {
+                    return {
+                        label: "Super Kasir",
+                        cls: "bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold",
+                    };
+                }
+                if (norm === "supersubkasir") {
+                    return {
+                        label: "Super Sub-Kasir",
+                        cls: "bg-cyan-100 text-cyan-700 border border-cyan-200 font-bold",
+                    };
+                }
+                if (norm === "akuntan") {
+                    return {
+                        label: "Akuntan",
+                        cls: "bg-amber-100 text-amber-700 border border-amber-200 font-bold",
+                    };
+                }
+                return {
+                    label: "Kasir",
+                    cls: "bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold",
+                };
+            }
+
+            function quickFilterUserRole(roleVal) {
+                const filterEl = document.getElementById("userRoleFilter");
+                if (filterEl) {
+                    filterEl.value = roleVal;
+                }
+                renderUsersTable();
+            }
+
+            function updateUserStats(users) {
+                const list = Array.isArray(users) ? users : [];
+                let superCount = 0;
+                let adminCount = 0;
+                let kasirCount = 0;
+                let akuntanCount = 0;
+
+                list.forEach((u) => {
+                    const norm = normalizeRoleKey(u.role);
+                    if (norm === "superadmin") superCount++;
+                    else if (norm === "admin") adminCount++;
+                    else if (norm === "akuntan") akuntanCount++;
+                    else kasirCount++;
+                });
+
+                const setTxt = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = String(val);
+                };
+                setTxt("badge-total-users", list.length);
+                setTxt("statUserTotal", list.length);
+                setTxt("statUserSuperadmin", superCount);
+                setTxt("statUserAdmin", adminCount);
+                setTxt("statUserKasir", kasirCount);
+                setTxt("statUserAkuntan", akuntanCount);
+            }
+
+            function renderUsersTable() {
+                const tbody = document.getElementById("userTableBody");
+                if (!tbody) return;
+
+                const search = (
+                    document.getElementById("userSearchInput")?.value || ""
+                )
+                    .toLowerCase()
+                    .trim();
+                const roleFilter = (
+                    document.getElementById("userRoleFilter")?.value || ""
+                )
+                    .toLowerCase()
+                    .trim();
+
+                const filtered = allUsersCache.filter((u) => {
+                    const normRole = normalizeRoleKey(u.role);
+                    if (roleFilter) {
+                        if (roleFilter === "kasir_group") {
+                            if (
+                                normRole !== "kasir" &&
+                                normRole !== "superkasir" &&
+                                normRole !== "supersubkasir"
+                            ) {
+                                return false;
+                            }
+                        } else if (normRole !== normalizeRoleKey(roleFilter)) {
+                            return false;
+                        }
+                    }
+                    if (search) {
+                        const hay =
+                            `${u.id || ""} ${u.name || ""} ${u.username || ""} ${u.location || ""} ${u.role || ""}`.toLowerCase();
+                        if (!hay.includes(search)) return false;
+                    }
+                    return true;
+                });
+
+                const countEl = document.getElementById("userFilteredCount");
+                if (countEl) countEl.innerText = String(filtered.length);
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="px-8 py-12 text-center text-slate-400">Tidak ada pengguna yang cocok dengan filter.</td></tr>`;
+                    return;
+                }
+
+                const me = getUserDataFromToken();
+                const myId = me?.user_id || "";
+
+                tbody.innerHTML = filtered
+                    .map((u) => {
+                        const badge = getRoleBadgeMeta(u.role);
+                        const isSelf = myId && u.id === myId;
+                        const safeId = escapeHTML(u.id);
+                        const safeName = escapeHTML(u.name || "-");
+                        const safeUsername = escapeHTML(u.username || "-");
+                        const safeLocation = escapeHTML(
+                            u.location || "Toko Utama",
+                        );
+                        const jsSafeId = String(u.id || "")
+                            .replace(/\\/g, "\\\\")
+                            .replace(/'/g, "\\'");
+                        const jsSafeName = String(u.name || u.username || "")
+                            .replace(/\\/g, "\\\\")
+                            .replace(/'/g, "\\'");
+
+                        return `
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-mono text-xs font-bold text-slate-500 whitespace-nowrap">${safeId}</td>
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-bold text-slate-800 text-xs sm:text-sm whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <span>${safeName}</span>
+                                    ${isSelf ? '<span class="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-extrabold">Anda</span>' : ""}
+                                </div>
+                            </td>
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-medium text-slate-600 font-mono text-xs sm:text-sm whitespace-nowrap">@${safeUsername}</td>
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
+                                <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 ${badge.cls} rounded-lg text-xs uppercase">${badge.label}</span>
+                            </td>
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 text-slate-600 font-medium text-xs sm:text-sm whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                                    <i class="fas fa-store text-[10px] text-slate-400"></i> ${safeLocation}
+                                </span>
+                            </td>
+                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 text-right whitespace-nowrap">
+                                <div class="hidden sm:inline-flex items-center gap-1.5 justify-end">
+                                    <button type="button" onclick="openPasswordModal('${jsSafeId}')" class="h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs hover:shadow-sm text-[11px] font-bold" title="Ubah / Reset Password"><i class="fas fa-key text-[10px]"></i> Password</button>
+                                    <button type="button" onclick="editUser('${jsSafeId}')" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit User"><i class="fas fa-user-edit text-xs"></i></button>
+                                    ${
+                                        isSelf
+                                            ? '<button type="button" disabled class="w-8 h-8 rounded-lg bg-slate-100 text-slate-300 inline-flex items-center justify-center cursor-not-allowed" title="Tidak dapat menghapus akun sendiri"><i class="fas fa-trash text-xs"></i></button>'
+                                            : `<button type="button" onclick="deleteUser('${jsSafeId}')" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus User"><i class="fas fa-trash text-xs"></i></button>`
+                                    }
+                                </div>
+                                <button type="button" onclick="openUserActionMenu('${jsSafeId}', '${jsSafeName}')" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
+                                    <i class="fas fa-ellipsis-v text-[10px]"></i> Aksi
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    })
+                    .join("");
+            }
+
             async function fetchUsers() {
+                if (!isSuperAdminUser()) return;
                 const tbody = document.getElementById("userTableBody");
                 const token = localStorage.getItem("token");
                 tbody.innerHTML = `<tr><td colspan="6" class="px-8 py-10 text-center text-slate-400">Memuat data pengguna...</td></tr>`;
@@ -2072,71 +2184,81 @@
                     const res = await fetch(`${BASE_URL}/api/users`, {
                         headers: { Authorization: `Bearer ${token}` },
                     });
+                    if (!res.ok) throw new Error("Gagal mengambil data user");
                     const users = await res.json();
 
-                    if (!users || users.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="6" class="px-8 py-10 text-center text-slate-400">Belum ada data pengguna</td></tr>`;
-                        return;
-                    }
-
-                    tbody.innerHTML = users
-                        .map((u) => {
-                            let roleBadge = "bg-slate-100 text-slate-700";
-                            if (u.role === "superadmin")
-                                roleBadge =
-                                    "bg-purple-100 text-purple-700 border border-purple-200 font-extrabold";
-                            if (u.role === "admin")
-                                roleBadge =
-                                    "bg-blue-100 text-blue-700 border border-blue-200 font-bold";
-                            if (
-                                u.role === "super-kasir" ||
-                                u.role === "superkasir"
-                            )
-                                roleBadge =
-                                    "bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold";
-                            if (u.role === "kasir")
-                                roleBadge =
-                                    "bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold";
-                            if (u.role === "akuntan")
-                                roleBadge =
-                                    "bg-amber-100 text-amber-700 border border-amber-200 font-bold";
-
-                            return `
-                        <tr class="hover:bg-slate-50/50 transition-colors">
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-mono text-xs font-bold text-slate-500 whitespace-nowrap">${u.id}</td>
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-bold text-slate-800 text-xs sm:text-sm whitespace-nowrap">${u.name}</td>
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 font-medium text-slate-600 font-mono text-xs sm:text-sm whitespace-nowrap">${u.username}</td>
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
-                                <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 ${roleBadge} rounded-lg text-xs uppercase">${u.role || "kasir"}</span>
-                            </td>
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 text-slate-500 font-medium text-xs sm:text-sm whitespace-nowrap">${u.location || "Pusat"}</td>
-                            <td class="px-3.5 py-3 sm:px-6 sm:py-4 text-right whitespace-nowrap">
-                                <div class="hidden sm:inline-flex items-center gap-1.5 justify-end">
-                                    <button type="button" onclick="editUser('${u.id}')" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit"><i class="fas fa-edit text-xs"></i></button>
-                                    <button type="button" onclick="deleteUser('${u.id}')" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus"><i class="fas fa-trash text-xs"></i></button>
-                                </div>
-                                <button type="button" onclick="openUserActionMenu('${u.id}', '${escapeHTML(u.name || u.username)}')" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
-                                    <i class="fas fa-ellipsis-v text-[10px]"></i> Aksi
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                        })
-                        .join("");
+                    allUsersCache = Array.isArray(users) ? users : [];
+                    updateUserStats(allUsersCache);
+                    renderUsersTable();
                 } catch (e) {
                     tbody.innerHTML = `<tr><td colspan="6" class="px-8 py-10 text-center text-red-500">Gagal mengambil data user</td></tr>`;
                 }
             }
 
+            const OFFICIAL_LOCATIONS = [
+                "Toko Utama",
+                "Toko Sudirman",
+                "Toko Paye",
+                "Gudang Karangsokong",
+                "Gudang BTN",
+            ];
+
+            function ensureLocationOption(locValue) {
+                const select = document.getElementById("user_location");
+                if (!select) return;
+                const clean = String(locValue || "").trim();
+                const matched = OFFICIAL_LOCATIONS.find(
+                    (loc) => loc.toLowerCase() === clean.toLowerCase(),
+                );
+                select.value = matched || "Toko Utama";
+            }
+
             function openUserModal(isEdit = false) {
+                if (!isSuperAdminUser()) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Hanya Super Admin yang dapat mengelola akun pengguna.",
+                    });
+                    return;
+                }
                 document.getElementById("userModal").classList.remove("hidden");
                 document.body.classList.add("modal-active");
+
+                const pwdInput = document.getElementById("user_password");
+                const pwdIcon = document.getElementById("user_password_eye");
+                const hintBox = document.getElementById("userPasswordHint");
+                if (pwdInput) {
+                    pwdInput.type = "password";
+                    pwdInput.required = false;
+                }
+                if (pwdIcon) pwdIcon.className = "fas fa-eye text-sm";
+
                 if (!isEdit) {
                     document.getElementById("userModalTitle").innerText =
                         "Tambah Pengguna Baru";
                     document.getElementById("userForm").reset();
                     document.getElementById("userId").value = "";
-                    document.getElementById("user_password").required = true;
+                    document.getElementById("user_role").value = "kasir";
+                    ensureLocationOption("Toko Utama");
+                    if (pwdInput) {
+                        pwdInput.placeholder = `Kosongkan = default (${DEFAULT_USER_PASSWORD})`;
+                    }
+                    if (hintBox) {
+                        hintBox.className =
+                            "flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs";
+                        hintBox.innerHTML = `<i class="fas fa-key text-emerald-600 mt-0.5 shrink-0"></i><div><span class="font-bold">Default Password Otomatis:</span> Jika kolom password dikosongkan, akun baru otomatis menggunakan password <code class="px-1.5 py-0.5 rounded bg-emerald-100 font-mono font-extrabold text-emerald-900">${DEFAULT_USER_PASSWORD}</code>.</div>`;
+                    }
+                } else {
+                    if (pwdInput) {
+                        pwdInput.placeholder =
+                            "Kosongkan jika tidak mengubah password";
+                    }
+                    if (hintBox) {
+                        hintBox.className =
+                            "flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-100 text-amber-800 text-xs";
+                        hintBox.innerHTML = `<i class="fas fa-shield-alt text-amber-600 mt-0.5 shrink-0"></i><div><span class="font-bold">Proteksi Password:</span> Kosongkan kolom password jika tidak ingin mengubahnya. Hanya Super Admin yang berwenang mengubah password akun.</div>`;
+                    }
                 }
             }
 
@@ -2147,15 +2269,38 @@
 
             async function saveUser(e) {
                 e.preventDefault();
+                if (!isSuperAdminUser()) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Hanya Super Admin yang dapat menyimpan akun pengguna.",
+                    });
+                    return;
+                }
+
                 const id = document.getElementById("userId").value;
-                const method = id ? "PUT" : "POST";
-                const url = id
+                const isEdit = Boolean(id);
+                const method = isEdit ? "PUT" : "POST";
+                const url = isEdit
                     ? `${BASE_URL}/api/users/${id}`
                     : `${BASE_URL}/api/users`;
                 const token = localStorage.getItem("token");
 
+                const rawPassword = document
+                    .getElementById("user_password")
+                    .value.trim();
+
+                if (rawPassword && rawPassword.length < 4) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Password Terlalu Pendek",
+                        text: "Password minimal 4 karakter (atau kosongkan saat membuat user baru agar otomatis memakai master123).",
+                    });
+                    return;
+                }
+
                 Swal.fire({
-                    title: "Menyimpan user...",
+                    title: isEdit ? "Memperbarui user..." : "Membuat akun user...",
                     allowOutsideClick: false,
                     didOpen: () => Swal.showLoading(),
                 });
@@ -2165,7 +2310,7 @@
                     username: document
                         .getElementById("user_username")
                         .value.trim(),
-                    password: document.getElementById("user_password").value,
+                    password: rawPassword,
                     role: document.getElementById("user_role").value,
                     location: document
                         .getElementById("user_location")
@@ -2182,22 +2327,45 @@
                         body: JSON.stringify(payload),
                     });
 
+                    const json = await res.json().catch(() => ({}));
                     if (res.ok) {
-                        Swal.fire({
-                            icon: "success",
-                            title: "Berhasil!",
-                            text: "Data pengguna berhasil disimpan.",
-                            confirmButtonColor: "#2563EB",
-                        });
                         closeUserModal();
                         fetchUsers();
                         loadEmployees();
+
+                        if (!isEdit) {
+                            const usedDefault =
+                                json.default_password_used || !rawPassword;
+                            const finalPassDisplay = usedDefault
+                                ? DEFAULT_USER_PASSWORD
+                                : "Sesuai password yang Anda input";
+                            Swal.fire({
+                                icon: "success",
+                                title: "Akun Pengguna Dibuat!",
+                                html: `
+                                    <div class="text-left text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5 mt-2">
+                                        <div><span class="text-slate-400 font-semibold">Nama:</span> <strong class="text-slate-800">${escapeHTML(payload.name)}</strong></div>
+                                        <div><span class="text-slate-400 font-semibold">Username:</span> <code class="font-mono font-bold text-blue-700">${escapeHTML(payload.username)}</code></div>
+                                        <div><span class="text-slate-400 font-semibold">Role:</span> <strong class="uppercase text-purple-700">${escapeHTML(payload.role)}</strong></div>
+                                        <div><span class="text-slate-400 font-semibold">Cabang:</span> <strong class="text-slate-700">${escapeHTML(payload.location)}</strong></div>
+                                        <div><span class="text-slate-400 font-semibold">Password:</span> <code class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-extrabold">${escapeHTML(finalPassDisplay)}</code></div>
+                                    </div>
+                                `,
+                                confirmButtonColor: "#10B981",
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "success",
+                                title: "Berhasil!",
+                                text: "Data pengguna berhasil diperbarui.",
+                                confirmButtonColor: "#2563EB",
+                            });
+                        }
                     } else {
-                        const err = await res.json().catch(() => ({}));
                         Swal.fire({
                             icon: "error",
                             title: "Gagal",
-                            text: err.error || "Terjadi kesalahan sistem",
+                            text: json.error || "Terjadi kesalahan sistem",
                         });
                     }
                 } catch (err) {
@@ -2210,41 +2378,198 @@
             }
 
             async function editUser(id) {
+                if (!isSuperAdminUser()) return;
                 const token = localStorage.getItem("token");
                 try {
                     const res = await fetch(`${BASE_URL}/api/users/${id}`, {
                         headers: { Authorization: `Bearer ${token}` },
                     });
+                    if (!res.ok) throw new Error("User tidak ditemukan");
                     const u = await res.json();
 
                     document.getElementById("userId").value = u.id;
-                    document.getElementById("user_name").value = u.name;
-                    document.getElementById("user_username").value = u.username;
+                    document.getElementById("user_name").value = u.name || "";
+                    document.getElementById("user_username").value =
+                        u.username || "";
                     document.getElementById("user_password").value = "";
-                    document.getElementById("user_password").required = false;
                     document.getElementById("user_role").value =
                         u.role || "kasir";
-                    document.getElementById("user_location").value =
-                        u.location || "Pusat";
+                    ensureLocationOption(u.location || "Toko Utama");
 
                     document.getElementById("userModalTitle").innerText =
                         "Edit Pengguna";
                     openUserModal(true);
                 } catch (e) {
                     console.error(e);
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: "Gagal memuat detail akun pengguna.",
+                    });
+                }
+            }
+
+            function openPasswordModal(userId) {
+                if (!isSuperAdminUser()) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Hanya Super Admin yang dapat mengubah password pengguna.",
+                    });
+                    return;
+                }
+                const target = allUsersCache.find((u) => u.id === userId);
+                document.getElementById("pwdUserId").value = userId;
+                document.getElementById("pwdTargetLabel").innerText = target
+                    ? `${target.name} (@${target.username}) • ${(target.role || "kasir").toUpperCase()}`
+                    : `ID: ${userId}`;
+                document.getElementById("passwordForm").reset();
+                document.getElementById("pwd_new").type = "password";
+                document.getElementById("pwd_confirm").type = "password";
+                document.getElementById("pwd_new_eye").className =
+                    "fas fa-eye text-sm";
+                document.getElementById("pwd_confirm_eye").className =
+                    "fas fa-eye text-sm";
+
+                document
+                    .getElementById("passwordModal")
+                    .classList.remove("hidden");
+                document.body.classList.add("modal-active");
+            }
+
+            function closePasswordModal() {
+                document
+                    .getElementById("passwordModal")
+                    .classList.add("hidden");
+                document.body.classList.remove("modal-active");
+            }
+
+            async function submitPasswordChange(e) {
+                e.preventDefault();
+                if (!isSuperAdminUser()) return;
+
+                const userId = document.getElementById("pwdUserId").value;
+                const newPass = document.getElementById("pwd_new").value.trim();
+                const confirmPass = document
+                    .getElementById("pwd_confirm")
+                    .value.trim();
+
+                if (newPass.length < 4) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Password Terlalu Pendek",
+                        text: "Password baru minimal 4 karakter.",
+                    });
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Password Tidak Cocok",
+                        text: "Konfirmasi password baru tidak sama dengan password baru.",
+                    });
+                    return;
+                }
+
+                await executePasswordUpdate(userId, {
+                    password: newPass,
+                    reset_default: false,
+                });
+            }
+
+            async function resetCurrentModalUserPassword() {
+                if (!isSuperAdminUser()) return;
+                const userId = document.getElementById("pwdUserId").value;
+                const targetLabel =
+                    document.getElementById("pwdTargetLabel").innerText;
+
+                const confirmRes = await Swal.fire({
+                    title: "Reset ke Default?",
+                    html: `Password untuk <strong>${escapeHTML(targetLabel)}</strong> akan direset menjadi <code class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono font-extrabold">${DEFAULT_USER_PASSWORD}</code>.`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#F59E0B",
+                    cancelButtonColor: "#64748B",
+                    confirmButtonText: "Ya, Reset Sekarang",
+                    cancelButtonText: "Batal",
+                });
+                if (!confirmRes.isConfirmed) return;
+
+                await executePasswordUpdate(userId, {
+                    password: "",
+                    reset_default: true,
+                });
+            }
+
+            async function executePasswordUpdate(userId, payload) {
+                const token = localStorage.getItem("token");
+                Swal.fire({
+                    title: "Memperbarui password...",
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                try {
+                    const res = await fetch(
+                        `${BASE_URL}/api/users/${userId}/password`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify(payload),
+                        },
+                    );
+                    const json = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                        closePasswordModal();
+                        Swal.fire({
+                            icon: "success",
+                            title: "Password Diperbarui!",
+                            text:
+                                json.message ||
+                                "Password pengguna berhasil diperbarui.",
+                            confirmButtonColor: "#10B981",
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Gagal Mengubah Password",
+                            text: json.error || "Terjadi kesalahan sistem.",
+                        });
+                    }
+                } catch (err) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: "Koneksi ke API terputus.",
+                    });
                 }
             }
 
             async function deleteUser(id) {
+                if (!isSuperAdminUser()) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Hanya Super Admin yang dapat menghapus akun pengguna.",
+                    });
+                    return;
+                }
                 const token = localStorage.getItem("token");
+                const target = allUsersCache.find((u) => u.id === id);
                 Swal.fire({
                     title: "Hapus Pengguna?",
-                    text: "Akun pengguna ini akan dihapus dari sistem.",
+                    text: target
+                        ? `Akun ${target.name} (@${target.username}) akan dihapus permanen dari sistem.`
+                        : "Akun pengguna ini akan dihapus dari sistem.",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#EF4444",
                     cancelButtonColor: "#64748B",
                     confirmButtonText: "Ya, Hapus!",
+                    cancelButtonText: "Batal",
                 }).then(async (result) => {
                     if (result.isConfirmed) {
                         try {
@@ -2257,6 +2582,7 @@
                                     },
                                 },
                             );
+                            const json = await res.json().catch(() => ({}));
                             if (res.ok) {
                                 Swal.fire({
                                     icon: "success",
@@ -2266,6 +2592,12 @@
                                 });
                                 fetchUsers();
                                 loadEmployees();
+                            } else {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Gagal",
+                                    text: json.error || "Gagal menghapus pengguna.",
+                                });
                             }
                         } catch (err) {
                             Swal.fire({
