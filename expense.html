@@ -401,6 +401,43 @@
                             <i class="fas fa-store text-xs"></i>
                             <span id="expenseStoreNameText">Toko Utama</span>
                         </div>
+                        <div
+                            id="expenseDateFilterContainer"
+                            class="hidden items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 sm:py-1.5 rounded-xl flex-wrap"
+                            title="Filter Rentang Tanggal Pengeluaran"
+                        >
+                            <i class="fas fa-calendar-alt text-slate-400 text-xs"></i>
+                            <input
+                                type="date"
+                                id="filterStartDate"
+                                onchange="
+                                    currentPage = 1;
+                                    fetchExpenses();
+                                "
+                                title="Tanggal Mulai"
+                                class="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                            />
+                            <span class="text-[11px] font-bold text-slate-400">s/d</span>
+                            <input
+                                type="date"
+                                id="filterEndDate"
+                                onchange="
+                                    currentPage = 1;
+                                    fetchExpenses();
+                                "
+                                title="Tanggal Akhir"
+                                class="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                            />
+                            <button
+                                type="button"
+                                id="btnResetExpenseDate"
+                                onclick="resetExpenseDateFilter()"
+                                class="hidden ml-0.5 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer px-1"
+                                title="Reset Filter Tanggal"
+                            >
+                                <i class="fas fa-times-circle text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -720,6 +757,34 @@
                     locFilter = userLoc;
                 }
 
+                // Filter rentang tanggal berlaku untuk semua role KECUALI kasir
+                const canUseDateRange = normUserRole !== "kasir";
+                const dateFilterContainer = document.getElementById("expenseDateFilterContainer");
+                const startDateEl = document.getElementById("filterStartDate");
+                const endDateEl = document.getElementById("filterEndDate");
+                const resetDateBtn = document.getElementById("btnResetExpenseDate");
+
+                let startDate = "";
+                let endDate = "";
+                if (canUseDateRange) {
+                    if (dateFilterContainer) {
+                        dateFilterContainer.classList.remove("hidden");
+                        dateFilterContainer.classList.add("flex");
+                    }
+                    startDate = startDateEl ? startDateEl.value.trim() : "";
+                    endDate = endDateEl ? endDateEl.value.trim() : "";
+                    if (resetDateBtn) {
+                        if (startDate || endDate) {
+                            resetDateBtn.classList.remove("hidden");
+                        } else {
+                            resetDateBtn.classList.add("hidden");
+                        }
+                    }
+                } else if (dateFilterContainer) {
+                    dateFilterContainer.classList.add("hidden");
+                    dateFilterContainer.classList.remove("flex");
+                }
+
                 let url = `${BASE_URL}/api/expenses?page=${currentPage}&limit=${limit}&search=${encodeURIComponent(search)}`;
                 if (shiftFilter === "unclosed") {
                     url += `&shift_status=unclosed`;
@@ -728,6 +793,16 @@
                 }
                 if (locFilter && locFilter !== "Semua Toko") {
                     url += `&location=${encodeURIComponent(locFilter)}`;
+                }
+                if (canUseDateRange) {
+                    const effectiveStart = startDate || endDate;
+                    const effectiveEnd = endDate || startDate;
+                    if (effectiveStart) {
+                        url += `&start_date=${encodeURIComponent(effectiveStart)}`;
+                    }
+                    if (effectiveEnd) {
+                        url += `&end_date=${encodeURIComponent(effectiveEnd)}`;
+                    }
                 }
 
                 try {
@@ -929,6 +1004,15 @@
 
             function changePage(p) {
                 currentPage = p;
+                fetchExpenses();
+            }
+
+            function resetExpenseDateFilter() {
+                const startDateEl = document.getElementById("filterStartDate");
+                const endDateEl = document.getElementById("filterEndDate");
+                if (startDateEl) startDateEl.value = "";
+                if (endDateEl) endDateEl.value = "";
+                currentPage = 1;
                 fetchExpenses();
             }
 
