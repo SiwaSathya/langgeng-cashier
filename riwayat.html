@@ -5106,23 +5106,24 @@
 
                 if (inboxTypeFilter === "all" || inboxTypeFilter === "delete") {
                     inboxDeleteRequests.forEach((req) => {
+                        const reqId = req.ID ?? req.id;
                         unified.push({
                             kind: "delete",
-                            id: req.id,
-                            refNo: req.request_no || `DEL-${req.id}`,
+                            id: reqId,
+                            refNo: req.request_no || `DEL-${reqId ?? "-"}`,
                             invoice: req.invoice || "-",
                             location: req.location || "-",
                             status: req.status || "Pending",
                             isAutoApproved: Boolean(req.is_auto_approved),
                             reason: req.reason || "-",
                             reviewNote: req.review_note || "",
-                            requestedById: req.requested_by_id || "",
+                            requestedById: String(req.requested_by_id || ""),
                             requestedByName: req.requested_by_name || "Kasir",
                             requestedByRole: req.requested_by_role || "kasir",
                             reviewedByName: req.reviewed_by_name || "",
                             reviewedByRole: req.reviewed_by_role || "",
                             reviewedAt: req.reviewed_at || null,
-                            createdAt: req.created_at || null,
+                            createdAt: req.CreatedAt || req.created_at || null,
                             totalAmount: Number(req.total_amount || 0),
                             customerName: req.customer_name || req.member_name || "Umum",
                             paymentMethod: req.payment_method || "Tunai",
@@ -5287,14 +5288,14 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <button
                                             type="button"
-                                            onclick="reviewInboxItem('${item.kind}', ${item.id}, 'approve')"
+                                            onclick="reviewInboxItem('${item.kind}', ${Number(item.id) || 0}, 'approve')"
                                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all cursor-pointer"
                                         >
                                             <i class="fas fa-check"></i> Setujui
                                         </button>
                                         <button
                                             type="button"
-                                            onclick="reviewInboxItem('${item.kind}', ${item.id}, 'reject')"
+                                            onclick="reviewInboxItem('${item.kind}', ${Number(item.id) || 0}, 'reject')"
                                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-extrabold transition-all cursor-pointer"
                                         >
                                             <i class="fas fa-times"></i> Tolak
@@ -5305,7 +5306,7 @@
                                 cardActions = `
                                     <button
                                         type="button"
-                                        onclick="cancelOwnInboxItem('${item.kind}', ${item.id})"
+                                        onclick="cancelOwnInboxItem('${item.kind}', ${Number(item.id) || 0})"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-bold transition-all cursor-pointer"
                                     >
                                         <i class="fas fa-ban"></i> Batalkan Pengajuan
@@ -5372,6 +5373,11 @@
                     Swal.fire("Akses Ditolak", "Hanya Admin atau Super Admin yang berhak memutuskan pengajuan ini.", "error");
                     return;
                 }
+                const numericId = Number(id);
+                if (!Number.isInteger(numericId) || numericId <= 0) {
+                    Swal.fire("Gagal", "ID pengajuan tidak valid. Silakan klik Refresh dan coba lagi.", "error");
+                    return;
+                }
                 const isApprove = decision === "approve";
                 const kindLabel = kind === "delete" ? "Penghapusan Penjualan" : "Pengajuan Retur";
                 const effectDesc = isApprove
@@ -5412,8 +5418,8 @@
                 try {
                     const endpoint =
                         kind === "delete"
-                            ? `${API_URL}/sales/delete-requests/${id}/${decision}`
-                            : `${API_URL}/retur/${id}/${decision}`;
+                            ? `${API_URL}/sales/delete-requests/${numericId}/${decision}`
+                            : `${API_URL}/retur/${numericId}/${decision}`;
                     const res = await fetch(endpoint, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -5437,6 +5443,11 @@
             }
 
             async function cancelOwnInboxItem(kind, id) {
+                const numericId = Number(id);
+                if (!Number.isInteger(numericId) || numericId <= 0) {
+                    Swal.fire("Gagal", "ID pengajuan tidak valid. Silakan klik Refresh dan coba lagi.", "error");
+                    return;
+                }
                 const ok = await Swal.fire({
                     title: "Batalkan Pengajuan?",
                     text: "Pengajuan ini akan ditarik dari Inbox Persetujuan Admin / Super Admin.",
@@ -5451,8 +5462,8 @@
                 try {
                     const endpoint =
                         kind === "delete"
-                            ? `${API_URL}/sales/delete-requests/${id}/cancel`
-                            : `${API_URL}/retur/${id}/cancel`;
+                            ? `${API_URL}/sales/delete-requests/${numericId}/cancel`
+                            : `${API_URL}/retur/${numericId}/cancel`;
                     const res = await fetch(endpoint, { method: "POST" });
                     const data = await res.json().catch(() => ({}));
                     if (res.ok) {
