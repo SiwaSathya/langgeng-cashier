@@ -44,6 +44,9 @@
         <script src="env.js"></script>
         <script src="shortcuts.js" defer></script>
         <script src="mobile-nav.js" defer></script>
+        <script src="akuntansi-fase1.js"></script>
+        <script src="akuntansi-fase2.js"></script>
+        <script src="akuntansi-fase3.js"></script>
         <style>
             @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
             body {
@@ -308,7 +311,7 @@
                         Siklus Akuntansi Keuangan
                     </h1>
                     <p class="text-slate-400 mt-0.5 sm:mt-1 font-medium text-xs sm:text-sm">
-                        Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, & Piutang Dagang.
+                        Buku Harian, Rekapitulasi, Buku Besar, Laporan Keuangan SAK, Bagan Akun, Piutang, & Period Locking.
                     </p>
                 </div>
                 <div class="flex gap-2 sm:gap-3 items-center flex-wrap sm:flex-nowrap">
@@ -330,9 +333,19 @@
 
                     <button
                         type="button"
+                        id="btn-sync-all-superadmin"
+                        onclick="startSuperAdminSyncAll()"
+                        style="display: none;"
+                        class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-4 sm:px-5 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-amber-100 text-xs sm:text-sm shrink-0 cursor-pointer"
+                        title="Khusus Superadmin: Sinkronkan seluruh data POS ke Akuntansi (Fase 1–3) dengan progress bar real-time. Data manual & jurnal Penyusutan/Closing/Opname tetap aman."
+                    >
+                        <i class="fas fa-sync-alt text-xs"></i> Sync-All Akuntansi
+                    </button>
+                    <button
+                        type="button"
                         onclick="exportJournalsExcel()"
                         class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-5 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-emerald-100 text-xs sm:text-sm shrink-0 cursor-pointer"
-                        title="Export semua laporan akuntansi (Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang) dalam 1 file Excel multi-sheet"
+                        title="Export semua laporan akuntansi (7 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang, Laba Rugi, Neraca) dalam 1 file Excel"
                     >
                         <i class="fas fa-file-excel text-sm"></i> Export Excel (Semua Sheet)
                     </button>
@@ -375,11 +388,19 @@
                 </button>
                 <button
                     type="button"
+                    onclick="switchTab('tab-reports')"
+                    id="btn-tab-reports"
+                    class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
+                >
+                    <i class="fas fa-chart-pie"></i> 4. Laporan Keuangan (SAK)
+                </button>
+                <button
+                    type="button"
                     onclick="switchTab('tab-coa')"
                     id="btn-tab-coa"
                     class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
                 >
-                    <i class="fas fa-list-ol"></i> 4. Bagan Akun (COA)
+                    <i class="fas fa-list-ol"></i> 5. Bagan Akun (COA)
                 </button>
                 <button
                     type="button"
@@ -387,7 +408,31 @@
                     id="btn-tab-piutang"
                     class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
                 >
-                    <i class="fas fa-hand-holding-usd"></i> 5. Piutang Dagang
+                    <i class="fas fa-hand-holding-usd"></i> 6. Piutang Dagang
+                </button>
+                <button
+                    type="button"
+                    onclick="switchTab('tab-governance')"
+                    id="btn-tab-governance"
+                    class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
+                >
+                    <i class="fas fa-shield-alt"></i> 7. Periode & Audit
+                </button>
+                <button
+                    type="button"
+                    onclick="switchTab('tab-operasional')"
+                    id="btn-tab-operasional"
+                    class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
+                >
+                    <i class="fas fa-layer-group"></i> 8. Operasional (Sub-Ledger)
+                </button>
+                <button
+                    type="button"
+                    onclick="switchTab('tab-fiskal')"
+                    id="btn-tab-fiskal"
+                    class="tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap text-slate-500 hover:bg-slate-100 flex items-center gap-1.5 sm:gap-2 shrink-0"
+                >
+                    <i class="fas fa-landmark"></i> 9. Fiskal &amp; Pajak
                 </button>
             </div>
 
@@ -417,11 +462,22 @@
                         </div>
                         <div class="flex items-center gap-3 flex-wrap">
                             <select
+                                id="journalLifecycleFilter"
+                                onchange="journalPage = 1; fetchJournals()"
+                                class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                title="Filter status posting jurnal (Draft / Posted / Voided)"
+                            >
+                                <option value="">Semua Status Jurnal</option>
+                                <option value="POSTED">POSTED (Final)</option>
+                                <option value="DRAFT">DRAFT (Belum Posting)</option>
+                                <option value="VOIDED">VOIDED (Dibatalkan)</option>
+                            </select>
+                            <select
                                 id="journalStatusFilter"
                                 onchange="journalPage = 1; fetchJournals()"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             >
-                                <option value="">Semua Status</option>
+                                <option value="">Semua Checklist</option>
                                 <option value="checked">Sudah Dicek (Checked)</option>
                                 <option value="unchecked">Belum Dicek (Unchecked)</option>
                             </select>
@@ -472,9 +528,9 @@
                                 type="button"
                                 onclick="exportJournalsExcel()"
                                 class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
-                                title="Download seluruh laporan akuntansi (5 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang) ke Excel (.xlsx)"
+                                title="Download seluruh laporan akuntansi (7 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang, Laba Rugi, Neraca) ke Excel (.xlsx)"
                             >
-                                <i class="fas fa-file-excel text-sm"></i> Export Excel (5 Sheet)
+                                <i class="fas fa-file-excel text-sm"></i> Export Excel (7 Sheet)
                             </button>
                         </div>
                     </div>
@@ -817,7 +873,81 @@
                 </div>
             </div>
 
-            <!-- TAB 4: BAGAN AKUN (COA) -->
+            <!-- TAB 4: LAPORAN KEUANGAN KOMERSIAL (STANDAR SAK) -->
+            <div
+                id="tab-reports"
+                class="tab-panel space-y-6 hidden animate-fade-in"
+            >
+                <div
+                    class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-5"
+                >
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800">
+                                Laporan Keuangan Komersial (Standar SAK)
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Dihitung real-time dari jurnal berstatus POSTED &amp; VOIDED (Draft tidak dihitung).
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-rep-income" onclick="switchReportSubTab('income')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-blue-600 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="fas fa-chart-line"></i> Laba Rugi
+                            </button>
+                            <button type="button" id="btn-rep-balance" onclick="switchReportSubTab('balance')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="fas fa-scale-balanced"></i> Neraca
+                            </button>
+                            <button type="button" id="btn-rep-cashflow" onclick="switchReportSubTab('cashflow')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="fas fa-money-bill-transfer"></i> Arus Kas
+                            </button>
+                            <button type="button" id="btn-rep-equity" onclick="switchReportSubTab('equity')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="fas fa-landmark"></i> Perubahan Ekuitas
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar Laporan SAK -->
+                    <div class="bg-slate-50/80 border border-slate-100 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div id="repDateRangeBox" class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase">Periode:</span>
+                                <input type="date" id="repStartDate" onchange="fetchActiveFinancialReport()" class="bg-white border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none" />
+                                <span class="text-xs text-slate-400 font-bold">s/d</span>
+                                <input type="date" id="repEndDate" onchange="fetchActiveFinancialReport()" class="bg-white border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none" />
+                            </div>
+                            <div id="repAsOfBox" class="hidden flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase">Per Tanggal:</span>
+                                <input type="date" id="repAsOfDate" onchange="fetchActiveFinancialReport()" class="bg-white border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none" />
+                            </div>
+                            <input type="text" id="repCostCenter" onchange="fetchActiveFinancialReport()" placeholder="Filter Cost Center (opsional)..." class="bg-white border border-slate-200 px-3 py-2 rounded-xl font-semibold text-xs text-slate-700 outline-none w-48" />
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div id="repCompareWrapper" class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-xl cursor-pointer select-none">
+                                    <input type="checkbox" id="repCompareToggle" onchange="toggleReportCompareInputs()" class="rounded border-slate-300 text-blue-600" />
+                                    <span>Bandingkan Periode</span>
+                                </label>
+                                <div id="repCompareDatesBox" class="hidden flex items-center gap-1.5">
+                                    <input type="date" id="repCompareStart" onchange="fetchActiveFinancialReport()" class="bg-white border border-blue-200 px-2.5 py-2 rounded-xl font-bold text-xs text-blue-700 outline-none" />
+                                    <span class="text-xs text-slate-400">s/d</span>
+                                    <input type="date" id="repCompareEnd" onchange="fetchActiveFinancialReport()" class="bg-white border border-blue-200 px-2.5 py-2 rounded-xl font-bold text-xs text-blue-700 outline-none" />
+                                </div>
+                            </div>
+                            <button type="button" onclick="fetchActiveFinancialReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                                <i class="fas fa-sync-alt"></i> Muat
+                            </button>
+                            <button type="button" onclick="printReport()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                                <i class="fas fa-print"></i> Cetak
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="financialReportContent" class="min-h-[260px]"></div>
+                </div>
+            </div>
+
+            <!-- TAB 5: BAGAN AKUN (COA) -->
             <div
                 id="tab-coa"
                 class="tab-panel space-y-6 hidden animate-fade-in"
@@ -836,12 +966,33 @@
                                 Daftar akun perkiraan akuntansi standar operasional toko.
                             </p>
                         </div>
-                        <button
-                            onclick="openAccountModal()"
-                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 sm:px-5 py-2 sm:py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-md"
-                        >
-                            <i class="fas fa-plus"></i> Tambah Akun Baru
-                        </button>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <select
+                                id="coaSourceFilter"
+                                onchange="renderCOATable()"
+                                class="bg-slate-50 border border-slate-200 px-3 py-2 sm:py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                title="Filter sumber akun COA (Standar Otomatis vs Manual)"
+                            >
+                                <option value="">Semua Sumber</option>
+                                <option value="auto">Otomatis (Standar)</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                            <button
+                                type="button"
+                                onclick="openOpeningBalanceModal()"
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 sm:px-5 py-2 sm:py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
+                                title="Input Saldo Awal Neraca (Aset vs Liabilitas + Ekuitas seimbang)"
+                            >
+                                <i class="fas fa-scale-balanced"></i> Input Saldo Awal
+                            </button>
+                            <button
+                                type="button"
+                                onclick="openAccountModal()"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 sm:px-5 py-2 sm:py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
+                            >
+                                <i class="fas fa-plus"></i> Tambah Akun Baru
+                            </button>
+                        </div>
                     </div>
 
                     <div class="overflow-x-auto custom-scroll">
@@ -1017,6 +1168,815 @@
                     </div>
                 </div>
             </div>
+            <!-- TAB 7: PERIODE AKUNTANSI, PENGATURAN DEFAULT & AUDIT TRAIL -->
+            <div
+                id="tab-governance"
+                class="tab-panel space-y-6 hidden animate-fade-in"
+            >
+                <!-- A. PERIODE AKUNTANSI & PERIOD LOCKING -->
+                <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-calendar-lock text-rose-600"></i> Periode Akuntansi &amp; Period Locking
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Kunci periode bulanan yang sudah tutup buku agar tidak dapat diubah/diinput transaksi baru.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-slate-500">Tahun Buku:</span>
+                            <input type="number" id="periodYearSelect" min="2020" max="2099" onchange="fetchPeriods()" class="w-24 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-extrabold text-xs text-slate-800 text-center outline-none" />
+                            <button type="button" onclick="fetchPeriods()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                <i class="fas fa-sync-alt mr-1"></i> Muat
+                            </button>
+                            <button type="button" onclick="generateFiscalYearPeriods()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                <i class="fas fa-calendar-plus mr-1"></i> Buat 12 Bulan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-5 py-3">Kode</th>
+                                    <th class="px-5 py-3">Periode Bulan</th>
+                                    <th class="px-5 py-3">Rentang Tanggal</th>
+                                    <th class="px-5 py-3 text-center">Status</th>
+                                    <th class="px-5 py-3">Info Kunci / Catatan</th>
+                                    <th class="px-5 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="periodsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- B. PENGATURAN AKUN DEFAULT SISTEM & SKEMA PAJAK -->
+                <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-sliders text-blue-600"></i> Akun Default Sistem &amp; Konfigurasi Pajak
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Pemetaan akun otomatis untuk Penjualan, Piutang, Utang, PPN, Laba Ditahan, serta skema PPh Badan (UMKM 0,5% vs PPh Badan 22%).
+                            </p>
+                        </div>
+                        <button type="button" onclick="saveAccountingSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md flex items-center gap-2 cursor-pointer">
+                            <i class="fas fa-save"></i> Simpan Konfigurasi
+                        </button>
+                    </div>
+                    <div id="accountingSettingsFormBody" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- C. AUDIT TRAIL AKTIVITAS AKUNTANSI -->
+                <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-clipboard-list text-indigo-600"></i> Jejak Audit (Audit Trail Akuntansi)
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Log aktivitas sensitif: Posting Jurnal, Void/Pembalik, Kunci/Buka Periode, Perubahan COA, dan Pengaturan.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="auditEntityFilter" onchange="fetchAuditLogs()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                <option value="">Semua Entitas</option>
+                                <option value="JOURNAL">JOURNAL</option>
+                                <option value="PERIOD">PERIOD</option>
+                                <option value="OPENING_BALANCE">OPENING_BALANCE</option>
+                                <option value="ACCOUNT">ACCOUNT</option>
+                                <option value="SETTING">SETTING</option>
+                            </select>
+                            <select id="auditActionFilter" onchange="fetchAuditLogs()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                <option value="">Semua Aksi</option>
+                                <option value="POST">POST</option>
+                                <option value="VOID">VOID</option>
+                                <option value="LOCK">LOCK</option>
+                                <option value="UNLOCK">UNLOCK</option>
+                                <option value="CREATE">CREATE</option>
+                                <option value="UPDATE">UPDATE</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                            <button type="button" onclick="fetchAuditLogs()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-4 py-3">Waktu</th>
+                                    <th class="px-4 py-3">Aktor (User / Role)</th>
+                                    <th class="px-4 py-3 text-center">Aksi</th>
+                                    <th class="px-4 py-3">Entitas &amp; Ref</th>
+                                    <th class="px-4 py-3">Ringkasan Aktivitas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditLogsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 8: MODUL OPERASIONAL (SUB-LEDGER FASE 2) -->
+            <div
+                id="tab-operasional"
+                class="tab-panel space-y-6 hidden animate-fade-in"
+            >
+                <!-- Sub-Tab Switcher -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btn-op-sub-treasury" onclick="switchOperationalSubTab('treasury')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-sm flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-university"></i> Kas &amp; Bank + Rekonsiliasi
+                        </button>
+                        <button type="button" id="btn-op-sub-arap" onclick="switchOperationalSubTab('arap')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-clock"></i> AR/AP Aging &amp; Utang Dagang
+                        </button>
+                        <button type="button" id="btn-op-sub-assets" onclick="switchOperationalSubTab('assets')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-building"></i> Aset Tetap (Dual Penyusutan)
+                        </button>
+                        <button type="button" id="btn-op-sub-inventory" onclick="switchOperationalSubTab('inventory')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-boxes-stacked"></i> Persediaan &amp; Jurnal Opname
+                        </button>
+                    </div>
+                    <button type="button" onclick="fetchOperationalTab()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                        <i class="fas fa-sync-alt mr-1"></i> Muat Ulang
+                    </button>
+                </div>
+
+                <!-- SUB-TAB 1: KAS & BANK + REKONSILIASI BANK -->
+                <div id="op-sub-treasury" class="space-y-6">
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-money-bill-transfer text-emerald-600"></i> Transaksi Kas &amp; Bank
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Penerimaan Kas, Pengeluaran Kas/Biaya, dan Transfer Antar Kas/Bank dengan Auto-Jurnal ACID.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="cashBankTypeFilter" onchange="fetchCashBankTransactions()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                    <option value="">Semua Tipe</option>
+                                    <option value="RECEIPT">Penerimaan (RECEIPT)</option>
+                                    <option value="PAYMENT">Pengeluaran (PAYMENT)</option>
+                                    <option value="TRANSFER">Transfer Antar Kas/Bank</option>
+                                </select>
+                                <button type="button" onclick="openCashBankModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Transaksi Baru
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[720px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">No. Bukti &amp; Tgl</th>
+                                        <th class="px-4 py-3 text-center">Tipe</th>
+                                        <th class="px-4 py-3">Akun Kas/Bank &rarr; Lawan</th>
+                                        <th class="px-4 py-3">Keterangan / Ref</th>
+                                        <th class="px-4 py-3 text-right">Nominal</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cashBankTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Rekonsiliasi Bank -->
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-scale-balanced text-indigo-600"></i> Rekonsiliasi Bank (Buku Bank vs Rekening Koran)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Cocokkan mutasi buku bank di sistem dengan mutasi rekening koran secara otomatis maupun manual.</p>
+                            </div>
+                            <button type="button" onclick="openCreateBankReconModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                <i class="fas fa-plus mr-1"></i> Sesi Rekonsiliasi Baru
+                            </button>
+                        </div>
+                        <div id="bankReconListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        <div id="bankReconWorkspace" class="hidden pt-4 border-t border-slate-100 space-y-4">
+                            <div id="bankReconHeaderInfo" class="p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-extrabold text-xs text-slate-700">Mutasi Rekening Koran (Bank Statement)</div>
+                                    <div class="overflow-x-auto max-h-80 custom-scroll">
+                                        <table class="w-full text-left border-collapse">
+                                            <thead class="bg-white text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                                                <tr><th class="px-3 py-2">Tgl</th><th class="px-3 py-2">Uraian</th><th class="px-3 py-2 text-right">Nominal</th><th class="px-3 py-2 text-center">Match</th></tr>
+                                            </thead>
+                                            <tbody id="bankReconStmtBody" class="divide-y divide-slate-100"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-extrabold text-xs text-slate-700">Mutasi Buku Bank (General Ledger)</div>
+                                    <div class="overflow-x-auto max-h-80 custom-scroll">
+                                        <table class="w-full text-left border-collapse">
+                                            <thead class="bg-white text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                                                <tr><th class="px-3 py-2">Tgl</th><th class="px-3 py-2">Jurnal</th><th class="px-3 py-2 text-right">Mutasi</th><th class="px-3 py-2 text-center">Status</th></tr>
+                                            </thead>
+                                            <tbody id="bankReconBookBody" class="divide-y divide-slate-100"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 2: AR/AP AGING & UTANG DAGANG -->
+                <div id="op-sub-arap" class="hidden space-y-6">
+                    <!-- Laporan Umur AR/AP Aging -->
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-hourglass-half text-amber-600"></i> Laporan Umur Piutang (AR Aging) &amp; Utang (AP Aging)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Klasifikasi jatuh tempo tagihan: 0&ndash;30, 31&ndash;60, 61&ndash;90, dan &gt;90 hari.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btnAgingModeAR" onclick="setAgingMode('ar')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-blue-600 text-white cursor-pointer">AR Aging (Piutang)</button>
+                                <button type="button" id="btnAgingModeAP" onclick="setAgingMode('ap')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">AP Aging (Utang)</button>
+                                <input type="date" id="agingAsOfDate" onchange="fetchAgingReport()" class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 outline-none" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+                                <div class="text-[10px] font-black uppercase text-emerald-600">0 &ndash; 30 Hari</div>
+                                <div id="agingCard0_30" class="text-sm sm:text-base font-mono font-extrabold text-emerald-800 mt-1">Rp 0</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+                                <div class="text-[10px] font-black uppercase text-amber-600">31 &ndash; 60 Hari</div>
+                                <div id="agingCard31_60" class="text-sm sm:text-base font-mono font-extrabold text-amber-800 mt-1">Rp 0</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-100">
+                                <div class="text-[10px] font-black uppercase text-orange-600">61 &ndash; 90 Hari</div>
+                                <div id="agingCard61_90" class="text-sm sm:text-base font-mono font-extrabold text-orange-800 mt-1">Rp 0</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-100">
+                                <div class="text-[10px] font-black uppercase text-rose-600">&gt; 90 Hari (Kritis)</div>
+                                <div id="agingCardOver90" class="text-sm sm:text-base font-mono font-extrabold text-rose-800 mt-1">Rp 0</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-900 text-white col-span-2 sm:col-span-1">
+                                <div class="text-[10px] font-black uppercase text-slate-300">Total Outstanding</div>
+                                <div id="agingCardTotal" class="text-sm sm:text-base font-mono font-extrabold mt-1">Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Pelanggan / Supplier</th>
+                                        <th class="px-4 py-3 text-right">0&ndash;30 Hr</th>
+                                        <th class="px-4 py-3 text-right">31&ndash;60 Hr</th>
+                                        <th class="px-4 py-3 text-right">61&ndash;90 Hr</th>
+                                        <th class="px-4 py-3 text-right">&gt;90 Hr</th>
+                                        <th class="px-4 py-3 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agingPartyTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                        <details class="border border-slate-100 rounded-2xl p-3 bg-slate-50/40">
+                            <summary class="text-xs font-extrabold text-slate-600 cursor-pointer">Lihat Rincian Per Faktur Belum Lunas</summary>
+                            <div class="overflow-x-auto mt-3">
+                                <table class="w-full text-left border-collapse min-w-[640px]">
+                                    <thead class="bg-white text-[10px] uppercase text-slate-400 border-b border-slate-100">
+                                        <tr><th class="px-4 py-2">Pihak</th><th class="px-4 py-2">No. Faktur</th><th class="px-4 py-2">Tgl Faktur</th><th class="px-4 py-2 text-center">Umur</th><th class="px-4 py-2 text-center">Bucket</th><th class="px-4 py-2 text-right">Sisa</th></tr>
+                                    </thead>
+                                    <tbody id="agingDetailTableBody" class="divide-y divide-slate-100 text-xs bg-white"></tbody>
+                                </table>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Sub-Ledger Utang Dagang (AP) -->
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-file-invoice text-rose-600"></i> Buku Pembantu Utang Dagang (Accounts Payable)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Kelola tagihan pembelian tempo supplier dan catat pembayaran parsial / pelunasan otomatis ke Jurnal.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="utangSearchInput" oninput="fetchUtangList()" placeholder="Cari supplier/nota..." class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold outline-none w-40" />
+                                <select id="utangStatusFilter" onchange="fetchUtangList()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                    <option value="">Semua Status</option>
+                                    <option value="Belum Lunas">Belum Lunas</option>
+                                    <option value="Lunas">Lunas</option>
+                                </select>
+                                <button type="button" onclick="syncUtangFromPurchases()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-rotate mr-1"></i> Sync Pembelian Tempo
+                                </button>
+                                <button type="button" onclick="openCreateUtangModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Utang
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[760px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Tgl / JT</th>
+                                        <th class="px-4 py-3">Supplier</th>
+                                        <th class="px-4 py-3">No. Nota</th>
+                                        <th class="px-4 py-3 text-right">Total Utang</th>
+                                        <th class="px-4 py-3 text-right">Dibayar</th>
+                                        <th class="px-4 py-3 text-right">Sisa Utang</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="utangTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 3: ASET TETAP (DUAL PENYUSUTAN) -->
+                <div id="op-sub-assets" class="hidden space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-slate-400">Harga Perolehan Aktif</div>
+                            <div id="faCardCost" class="text-base sm:text-lg font-mono font-extrabold text-slate-800 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-blue-600">Nilai Buku Komersial</div>
+                            <div id="faCardNBVComm" class="text-base sm:text-lg font-mono font-extrabold text-blue-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-indigo-600">Nilai Buku Fiskal (Pajak)</div>
+                            <div id="faCardNBVFisc" class="text-base sm:text-lg font-mono font-extrabold text-indigo-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-rose-600">Akumulasi Susut Komersial</div>
+                            <div id="faCardAccum" class="text-base sm:text-lg font-mono font-extrabold text-rose-700 mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-truck-fast text-blue-600"></i> Daftar Aset Tetap (Komersial vs Fiskal UU PPh Ps. 11)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Mendukung penyusutan ganda (Garis Lurus / Saldo Menurun), jurnal penyusutan bulanan otomatis, dan pelepasan aset.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="month" id="depPeriodCodeInput" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-800 outline-none" />
+                                <button type="button" onclick="runMonthlyDepreciation()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                    <i class="fas fa-calculator mr-1"></i> Jalankan Penyusutan
+                                </button>
+                                <button type="button" onclick="openFixedAssetModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Registrasi Aset
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[820px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Kode &amp; Nama Aset</th>
+                                        <th class="px-4 py-3">Param. Komersial</th>
+                                        <th class="px-4 py-3">Param. Fiskal</th>
+                                        <th class="px-4 py-3 text-right">Perolehan</th>
+                                        <th class="px-4 py-3 text-right">NBV Komersial</th>
+                                        <th class="px-4 py-3 text-right">NBV Fiskal</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fixedAssetsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <h3 class="text-sm sm:text-base font-800 text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-table-columns text-indigo-600"></i> Log Penyusutan Bulanan &amp; Selisih Koreksi Fiskal
+                        </h3>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Periode</th>
+                                        <th class="px-4 py-3">Aset Tetap</th>
+                                        <th class="px-4 py-3 text-right">Susut Komersial</th>
+                                        <th class="px-4 py-3 text-right">Susut Fiskal</th>
+                                        <th class="px-4 py-3 text-right">Selisih (Kom - Fiskal)</th>
+                                        <th class="px-4 py-3">No. Jurnal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="depLogsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 4: PERSEDIAAN & JURNAL OPNAME -->
+                <div id="op-sub-inventory" class="hidden space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-slate-400">SKU &amp; Unit Aktif</div>
+                            <div id="invCardSKUs" class="text-sm sm:text-base font-extrabold text-slate-800 mt-1">0 SKU</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-blue-600">Valuasi Fisik (Average HPP)</div>
+                            <div id="invCardStockVal" class="text-sm sm:text-lg font-mono font-extrabold text-blue-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-emerald-600">Saldo Buku Besar (1115)</div>
+                            <div id="invCardGLVal" class="text-sm sm:text-lg font-mono font-extrabold text-emerald-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-amber-600">Selisih (Fisik vs GL)</div>
+                            <div id="invCardVariance" class="text-sm sm:text-lg font-mono font-extrabold text-amber-700 mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-clipboard-check text-emerald-600"></i> Auto-Journal Selisih Stock Opname
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Sesi Stock Opname yang disetujui otomatis dijurnal ke 1115 Persediaan vs 5104 HPP (Defisit) / 4103 Pendapatan Lain-Lain (Surplus). Anda juga dapat memicu jurnal manual untuk sesi lama di sini.</p>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">No. Opname</th>
+                                        <th class="px-4 py-3">Lokasi</th>
+                                        <th class="px-4 py-3">Selesai</th>
+                                        <th class="px-4 py-3 text-right">Selisih Qty</th>
+                                        <th class="px-4 py-3 text-right">Selisih Nilai (HPP)</th>
+                                        <th class="px-4 py-3 text-center">Status Jurnal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invOpnameTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <h3 class="text-sm sm:text-base font-800 text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-ranking-star text-blue-600"></i> Top 50 Produk Berdasarkan Nilai Persediaan (Average HPP)
+                        </h3>
+                        <div class="overflow-x-auto custom-scroll max-h-96">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Kode</th>
+                                        <th class="px-4 py-2.5">Nama Produk</th>
+                                        <th class="px-4 py-2.5 text-right">Qty</th>
+                                        <th class="px-4 py-2.5 text-right">Avg HPP</th>
+                                        <th class="px-4 py-2.5 text-right">Total Nilai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invTopItemsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 9: MODUL FISKAL, PERPAJAKAN, CORETAX DJP & TUTUP BUKU (FASE 3) -->
+            <div
+                id="tab-fiskal"
+                class="tab-panel space-y-6 hidden animate-fade-in"
+            >
+                <!-- Sub-Tab Switcher -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btn-fisc-sub-recon" onclick="switchFiscalSubTab('recon')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-sm flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-scale-unbalanced"></i> Rekonsiliasi Fiskal &amp; PPh Badan
+                        </button>
+                        <button type="button" id="btn-fisc-sub-monthly" onclick="switchFiscalSubTab('monthly')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-file-export"></i> Rekap Pajak Bulanan &amp; Coretax
+                        </button>
+                        <button type="button" id="btn-fisc-sub-closing" onclick="switchFiscalSubTab('closing')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-lock"></i> Tutup Buku (Bulanan &amp; Tahunan)
+                        </button>
+                        <button type="button" id="btn-fisc-sub-master" onclick="switchFiscalSubTab('master')" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap">
+                            <i class="fas fa-address-card"></i> Master Pajak &amp; Kontak NPWP
+                        </button>
+                    </div>
+                    <button type="button" onclick="fetchFiscalTab()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                        <i class="fas fa-sync-alt mr-1"></i> Muat Ulang
+                    </button>
+                </div>
+
+                <!-- SUB-TAB 1: KERTAS KERJA REKONSILIASI FISKAL & ESTIMASI PPH BADAN -->
+                <div id="fisc-sub-recon" class="space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-slate-400">Laba Komersial (Sebelum Pajak)</div>
+                            <div id="fiscCardCommProfit" class="text-base sm:text-lg font-mono font-extrabold text-slate-800 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-rose-600">Koreksi Fiskal (+ / -)</div>
+                            <div class="text-xs sm:text-sm font-mono font-extrabold text-rose-700 mt-1" id="fiscCardCorrPos">+Rp 0</div>
+                            <div class="text-xs font-mono font-bold text-emerald-700" id="fiscCardCorrNeg">-Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-blue-600">Laba Fiskal (PKP)</div>
+                            <div id="fiscCardFiscalProfit" class="text-base sm:text-lg font-mono font-extrabold text-blue-700 mt-1">Rp 0</div>
+                            <div id="fiscCardPKP" class="text-[10px] font-bold text-slate-400 mt-0.5">PKP Dibulatkan: Rp 0</div>
+                        </div>
+                        <div class="bg-slate-900 text-white rounded-2xl shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-indigo-300">Estimasi PPh Badan Terutang</div>
+                            <div id="fiscCardEstTax" class="text-base sm:text-lg font-mono font-extrabold mt-1">Rp 0</div>
+                            <div id="fiscCardNetTax" class="text-[10px] font-bold text-amber-300 mt-0.5">Kurang Bayar (PPh 29): Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-file-contract text-indigo-600"></i> Kertas Kerja Rekonsiliasi Fiskal &amp; Estimasi PPh Badan
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Otomatis menarik akun Non-Deductible, Final Tax, selisih penyusutan Aset Tetap, dan koreksi manual.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="number" id="fiscalYearInput" min="2020" max="2099" onchange="fetchFiscalReconciliation()" class="w-24 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-extrabold text-xs text-center outline-none" />
+                                <select id="fiscalTaxSchemeSelect" onchange="fetchFiscalReconciliation()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                    <option value="PASAL_31E">PPh Badan Pasal 31E (Diskon 50% s.d. 4,8M)</option>
+                                    <option value="GENERAL_22">Tarif Umum PPh Badan 22%</option>
+                                    <option value="UMKM_05">PPh Final UMKM 0,5% Omzet (PP 55/2022)</option>
+                                </select>
+                                <button type="button" onclick="openManualFiscalAdjModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Koreksi Manual
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="fiscTaxSchemeDetailBox" class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100"></div>
+
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[780px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Akun / Pos</th>
+                                        <th class="px-4 py-3 text-center">Klasifikasi</th>
+                                        <th class="px-4 py-3 text-right">Saldo Komersial</th>
+                                        <th class="px-4 py-3 text-right">Koreksi Positif</th>
+                                        <th class="px-4 py-3 text-right">Koreksi Negatif</th>
+                                        <th class="px-4 py-3 text-right">Saldo Fiskal</th>
+                                        <th class="px-4 py-3">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fiscalReconTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <h3 class="text-sm sm:text-base font-800 text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-pen-to-square text-amber-600"></i> Daftar Koreksi Fiskal Manual (Terpisah dari Jurnal Komersial)
+                        </h3>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Uraian Koreksi</th>
+                                        <th class="px-4 py-3 text-center">Arah</th>
+                                        <th class="px-4 py-3 text-center">Kategori</th>
+                                        <th class="px-4 py-3 text-right">Nominal</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manualFiscalTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 2: REKAP PAJAK BULANAN (PPN & PPH) + EKSPOR CORETAX DJP -->
+                <div id="fisc-sub-monthly" class="hidden space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-rose-600">PPN Keluaran (2104)</div>
+                            <div id="taxCardPPNOut" class="text-base sm:text-lg font-mono font-extrabold text-rose-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-emerald-600">PPN Masukan (1105)</div>
+                            <div id="taxCardPPNIn" class="text-base sm:text-lg font-mono font-extrabold text-emerald-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-blue-600">Status PPN Masa</div>
+                            <div id="taxCardPPNNet" class="text-sm sm:text-base font-mono font-extrabold text-blue-800 mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                            <div class="text-[10px] font-black uppercase text-indigo-600">Total PPh Bulanan (21/22/23/4(2)/25)</div>
+                            <div id="taxCardPPhTotal" class="text-base sm:text-lg font-mono font-extrabold text-indigo-800 mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-receipt text-blue-600"></i> Rekap Pajak Bulanan &amp; Ekspor Coretax DJP
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Rekap PPN (Masukan vs Keluaran), Bukti Potong PPh (21/22/23/4(2)), serta ekspor CSV/XML untuk impor ke Coretax.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="month" id="taxRecapPeriodInput" onchange="fetchMonthlyTaxRecap()" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-800 outline-none" />
+                                <select id="coretaxCategorySelect" class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none">
+                                    <option value="ALL">Semua Pajak (Coretax)</option>
+                                    <option value="PPN_KELUARAN">PPN Keluaran</option>
+                                    <option value="PPN_MASUKAN">PPN Masukan</option>
+                                    <option value="BUPOT_PPH">Bukti Potong PPh (Unifikasi)</option>
+                                </select>
+                                <button type="button" onclick="exportCoretaxFile('csv')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-file-csv mr-1"></i> Coretax CSV
+                                </button>
+                                <button type="button" onclick="exportCoretaxFile('xml')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-file-code mr-1"></i> Coretax XML
+                                </button>
+                                <button type="button" onclick="openCreateTaxRecordModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Catat Faktur / Bupot
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Jenis Pajak</th>
+                                        <th class="px-4 py-3">Akun GL</th>
+                                        <th class="px-4 py-3 text-right">Mutasi Buku Besar</th>
+                                        <th class="px-4 py-3 text-center">Jml Dokumen</th>
+                                        <th class="px-4 py-3 text-right">Total DPP</th>
+                                        <th class="px-4 py-3 text-right">Total Pajak (Dok)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthlyTaxSummaryBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <h3 class="text-sm sm:text-base font-800 text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-folder-open text-amber-600"></i> Daftar Faktur Pajak &amp; Bukti Potong Masa Ini
+                        </h3>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[760px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Jenis &amp; Tgl</th>
+                                        <th class="px-4 py-3">No. Dokumen &amp; Objek</th>
+                                        <th class="px-4 py-3">Lawan Transaksi &amp; NPWP</th>
+                                        <th class="px-4 py-3 text-right">DPP</th>
+                                        <th class="px-4 py-3 text-center">Tarif</th>
+                                        <th class="px-4 py-3 text-right">Pajak</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taxRecordsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 3: TUTUP BUKU BULANAN & TAHUNAN (CLOSING) -->
+                <div id="fisc-sub-closing" class="hidden space-y-6">
+                    <div id="closingResultBox" class="hidden"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Tutup Buku Bulanan -->
+                        <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-5 sm:p-8 space-y-4">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-calendar-check text-blue-600"></i> Tutup Buku Bulanan (Monthly Closing)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1">Otomatis menjalankan penyusutan bulanan Aset Tetap (Komersial &amp; Fiskal) dan mengunci periode agar tidak bisa diubah lagi.</p>
+                            </div>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Periode Bulan (YYYY-MM)</label>
+                                    <input type="month" id="closeMonthInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-extrabold text-slate-800 outline-none" />
+                                </div>
+                                <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="closeMonthRunDep" checked class="w-4 h-4 rounded" /> Jalankan penyusutan bulanan Aset Tetap otomatis sebelum kunci periode
+                                </label>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Catatan Tutup Buku</label>
+                                    <input type="text" id="closeMonthNotes" placeholder="Closing bulanan akuntan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none" />
+                                </div>
+                                <button type="button" onclick="runMonthlyClosingUI()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-extrabold text-xs shadow-md cursor-pointer">
+                                    <i class="fas fa-lock mr-1.5"></i> Jalankan Tutup Buku Bulanan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tutup Buku Tahunan -->
+                        <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-rose-100 p-5 sm:p-8 space-y-4">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-book-bookmark text-rose-600"></i> Tutup Buku Tahunan (Annual Closing)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1">Men-nol-kan seluruh akun Pendapatan &amp; Beban tahun buku via Jurnal Penutup (<code>JV-CLOSE-YYYY</code>) dan memindahkan Laba/Rugi Bersih ke Laba Ditahan (3103).</p>
+                            </div>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Tahun Buku (Fiscal Year)</label>
+                                    <input type="number" id="closeYearInput" min="2020" max="2099" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-extrabold text-slate-800 outline-none" />
+                                </div>
+                                <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="closeYearLockAll" checked class="w-4 h-4 rounded" /> Kunci seluruh 12 periode bulanan tahun buku tersebut
+                                </label>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Catatan Tutup Buku Tahunan</label>
+                                    <input type="text" id="closeYearNotes" placeholder="Tutup buku akhir tahun fiskal..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none" />
+                                </div>
+                                <button type="button" onclick="runAnnualClosingUI()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-md cursor-pointer">
+                                    <i class="fas fa-flag-checkered mr-1.5"></i> Jalankan Tutup Buku Tahunan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 4: MASTER TARIF PAJAK & MASTER KONTAK NPWP/PKP -->
+                <div id="fisc-sub-master" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-percent text-blue-600"></i> Master Tarif Pajak &amp; Akun COA Tujuan
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Daftar tarif PPN, PPh 21, PPh 22, PPh 23, PPh 4 ayat 2, dan PPh 25 beserta kode objek pajak DJP.</p>
+                            </div>
+                            <button type="button" onclick="openCreateTaxRateModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                <i class="fas fa-plus mr-1"></i> Tambah Tarif Pajak
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Kode</th>
+                                        <th class="px-4 py-3">Nama Tarif</th>
+                                        <th class="px-4 py-3 text-center">Jenis</th>
+                                        <th class="px-4 py-3 text-right">Tarif</th>
+                                        <th class="px-4 py-3">Akun COA</th>
+                                        <th class="px-4 py-3">Kode Objek DJP</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taxRatesTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-4 sm:p-6 md:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-id-card text-emerald-600"></i> Master Kontak Pajak (Customer &amp; Vendor NPWP / PKP)
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Data NPWP 15/16 digit, NIK, dan status Pengusaha Kena Pajak (PKP) untuk kebutuhan faktur pajak &amp; Coretax.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="taxContactSearchInput" oninput="fetchTaxContacts()" placeholder="Cari nama / NPWP..." class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold outline-none w-44" />
+                                <button type="button" onclick="openCreateTaxContactModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                                    <i class="fas fa-plus mr-1"></i> Kontak Pajak
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full text-left border-collapse min-w-[680px]">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-100">
+                                    <tr>
+                                        <th class="px-4 py-3">Nama Wajib Pajak</th>
+                                        <th class="px-4 py-3 text-center">Tipe</th>
+                                        <th class="px-4 py-3">NPWP</th>
+                                        <th class="px-4 py-3">NIK</th>
+                                        <th class="px-4 py-3 text-center">Status PKP</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taxContactsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <!-- MODAL INPUT/EDIT JURNAL HARIAN -->
@@ -1098,6 +2058,20 @@
                         />
                     </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">Tipe Jurnal</label>
+                            <select id="j_entry_type" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
+                                <option value="GENERAL">Jurnal Umum (GENERAL)</option>
+                                <option value="ADJUSTMENT">Jurnal Penyesuaian (ADJUSTMENT)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">Cost Center / Departemen (Opsional)</label>
+                            <input type="text" id="j_cost_center" placeholder="Contoh: OPS / SALES / GUDANG" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400" />
+                        </div>
+                    </div>
+
                     <div class="space-y-3 pt-2">
                         <div class="flex justify-between items-center">
                             <label
@@ -1157,13 +2131,22 @@
                         </div>
                     </div>
 
-                    <div class="pt-4">
+                    <div class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                            type="button"
+                            id="btnSubmitJournalDraft"
+                            onclick="submitJournalWithStatus('DRAFT')"
+                            class="w-full bg-amber-500 hover:bg-amber-600 text-white p-4 rounded-2xl font-800 transition-all shadow-md uppercase tracking-wider text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2"
+                        >
+                            <i class="fas fa-file-pen"></i> Simpan Draft
+                        </button>
                         <button
                             type="submit"
                             id="btnSubmitJournal"
-                            class="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-800 transition-all shadow-lg shadow-blue-100 uppercase tracking-widest text-sm"
+                            onclick="window.__journalSubmitStatus='POSTED'"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-800 transition-all shadow-lg shadow-blue-100 uppercase tracking-wider text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2"
                         >
-                            Simpan Transaksi Jurnal (Enter)
+                            <i class="fas fa-check-double"></i> Simpan &amp; Posting
                         </button>
                     </div>
                 </form>
@@ -1176,7 +2159,7 @@
             class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
         >
             <div
-                class="bg-white w-full max-w-md rounded-2xl sm:rounded-[2.5rem] shadow-2xl animate-fade-in overflow-hidden"
+                class="bg-white w-full max-w-lg rounded-2xl sm:rounded-[2.5rem] shadow-2xl animate-fade-in overflow-hidden max-h-[90vh] flex flex-col"
             >
                 <div
                     class="p-4 sm:p-8 border-b border-slate-50 flex justify-between items-center"
@@ -1198,7 +2181,7 @@
                 <form
                     id="accountForm"
                     onsubmit="saveAccount(event)"
-                    class="p-8 space-y-4"
+                    class="p-6 sm:p-8 space-y-3.5 overflow-y-auto custom-scroll flex-1"
                 >
                     <input type="hidden" id="accId" />
 
@@ -1249,6 +2232,9 @@
                                 <option value="REVENUE">
                                     REVENUE (Pendapatan)
                                 </option>
+                                <option value="COGS">
+                                    COGS (HPP / Harga Pokok)
+                                </option>
                                 <option value="EXPENSE">
                                     EXPENSE (Beban/Biaya)
                                 </option>
@@ -1268,6 +2254,40 @@
                                 <option value="KREDIT">KREDIT</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1 tracking-wider">Klasifikasi Fiskal</label>
+                            <select id="acc_fiscal" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
+                                <option value="DEDUCTIBLE">DEDUCTIBLE (Dapat Dikurangkan)</option>
+                                <option value="NON_DEDUCTIBLE">NON-DEDUCTIBLE (Koreksi Positif)</option>
+                                <option value="FINAL_TAX">FINAL TAX (Koreksi Negatif / Final)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1 tracking-wider">Kategori Arus Kas</label>
+                            <select id="acc_cashflow" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
+                                <option value="OPERATING">OPERATING (Operasi)</option>
+                                <option value="INVESTING">INVESTING (Investasi)</option>
+                                <option value="FINANCING">FINANCING (Pendanaan)</option>
+                                <option value="CASH">CASH (Kas &amp; Bank)</option>
+                                <option value="NONE">NONE (Non-Kas)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1 tracking-wider">Akun Induk (Header)</label>
+                            <select id="acc_parent_id" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
+                                <option value="">— Tanpa Induk (Top Level) —</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+                            <input type="checkbox" id="acc_is_header" class="rounded border-slate-300 text-blue-600" />
+                            <span class="text-xs font-bold text-slate-700">Akun Header / Grup</span>
+                        </label>
                     </div>
 
                     <div>
@@ -1472,6 +2492,69 @@
                             class="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl font-800 transition-all shadow-md uppercase tracking-wider text-xs"
                         >
                             Simpan Piutang Dagang
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL INPUT SALDO AWAL (OPENING BALANCE) -->
+        <div
+            id="openingBalanceModal"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+        >
+            <div class="bg-white w-full max-w-3xl rounded-2xl sm:rounded-[2.5rem] shadow-2xl animate-fade-in overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="p-4 sm:p-8 border-b border-slate-50 flex justify-between items-center shrink-0">
+                    <div>
+                        <h3 class="text-base sm:text-2xl font-800 text-slate-800">
+                            Input Saldo Awal Neraca (Opening Balance)
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Catat posisi saldo awal Aset vs Liabilitas &amp; Ekuitas secara seimbang (Debet == Kredit).
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeOpeningBalanceModal()" class="text-slate-300 hover:text-slate-600 transition-colors cursor-pointer">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <form id="openingBalanceForm" onsubmit="saveOpeningBalance(event)" class="p-4 sm:p-8 space-y-4 overflow-y-auto custom-scroll flex-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 tracking-wider">Tanggal Saldo Awal</label>
+                            <input type="date" id="ob_date" required class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-sm" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 tracking-wider">Keterangan</label>
+                            <input type="text" id="ob_desc" placeholder="Contoh: SALDO AWAL NERACA PER 01 JANUARI 2026" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-sm" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Daftar Akun Saldo Awal (Detail Only)</label>
+                            <button type="button" onclick="addOpeningBalanceRow()" class="text-indigo-600 hover:text-indigo-800 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                                <i class="fas fa-plus-circle"></i> Tambah Baris Akun
+                            </button>
+                        </div>
+                        <div id="obRowsContainer" class="space-y-2"></div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2 mt-3">
+                            <div class="flex justify-between text-xs font-bold text-slate-600">
+                                <span>Total Debet: <span id="obTotalDebet" class="text-blue-600 font-black">Rp 0</span></span>
+                                <span>Total Kredit: <span id="obTotalKredit" class="text-emerald-600 font-black">Rp 0</span></span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200">
+                                <span id="obBalanceStatus" class="text-rose-600 font-black flex items-center gap-1 text-xs">
+                                    <i class="fas fa-exclamation-triangle"></i> Belum Seimbang
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="btnSubmitOpeningBalance" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white p-4 rounded-2xl font-800 transition-all shadow-md uppercase tracking-widest text-xs sm:text-sm cursor-pointer">
+                            Simpan &amp; Posting Saldo Awal
                         </button>
                     </div>
                 </form>
@@ -1707,11 +2790,18 @@
                 userEls.forEach((el) => {
                     el.innerText = `${userData.name || "User"} (${userRole.toUpperCase()})`;
                 });
+
+                // Tombol Sync-All Akuntansi HANYA tampil & dapat dieksekusi oleh Superadmin
+                const syncAllBtn = document.getElementById("btn-sync-all-superadmin");
+                if (syncAllBtn) {
+                    syncAllBtn.style.display = normalizedRole === "superadmin" ? "flex" : "none";
+                }
             }
 
             window.onload = () => {
                 checkRoleAccess("akuntansi.html");
                 initDates();
+                if (typeof initFase1Dates === "function") initFase1Dates();
                 fetchAccounts();
                 fetchJournals();
             };
@@ -1743,7 +2833,10 @@
                     fetchJournals();
                 } else if (currentActiveTab === "tab-rekap") fetchRecap();
                 else if (currentActiveTab === "tab-ledger") fetchLedger();
+                else if (currentActiveTab === "tab-reports" && typeof fetchActiveFinancialReport === "function") fetchActiveFinancialReport();
                 else if (currentActiveTab === "tab-piutang") fetchPiutang();
+                else if (currentActiveTab === "tab-operasional" && typeof fetchOperationalTab === "function") fetchOperationalTab();
+                else if (currentActiveTab === "tab-fiskal" && typeof fetchFiscalTab === "function") fetchFiscalTab();
             }
 
             function switchTab(tabId) {
@@ -1757,11 +2850,16 @@
                     "tab-jurnal",
                     "tab-rekap",
                     "tab-ledger",
+                    "tab-reports",
                     "tab-coa",
                     "tab-piutang",
+                    "tab-governance",
+                    "tab-operasional",
+                    "tab-fiskal",
                 ];
                 tabs.forEach((t) => {
                     const btn = document.getElementById("btn-" + t);
+                    if (!btn) return;
                     if (t === tabId) {
                         btn.className =
                             "tab-btn px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm rounded-xl transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm flex items-center gap-1.5 sm:gap-2 shrink-0";
@@ -1773,8 +2871,12 @@
 
                 if (tabId === "tab-rekap") fetchRecap();
                 if (tabId === "tab-ledger") fetchLedger();
+                if (tabId === "tab-reports" && typeof fetchActiveFinancialReport === "function") fetchActiveFinancialReport();
                 if (tabId === "tab-coa") fetchAccounts();
                 if (tabId === "tab-piutang") fetchPiutang();
+                if (tabId === "tab-governance" && typeof fetchGovernanceTab === "function") fetchGovernanceTab();
+                if (tabId === "tab-operasional" && typeof fetchOperationalTab === "function") fetchOperationalTab();
+                if (tabId === "tab-fiskal" && typeof fetchFiscalTab === "function") fetchFiscalTab();
             }
 
             // ==========================================
@@ -1786,19 +2888,76 @@
                         `${BASE_URL}/api/accounting/accounts`,
                     );
                     accountsList = await res.json();
+                    window.accountsList = accountsList;
 
-                    const tbody = document.getElementById("coaTableBody");
-                    if (tbody) {
-                        tbody.innerHTML = accountsList
-                            .map(
-                                (a) => `
-                        <tr class="hover:bg-slate-50/50">
-                            <td class="px-6 py-4 font-mono font-bold text-slate-600">${a.code}</td>
-                            <td class="px-6 py-4 font-bold text-slate-800">${a.name}</td>
-                            <td class="px-6 py-4"><span class="bg-slate-100 px-2.5 py-1 rounded text-xs font-bold text-slate-600">${a.type}</span></td>
-                            <td class="px-6 py-4 text-center font-bold text-xs ${a.normal_position === "DEBET" ? "text-blue-600" : "text-emerald-600"}">${a.normal_position}</td>
-                            <td class="px-6 py-4 text-right font-extrabold text-slate-800">${formatRupiah(a.current_balance)}</td>
-                            <td class="px-6 py-4 text-center whitespace-nowrap">
+                    renderCOATable();
+                    if (typeof populateParentAccountDropdown === "function") {
+                        populateParentAccountDropdown();
+                    }
+
+                    const ledgerSel = document.getElementById(
+                        "ledgerAccountSelect",
+                    );
+                    if (ledgerSel) {
+                        ledgerSel.innerHTML =
+                            '<option value="0">Semua Akun Buku Besar</option>' +
+                            accountsList
+                                .filter((a) => !a.is_header)
+                                .map(
+                                    (a) =>
+                                        `<option value="${a.ID}">${a.code} - ${a.name}</option>`,
+                                )
+                                .join("");
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            function renderCOATable() {
+                const tbody = document.getElementById("coaTableBody");
+                if (!tbody) return;
+                const sourceFilter = document.getElementById("coaSourceFilter")?.value || "";
+                const filtered = (accountsList || []).filter((a) => {
+                    if (sourceFilter === "manual") return !!a.is_manual;
+                    if (sourceFilter === "auto") return !a.is_manual;
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="6" class="px-6 py-10 text-center text-slate-400 italic text-xs">Tidak ada akun yang cocok dengan filter sumber.</td></tr>';
+                    return;
+                }
+
+                const fiscalBadge = (fc) => {
+                    const v = String(fc || "DEDUCTIBLE").toUpperCase();
+                    if (v === "NON_DEDUCTIBLE") return '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200" title="Koreksi Fiskal Positif (Non-Deductible)">Non-Deductible</span>';
+                    if (v === "FINAL_TAX") return '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-200" title="Koreksi Fiskal Negatif (PPh Final)">Final Tax</span>';
+                    return '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200" title="Deductible Expense/Income">Deductible</span>';
+                };
+
+                tbody.innerHTML = filtered
+                    .map(
+                        (a) => `
+                        <tr class="${a.is_header ? "bg-slate-100/80 border-t border-slate-200" : "hover:bg-slate-50/50"}">
+                            <td class="px-6 py-3.5 font-mono ${a.is_header ? "font-black text-slate-800" : "font-bold text-slate-500 pl-9"}">${escapeHTML(a.code)}</td>
+                            <td class="px-6 py-3.5 ${a.is_header ? "font-black text-slate-900" : "font-bold text-slate-800 pl-9"}">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${a.is_header ? '<i class="fas fa-folder-open text-blue-600 text-xs"></i>' : '<span class="text-slate-300 text-xs">└</span>'}
+                                    <span>${escapeHTML(a.name)}</span>
+                                    ${a.is_header ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-blue-100 text-blue-800 border border-blue-200">HEADER</span>' : fiscalBadge(a.fiscal_classification)}
+                                    ${
+                                        a.is_manual
+                                            ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Akun manual akuntan — aman tidak dihapus saat Sync">Manual</span>'
+                                            : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Akun standar sistem">Standar</span>'
+                                    }
+                                </div>
+                            </td>
+                            <td class="px-6 py-3.5"><span class="bg-slate-100 px-2.5 py-1 rounded text-xs font-bold text-slate-600">${escapeHTML(a.type)}</span></td>
+                            <td class="px-6 py-3.5 text-center font-bold text-xs ${a.normal_position === "DEBET" ? "text-blue-600" : "text-emerald-600"}">${escapeHTML(a.normal_position)}</td>
+                            <td class="px-6 py-3.5 text-right font-extrabold text-slate-800">${a.is_header ? '<span class="text-slate-400 text-xs">—</span>' : formatRupiah(a.current_balance)}</td>
+                            <td class="px-6 py-3.5 text-center whitespace-nowrap">
                                 <div class="hidden sm:inline-flex items-center gap-1.5 justify-center">
                                     <button type="button" onclick="editAccount(${a.ID})" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit Akun"><i class="fas fa-edit text-xs"></i></button>
                                     <button type="button" onclick="deleteAccount(${a.ID})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus Akun"><i class="fas fa-trash text-xs"></i></button>
@@ -1809,26 +2968,8 @@
                             </td>
                         </tr>
                     `,
-                            )
-                            .join("");
-                    }
-
-                    const ledgerSel = document.getElementById(
-                        "ledgerAccountSelect",
-                    );
-                    if (ledgerSel) {
-                        ledgerSel.innerHTML =
-                            '<option value="0">Semua Akun Buku Besar</option>' +
-                            accountsList
-                                .map(
-                                    (a) =>
-                                        `<option value="${a.ID}">${a.code} - ${a.name}</option>`,
-                                )
-                                .join("");
-                    }
-                } catch (e) {
-                    console.error(e);
-                }
+                    )
+                    .join("");
             }
 
             function openAccountModal(isEdit = false) {
@@ -1855,6 +2996,8 @@
                     ? `${BASE_URL}/api/accounting/accounts/${id}`
                     : `${BASE_URL}/api/accounting/accounts`;
 
+                const parentVal = document.getElementById("acc_parent_id")?.value || "";
+                const isHeader = !!document.getElementById("acc_is_header")?.checked;
                 const payload = {
                     code: document.getElementById("acc_code").value.trim(),
                     name: document
@@ -1868,6 +3011,13 @@
                         parseFloat(
                             document.getElementById("acc_initial").value,
                         ) || 0,
+                    is_header: isHeader,
+                    level: isHeader ? 1 : 2,
+                    parent_id: parentVal ? parseInt(parentVal, 10) : null,
+                    fiscal_classification:
+                        document.getElementById("acc_fiscal")?.value || "DEDUCTIBLE",
+                    cash_flow_category:
+                        document.getElementById("acc_cashflow")?.value || "OPERATING",
                 };
 
                 try {
@@ -1911,6 +3061,18 @@
                         a.normal_position;
                     document.getElementById("acc_initial").value =
                         a.initial_balance || 0;
+                    if (document.getElementById("acc_fiscal")) {
+                        document.getElementById("acc_fiscal").value = a.fiscal_classification || "DEDUCTIBLE";
+                    }
+                    if (document.getElementById("acc_cashflow")) {
+                        document.getElementById("acc_cashflow").value = a.cash_flow_category || "OPERATING";
+                    }
+                    if (document.getElementById("acc_is_header")) {
+                        document.getElementById("acc_is_header").checked = !!a.is_header;
+                    }
+                    if (typeof populateParentAccountDropdown === "function") {
+                        populateParentAccountDropdown(a.parent_id || "");
+                    }
 
                     document.getElementById("accModalTitle").innerText =
                         "Edit Akun Perkiraan";
@@ -1923,8 +3085,8 @@
             async function deleteAccount(id) {
                 const curUser = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
                 const normRole = (curUser.role || "").toLowerCase().replace(/[-_]/g, "");
-                if (normRole !== "admin" && normRole !== "superadmin") {
-                    Swal.fire("Akses Ditolak", "Hanya Admin dan Super Admin yang berhak menghapus akun.", "error");
+                if (normRole !== "akuntan" && normRole !== "superadmin") {
+                    Swal.fire("Akses Ditolak", "Hanya Akuntan dan Super Admin yang berhak menghapus akun COA.", "error");
                     return;
                 }
                 const confirm = await Swal.fire({
@@ -2080,6 +3242,7 @@
                 const start = document.getElementById("journalStartDate").value;
                 const end = document.getElementById("journalEndDate").value;
                 const status = document.getElementById("journalStatusFilter")?.value || "";
+                const journalStatus = document.getElementById("journalLifecycleFilter")?.value || "";
                 const source = document.getElementById("journalSourceFilter")?.value || "";
                 const tbody = document.getElementById("journalTableBody");
                 const countInfoEl = document.getElementById("journalCountInfo");
@@ -2089,6 +3252,7 @@
                 if (search) url += `&search=${encodeURIComponent(search)}`;
                 if (start && end) url += `&start_date=${start}&end_date=${end}`;
                 if (status) url += `&status=${encodeURIComponent(status)}`;
+                if (journalStatus) url += `&journal_status=${encodeURIComponent(journalStatus)}`;
                 if (source) url += `&source=${encodeURIComponent(source)}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
@@ -2138,13 +3302,50 @@
                         ).toLocaleDateString("id-ID", { dateStyle: "medium" });
                         const items = entry.items || [];
 
+                        const jStatus = (entry.status || "POSTED").toUpperCase();
+                        const jType = (entry.entry_type || "GENERAL").toUpperCase();
+                        const statusPill =
+                            jStatus === "DRAFT"
+                                ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-50 text-amber-700 border border-amber-300" title="Status DRAFT — belum masuk Buku Besar, masih bisa diedit/dihapus">DRAFT</span>'
+                                : jStatus === "VOIDED"
+                                  ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200 line-through" title="Dibatalkan via Jurnal Pembalik${entry.void_reason ? ": " + escapeHTML(entry.void_reason) : ""}">VOIDED</span>`
+                                  : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200" title="POSTED — permanen masuk Buku Besar (Immutable)">POSTED</span>';
+                        const typeBadge =
+                            jType === "OPENING_BALANCE"
+                                ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">Saldo Awal</span>'
+                                : jType === "REVERSING"
+                                  ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-orange-50 text-orange-700 border border-orange-200">Pembalik</span>'
+                                  : jType === "ADJUSTMENT"
+                                    ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-teal-50 text-teal-700 border border-teal-200">Penyesuaian</span>'
+                                    : "";
+                        const desktopActions =
+                            jStatus === "DRAFT"
+                                ? `
+                                    <button type="button" onclick="postJournal(${entry.ID}, '${escapeHTML(entry.entry_number || "")}')" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Posting ke Buku Besar">
+                                        <i class="fas fa-paper-plane text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="editJournal(${entry.ID})" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit Draft">
+                                        <i class="fas fa-edit text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteJournal(${entry.ID})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus Draft">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                `
+                                : jStatus === "POSTED" && jType !== "REVERSING"
+                                  ? `
+                                    <button type="button" onclick="voidJournal(${entry.ID}, '${escapeHTML(entry.entry_number || "")}')" class="px-2.5 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center gap-1 justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm text-[11px] font-bold" title="Batalkan Jurnal via Jurnal Pembalik (Void / Reversing)">
+                                        <i class="fas fa-undo-alt text-[10px]"></i> Void
+                                    </button>
+                                `
+                                  : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400" title="Jurnal terkunci (Immutable)"><i class="fas fa-lock"></i> Terkunci</span>`;
+
                         items.forEach((it, idx) => {
                             const isFirst = idx === 0;
                             const isCredit = it.kredit > 0;
                             html += `
-                            <tr class="hover:bg-slate-50/50 ${isFirst ? "border-t-2 border-slate-200" : ""}">
+                            <tr class="hover:bg-slate-50/50 ${jStatus === "VOIDED" ? "opacity-65 bg-rose-50/20" : ""} ${isFirst ? "border-t-2 border-slate-200" : ""}">
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 align-top whitespace-nowrap">
-                                    ${isFirst ? `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold">${escapeHTML(entry.entry_number || "-")}</p>` : ""}
+                                    ${isFirst ? `<div class="flex items-center gap-1 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${statusPill}${typeBadge}${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold mt-0.5">${escapeHTML(entry.entry_number || "-")}${entry.cost_center ? ` <span class="text-slate-400 font-sans">• ${escapeHTML(entry.cost_center)}</span>` : ""}</p>` : ""}
                                 </td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[160px]">
                                     <div class="${isCredit ? "pl-4 sm:pl-8" : ""}">
@@ -2172,14 +3373,9 @@
                                         isFirst
                                             ? `
                                         <div class="hidden sm:inline-flex items-center gap-1.5 justify-center">
-                                            <button type="button" onclick="editJournal(${entry.ID})" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit Jurnal">
-                                                <i class="fas fa-edit text-xs"></i>
-                                            </button>
-                                            <button type="button" onclick="deleteJournal(${entry.ID})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus Jurnal">
-                                                <i class="fas fa-trash text-xs"></i>
-                                            </button>
+                                            ${desktopActions}
                                         </div>
-                                        <button type="button" onclick="openJournalActionMenu(${entry.ID}, '${escapeHTML(entry.entry_number)}')" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
+                                        <button type="button" onclick="openJournalActionMenu(${entry.ID}, '${escapeHTML(entry.entry_number || "")}', '${jStatus}', '${jType}')" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
                                             <i class="fas fa-ellipsis-v text-[10px]"></i> Aksi
                                         </button>
                                     `
@@ -2242,6 +3438,7 @@
             function exportJournalsExcel() {
                 const search = document.getElementById("journalSearch")?.value || "";
                 const status = document.getElementById("journalStatusFilter")?.value || "";
+                const journalStatus = document.getElementById("journalLifecycleFilter")?.value || "";
                 const source = document.getElementById("journalSourceFilter")?.value || "";
                 const location = document.getElementById("globalStoreFilter")?.value || "";
 
@@ -2253,6 +3450,9 @@
                 } else if (currentActiveTab === "tab-ledger") {
                     start = document.getElementById("ledgerStartDate")?.value || "";
                     end = document.getElementById("ledgerEndDate")?.value || "";
+                } else if (currentActiveTab === "tab-reports") {
+                    start = document.getElementById("repStartDate")?.value || "";
+                    end = document.getElementById("repEndDate")?.value || "";
                 } else if (currentActiveTab === "tab-piutang") {
                     start = document.getElementById("piutangStartDate")?.value || "";
                     end = document.getElementById("piutangEndDate")?.value || "";
@@ -2265,6 +3465,7 @@
                 if (end) params.append("end_date", end);
                 if (search && currentActiveTab === "tab-jurnal") params.append("search", search);
                 if (status && currentActiveTab === "tab-jurnal") params.append("status", status);
+                if (journalStatus && currentActiveTab === "tab-jurnal") params.append("journal_status", journalStatus);
                 if (source && currentActiveTab === "tab-jurnal") params.append("source", source);
                 if (location && location !== "Semua Toko") params.append("location", location);
 
@@ -2328,6 +3529,7 @@
                 rowDiv.id = `j_row_${rowIdx}`;
 
                 const options = accountsList
+                    .filter((a) => !a.is_header)
                     .map(
                         (a) =>
                             `<option value="${a.ID}" ${a.ID === presetAccId ? "selected" : ""}>${a.code} - ${a.name} (${a.type})</option>`,
@@ -2391,18 +3593,28 @@
                 const diff = totalDebet - totalKredit;
                 const statusEl = document.getElementById("modalBalanceStatus");
                 const submitBtn = document.getElementById("btnSubmitJournal");
+                const draftBtn = document.getElementById("btnSubmitJournalDraft");
 
                 if (totalDebet > 0 && Math.abs(diff) < 0.01) {
                     statusEl.className =
                         "text-emerald-600 font-black flex items-center gap-1";
                     statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Jurnal Seimbang (Balance)`;
-                    submitBtn.disabled = false;
-                    submitBtn.className =
-                        "w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-800 transition-all shadow-lg shadow-blue-100 uppercase tracking-widest text-sm cursor-pointer";
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (draftBtn) draftBtn.disabled = false;
                 } else {
                     statusEl.className =
                         "text-rose-600 font-black flex items-center gap-1";
                     statusEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Belum Seimbang (Selisih: ${formatRupiah(Math.abs(diff))})`;
+                }
+            }
+
+            function submitJournalWithStatus(status) {
+                window.__journalSubmitStatus = status || "POSTED";
+                const form = document.getElementById("journalForm");
+                if (form && typeof form.requestSubmit === "function") {
+                    form.requestSubmit();
+                } else if (form) {
+                    saveJournalEntry({ preventDefault: () => {} });
                 }
             }
 
@@ -2412,6 +3624,10 @@
                 const date = document.getElementById("j_date").value;
                 const desc = document.getElementById("j_desc").value.trim();
                 const ref = document.getElementById("j_ref").value.trim();
+                const entryType = document.getElementById("j_entry_type")?.value || "GENERAL";
+                const costCenter = (document.getElementById("j_cost_center")?.value || "").trim();
+                const submitStatus = window.__journalSubmitStatus || "POSTED";
+                const loc = document.getElementById("globalStoreFilter")?.value || "";
 
                 const rows = document.querySelectorAll(
                     "#journalRowsContainer > div",
@@ -2458,6 +3674,10 @@
                             date: date,
                             description: desc,
                             reference: ref,
+                            status: submitStatus,
+                            entry_type: entryType,
+                            cost_center: costCenter,
+                            location: loc && loc !== "Semua Toko" ? loc : "Toko Utama",
                             items: items,
                         }),
                     });
@@ -2484,26 +3704,47 @@
             }
 
             
-            function openJournalActionMenu(id, entryNo) {
+            function openJournalActionMenu(id, entryNo, status = "POSTED", entryType = "GENERAL") {
+                const st = String(status || "POSTED").toUpperCase();
+                const actions = [];
+                if (st === "DRAFT") {
+                    actions.push({
+                        label: "Posting ke Buku Besar",
+                        icon: "fas fa-paper-plane",
+                        color: "emerald",
+                        desc: "Finalisasi Draft menjadi POSTED",
+                        onClick: () => postJournal(id, entryNo),
+                    });
+                    actions.push({
+                        label: "Edit Draft Jurnal",
+                        icon: "fas fa-edit",
+                        color: "blue",
+                        desc: "Sesuaikan akun debet & kredit",
+                        onClick: () => editJournal(id),
+                    });
+                    actions.push({
+                        label: "Hapus Draft Jurnal",
+                        icon: "fas fa-trash",
+                        color: "rose",
+                        desc: "Hapus draft sebelum diposting",
+                        onClick: () => deleteJournal(id),
+                    });
+                } else if (st === "POSTED" && String(entryType).toUpperCase() !== "REVERSING") {
+                    actions.push({
+                        label: "Void / Buat Jurnal Pembalik",
+                        icon: "fas fa-undo-alt",
+                        color: "rose",
+                        desc: "Batalkan jurnal POSTED secara aman via REV-...",
+                        onClick: () => voidJournal(id, entryNo),
+                    });
+                } else {
+                    Swal.fire("Jurnal Terkunci", "Jurnal berstatus VOIDED atau Jurnal Pembalik bersifat permanen (immutable) untuk jejak audit.", "info");
+                    return;
+                }
                 window.showRowActionMenu({
                     title: "Pilih Aksi Jurnal",
-                    subtitle: `No. Bukti: ${entryNo}`,
-                    actions: [
-                        {
-                            label: "Edit Transaksi Jurnal",
-                            icon: "fas fa-edit",
-                            color: "blue",
-                            desc: "Sesuaikan akun debet & kredit",
-                            onClick: () => editJournal(id),
-                        },
-                        {
-                            label: "Hapus Transaksi Jurnal",
-                            icon: "fas fa-trash",
-                            color: "rose",
-                            desc: "Hapus baris jurnal permanen",
-                            onClick: () => deleteJournal(id),
-                        },
-                    ],
+                    subtitle: `No. Bukti: ${entryNo} (${st})`,
+                    actions,
                 });
             }
 
@@ -2568,6 +3809,12 @@
                         entry.reference || "";
                     document.getElementById("j_desc").value =
                         entry.description || "";
+                    if (document.getElementById("j_entry_type")) {
+                        document.getElementById("j_entry_type").value = entry.entry_type || "GENERAL";
+                    }
+                    if (document.getElementById("j_cost_center")) {
+                        document.getElementById("j_cost_center").value = entry.cost_center || "";
+                    }
 
                     const container = document.getElementById(
                         "journalRowsContainer",
@@ -2596,8 +3843,8 @@
             async function deleteJournal(id) {
                 const curUser = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
                 const normRole = (curUser.role || "").toLowerCase().replace(/[-_]/g, "");
-                if (normRole !== "admin" && normRole !== "superadmin") {
-                    Swal.fire("Akses Ditolak", "Hanya Admin dan Super Admin yang berhak menghapus jurnal.", "error");
+                if (normRole !== "admin" && normRole !== "superadmin" && normRole !== "akuntan") {
+                    Swal.fire("Akses Ditolak", "Hanya Akuntan, Admin, dan Super Admin yang berhak menghapus draft jurnal.", "error");
                     return;
                 }
                 const confirm = await Swal.fire({
@@ -2616,10 +3863,13 @@
                     if (res.ok) {
                         Swal.fire(
                             "Dihapus!",
-                            "Jurnal transaksi telah dihapus.",
+                            "Draft jurnal transaksi telah dihapus.",
                             "success",
                         );
                         fetchJournals();
+                    } else {
+                        const err = await res.json().catch(() => ({}));
+                        Swal.fire("Tidak Dapat Dihapus", err.error || "Jurnal yang sudah POSTED tidak dapat dihapus; gunakan Void / Jurnal Pembalik.", "error");
                     }
                 }
             }
@@ -3505,6 +4755,7 @@
                                 </td>
                                 <td class="px-6 py-2.5 text-center whitespace-nowrap">
                                     <div class="hidden sm:inline-flex items-center gap-1.5 justify-center">
+                                        ${!isLunas ? `<button type="button" onclick="openARPaymentModal(${p.ID}, '${escapeHTML(p.customer_name || "Pelanggan").replace(/'/g, "\\'")}', ${Number(p.saldo_akhir || 0)})" class="px-2 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white inline-flex items-center justify-center gap-1 font-bold text-[11px] transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Terima Pembayaran (Parsial / Lunas)"><i class="fas fa-money-bill-wave text-xs"></i>Bayar</button>` : ""}
                                         <button type="button" onclick="editPiutang(${p.ID})" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Edit"><i class="fas fa-edit text-xs"></i></button>
                                         <button type="button" onclick="deletePiutang(${p.ID})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Hapus"><i class="fas fa-trash text-xs"></i></button>
                                     </div>

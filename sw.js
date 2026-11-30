@@ -3,7 +3,7 @@
  * Menyediakan caching aset offline, waktu muat super cepat, dan instalasi native di Windows, Mac, Android, dan iOS.
  */
 
-const CACHE_NAME = "langgeng-smartpos-v11";
+const CACHE_NAME = "langgeng-smartpos-v17";
 
 const STATIC_ASSETS = [
   "./",
@@ -15,6 +15,9 @@ const STATIC_ASSETS = [
   "./expense.html",
   "./retur.html",
   "./akuntansi.html",
+  "./akuntansi-fase1.js",
+  "./akuntansi-fase2.js",
+  "./akuntansi-fase3.js",
   "./absensi.html",
   "./report.html",
   "./opname.html",
