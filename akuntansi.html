@@ -329,6 +329,14 @@
                     </div>
 
                     <button
+                        type="button"
+                        onclick="exportJournalsExcel()"
+                        class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-5 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-emerald-100 text-xs sm:text-sm shrink-0 cursor-pointer"
+                        title="Export semua laporan akuntansi (Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang) dalam 1 file Excel multi-sheet"
+                    >
+                        <i class="fas fa-file-excel text-sm"></i> Export Excel (Semua Sheet)
+                    </button>
+                    <button
                         onclick="openJournalModal()"
                         class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-blue-100 text-xs sm:text-sm shrink-0"
                     >
@@ -451,11 +459,12 @@
                                 <i class="fas fa-sync-alt"></i>
                             </button>
                             <button
+                                type="button"
                                 onclick="exportJournalsExcel()"
-                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-sm shadow-emerald-200 transition-all"
-                                title="Download Laporan Jurnal ke File Excel (.xlsx)"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
+                                title="Download seluruh laporan akuntansi (5 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang) ke Excel (.xlsx)"
                             >
-                                <i class="fas fa-file-excel text-sm"></i> Export Excel
+                                <i class="fas fa-file-excel text-sm"></i> Export Excel (5 Sheet)
                             </button>
                         </div>
                     </div>
@@ -2118,7 +2127,7 @@
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[160px]">
                                     <div class="${isCredit ? "pl-4 sm:pl-8" : ""}">
                                         <span class="font-bold text-xs sm:text-sm ${isCredit ? "text-slate-700" : "text-slate-900"}">${escapeHTML(it.account?.name || "Akun")}</span>
-                                        ${isFirst && entry.description ? `<p class="text-xs text-slate-400 font-medium italic mt-0.5">${escapeHTML(entry.description)}</p>` : ""}
+                                        ${isFirst && entry.description ? `<p class="text-xs text-slate-400 font-medium italic mt-0.5">${escapeHTML(entry.description)}</p>` : (!isCredit && it.description ? `<p class="text-[11px] text-slate-400 font-medium mt-0.5">${escapeHTML(it.description)}</p>` : "")}
                                     </div>
                                 </td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-xs font-mono font-bold text-slate-400 whitespace-nowrap">${escapeHTML(entry.reference || it.account?.code || "-")}</td>
@@ -2210,19 +2219,36 @@
 
             function exportJournalsExcel() {
                 const search = document.getElementById("journalSearch")?.value || "";
-                const start = document.getElementById("journalStartDate")?.value || "";
-                const end = document.getElementById("journalEndDate")?.value || "";
                 const status = document.getElementById("journalStatusFilter")?.value || "";
                 const location = document.getElementById("globalStoreFilter")?.value || "";
+
+                let start = "";
+                let end = "";
+                if (currentActiveTab === "tab-rekap") {
+                    start = document.getElementById("recapStartDate")?.value || "";
+                    end = document.getElementById("recapEndDate")?.value || "";
+                } else if (currentActiveTab === "tab-ledger") {
+                    start = document.getElementById("ledgerStartDate")?.value || "";
+                    end = document.getElementById("ledgerEndDate")?.value || "";
+                } else if (currentActiveTab === "tab-piutang") {
+                    start = document.getElementById("piutangStartDate")?.value || "";
+                    end = document.getElementById("piutangEndDate")?.value || "";
+                }
+                if (!start) start = document.getElementById("journalStartDate")?.value || "";
+                if (!end) end = document.getElementById("journalEndDate")?.value || "";
 
                 const params = new URLSearchParams();
                 if (start) params.append("start_date", start);
                 if (end) params.append("end_date", end);
-                if (search) params.append("search", search);
-                if (status) params.append("status", status);
+                if (search && currentActiveTab === "tab-jurnal") params.append("search", search);
+                if (status && currentActiveTab === "tab-jurnal") params.append("status", status);
                 if (location && location !== "Semua Toko") params.append("location", location);
 
-                window.downloadAuthenticatedFile(`${BASE_URL}/api/accounting/export-excel?${params.toString()}`, "jurnal-akuntansi.xlsx");
+                const dateTag = start ? (end && end !== start ? `${start}_${end}` : start) : new Date().toISOString().slice(0, 10);
+                window.downloadAuthenticatedFile(
+                    `${BASE_URL}/api/accounting/export-excel?${params.toString()}`,
+                    `Laporan_Akuntansi_Lengkap_${dateTag}.xlsx`,
+                );
             }
 
             function debounceJournalSearch() {
