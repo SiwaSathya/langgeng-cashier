@@ -1444,12 +1444,18 @@
 
                 const userData = getUserDataFromToken() || {};
                 const userLoc = (userData.location || "Toko Utama").trim();
-                const isPusat =
+                const normUserRole = String(userData.role || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+                const canSelectAllStores =
+                    normUserRole === "superadmin" ||
+                    normUserRole === "admin" ||
+                    normUserRole === "akuntan" ||
                     userLoc === "Toko Utama" ||
-                    userLoc === "Pusat" ||
-                    userData.role === "superadmin";
+                    userLoc === "Pusat";
 
-                // Kelola visibilitas filter toko berdasarkan peran
+                // Kelola visibilitas filter toko berdasarkan peran (Superadmin, Admin, Akuntan, & Pusat bebas pilih ketiga toko)
                 const storeFilterContainer = document.getElementById(
                     "storeFilterContainer",
                 );
@@ -1458,7 +1464,7 @@
                 const storeNameText = document.getElementById("storeNameText");
 
                 let selectedStore = "Semua Toko";
-                if (isPusat) {
+                if (canSelectAllStores) {
                     if (storeFilterContainer)
                         storeFilterContainer.classList.remove("hidden");
                     if (storeStaticBadge)
@@ -1481,8 +1487,8 @@
                 try {
                     const params = new URLSearchParams();
 
-                    // 1. Lokasi User login
-                    if (userData.role !== "superadmin") {
+                    // 1. Lokasi User login (hanya dikirim untuk role cabang yang terkunci ke 1 toko)
+                    if (!canSelectAllStores) {
                         params.append("user_location", userLoc);
                     }
 

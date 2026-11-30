@@ -389,11 +389,18 @@
                             "
                             class="bg-slate-50 border border-slate-200 px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-blue-500 cursor-pointer transition-all"
                         >
-                            <option value="Semua Toko">Semua Lokasi</option>
+                            <option value="Semua Toko">Semua Toko (Ketiganya)</option>
                             <option value="Toko Utama">Toko Utama</option>
                             <option value="Toko Sudirman">Toko Sudirman</option>
                             <option value="Toko Paye">Toko Paye</option>
                         </select>
+                        <div
+                            id="expenseStoreStaticBadge"
+                            class="hidden bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 sm:py-2.5 rounded-xl text-xs font-bold items-center gap-1.5 shrink-0"
+                        >
+                            <i class="fas fa-store text-xs"></i>
+                            <span id="expenseStoreNameText">Toko Utama</span>
+                        </div>
                     </div>
                 </div>
 
@@ -674,9 +681,44 @@
                 const shiftFilter = document.getElementById("filterShift")
                     ? document.getElementById("filterShift").value
                     : "";
-                const locFilter = document.getElementById("filterLocation")
-                    ? document.getElementById("filterLocation").value
-                    : "";
+
+                const curUserData =
+                    (typeof getUserDataFromToken === "function"
+                        ? getUserDataFromToken()
+                        : null) || {};
+                const userLoc = (curUserData.location || "Toko Utama").trim();
+                const normUserRole = String(curUserData.role || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+                const canSelectAllStores =
+                    normUserRole === "superadmin" ||
+                    normUserRole === "admin" ||
+                    normUserRole === "akuntan" ||
+                    userLoc === "Toko Utama" ||
+                    userLoc === "Pusat";
+
+                const locSelectEl = document.getElementById("filterLocation");
+                const storeBadgeEl = document.getElementById("expenseStoreStaticBadge");
+                const storeNameEl = document.getElementById("expenseStoreNameText");
+
+                let locFilter = "Semua Toko";
+                if (canSelectAllStores) {
+                    if (locSelectEl) locSelectEl.classList.remove("hidden");
+                    if (storeBadgeEl) {
+                        storeBadgeEl.classList.add("hidden");
+                        storeBadgeEl.classList.remove("flex");
+                    }
+                    locFilter = locSelectEl ? locSelectEl.value : "Semua Toko";
+                } else {
+                    if (locSelectEl) locSelectEl.classList.add("hidden");
+                    if (storeBadgeEl) {
+                        storeBadgeEl.classList.remove("hidden");
+                        storeBadgeEl.classList.add("flex");
+                        if (storeNameEl) storeNameEl.innerText = userLoc;
+                    }
+                    locFilter = userLoc;
+                }
 
                 let url = `${BASE_URL}/api/expenses?page=${currentPage}&limit=${limit}&search=${encodeURIComponent(search)}`;
                 if (shiftFilter === "unclosed") {
@@ -799,7 +841,7 @@
                                         ${new Date(e.tanggal || e.CreatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                                     </div>
                                     <p class="text-[10px] sm:text-[11px] text-slate-400 font-bold"><i class="fas fa-user-circle mr-1"></i>${escapeHTML(e.user?.name || e.user?.Name || "Kasir")}</p>
-                                    <span class="inline-block sm:hidden text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-semibold mt-0.5">${safeLoc}</span>
+                                    <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded font-bold mt-1"><i class="fas fa-store text-[8px] sm:text-[9px]"></i>${safeLoc}</span>
                                 </td>
                                 <td class="px-2.5 py-2.5 sm:px-6 sm:py-4">
                                     <div class="font-bold text-slate-800 text-xs sm:text-sm">${safeDesc}</div>
