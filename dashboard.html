@@ -531,6 +531,7 @@
                                 class="hidden space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-100 animate-in fade-in duration-300"
                             >
                                 <p
+                                    id="customer-container-title"
                                     class="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200/60 pb-1 mb-2"
                                 >
                                     <i class="fas fa-user-tag mr-1"></i> Data
@@ -539,8 +540,9 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label
+                                            for="cust-name"
                                             class="block text-[10px] font-semibold text-slate-400 mb-1"
-                                            >Nama Customer</label
+                                            >Nama Customer <span class="text-rose-500">*</span></label
                                         >
                                         <input
                                             type="text"
@@ -552,7 +554,7 @@
                                         <label
                                             for="cust-phone"
                                             class="block text-[10px] font-semibold text-slate-400 mb-1"
-                                            >No. Telepon</label
+                                            >No. Telepon <span id="cust-phone-req" class="text-rose-500">*</span><span id="cust-phone-opt" class="hidden text-slate-400 font-normal">(Opsional)</span></label
                                         >
                                         <input
                                             type="text"
@@ -658,6 +660,7 @@
                                     >
                                     <select
                                         id="pay-select-bank"
+                                        onchange="onChangePayBank()"
                                         class="w-full bg-slate-900/40 border border-white/20 p-2.5 rounded-xl outline-none font-bold text-xs text-white appearance-none cursor-pointer"
                                     ></select>
                                 </div>
@@ -1036,12 +1039,26 @@
                 return stores[location] || stores["Toko Utama"];
             }
 
-            function toggleCustomerForm() {
-                const isDp = document.getElementById("inp-is-dp").checked;
-                const container = document.getElementById("customer-container");
-                isDp
-                    ? container.classList.remove("hidden")
-                    : container.classList.add("hidden");
+            function isFIFSelectedInDropdown() {
+                const type = document.getElementById("pay-select-type")?.value || "";
+                const bank = document.getElementById("pay-select-bank")?.value || "";
+                return type === "Kredit" && bank.toUpperCase() === "FIF";
+            }
+
+            function hasFIFInPaymentList() {
+                return paymentList.some((p) =>
+                    String(p.label || p.type || "")
+                        .toUpperCase()
+                        .includes("FIF"),
+                );
+            }
+
+            function isFIFPaymentActive() {
+                return isFIFSelectedInDropdown() || hasFIFInPaymentList();
+            }
+
+            function onChangePayBank() {
+                toggleCustomerForm();
             }
 
             function onChangePayType() {
@@ -1052,6 +1069,7 @@
 
                 if (type === "Tunai") {
                     bankWrapper.style.display = "none";
+                    selectBank.innerHTML = "";
                 } else if (type === "Kredit") {
                     bankWrapper.style.display = "block";
                     subLabel.innerText = "Pilih Leasing";
@@ -1070,6 +1088,7 @@
                     <option value="MANDIRI">MANDIRI</option>
                 `;
                 }
+                toggleCustomerForm();
             }
 
             function addPaymentToList() {
@@ -1206,6 +1225,7 @@
                     container.classList.add("hidden");
                     totalText.innerText = "IDR 0";
                     updatePaymentPreview();
+                    toggleCustomerForm();
                     return;
                 }
 
@@ -1230,6 +1250,7 @@
 
                 totalText.innerText = `IDR ${grandTotalPaid.toLocaleString("id-ID")}`;
                 updatePaymentPreview();
+                toggleCustomerForm();
             }
 
             function searchAPI(query) {
@@ -1400,12 +1421,34 @@
             }
 
             function toggleCustomerForm() {
-                const isDp = document.getElementById("inp-is-dp").checked;
-                const isBon = document.getElementById("inp-is-bon").checked;
+                const isDp = document.getElementById("inp-is-dp")?.checked || false;
+                const isBon = document.getElementById("inp-is-bon")?.checked || false;
+                const isFif = isFIFPaymentActive();
                 const container = document.getElementById("customer-container");
+                const titleEl = document.getElementById("customer-container-title");
+                const phoneReq = document.getElementById("cust-phone-req");
+                const phoneOpt = document.getElementById("cust-phone-opt");
 
-                if (isDp || isBon) {
+                if (isDp || isBon || isFif) {
                     container.classList.remove("hidden");
+                    if (titleEl) {
+                        let label = "Data Pelanggan (Wajib Untuk DP)";
+                        if (isBon && isFif) {
+                            label = "Data Pelanggan (Wajib Untuk Bon & FIF)";
+                        } else if (isDp && isFif) {
+                            label = "Data Pelanggan (Wajib Untuk DP & FIF)";
+                        } else if (isBon) {
+                            label = "Data Pelanggan (Wajib Untuk Bon / Utang)";
+                        } else if (isDp) {
+                            label = "Data Pelanggan (Wajib Untuk DP)";
+                        } else if (isFif) {
+                            label = "Data Pelanggan (Wajib Nama Customer Untuk FIF)";
+                        }
+                        titleEl.innerHTML = `<i class="fas fa-user-tag mr-1"></i> ${label}`;
+                    }
+                    const phoneRequired = isDp || isBon;
+                    if (phoneReq) phoneReq.classList.toggle("hidden", !phoneRequired);
+                    if (phoneOpt) phoneOpt.classList.toggle("hidden", phoneRequired);
                 } else {
                     container.classList.add("hidden");
                 }
@@ -2715,7 +2758,7 @@ ${
                 <tr><td>Kasir</td><td class="right">${escapeHTML(userData.name || "Desak Kasir")}</td></tr>
                 <tr><td>Status</td><td class="right font-bold">${statusNota}</td></tr>
                 ${
-                    isDp || isBon
+                    isDp || isBon || hasFIFInPaymentList() || (customerName && customerName !== "-")
                         ? `
                     <tr><td>Pelanggan</td><td class="right font-bold">${escapeHTML(customerName)}</td></tr>
                     <tr><td>No HP</td><td class="right">${escapeHTML(customerPhone)}</td></tr>
@@ -2922,33 +2965,31 @@ ${
                     );
                 }
 
+                const isFif = hasFIFInPaymentList();
+                const needsCustomer = isDp || isBon || isFif;
+
                 const customerPayload = {
-                    name:
-                        isDp || isBon
-                            ? document.getElementById("cust-name").value.trim()
-                            : "",
-                    phone_number:
-                        isDp || isBon
-                            ? document.getElementById("cust-phone").value.trim()
-                            : "",
-                    identity_number:
-                        isDp || isBon
-                            ? document
-                                  .getElementById("cust-identity")
-                                  .value.trim()
-                            : "",
-                    age:
-                        isDp || isBon
-                            ? parseInt(
-                                  document.getElementById("cust-age").value,
-                              ) || 0
-                            : 0,
-                    address:
-                        isDp || isBon
-                            ? document
-                                  .getElementById("cust-address")
-                                  .value.trim()
-                            : "",
+                    name: needsCustomer
+                        ? document.getElementById("cust-name").value.trim()
+                        : "",
+                    phone_number: needsCustomer
+                        ? document.getElementById("cust-phone").value.trim()
+                        : "",
+                    identity_number: needsCustomer
+                        ? document
+                              .getElementById("cust-identity")
+                              .value.trim()
+                        : "",
+                    age: needsCustomer
+                        ? parseInt(
+                              document.getElementById("cust-age").value,
+                          ) || 0
+                        : 0,
+                    address: needsCustomer
+                        ? document
+                              .getElementById("cust-address")
+                              .value.trim()
+                        : "",
                 };
 
                 if (
@@ -2958,6 +2999,16 @@ ${
                     return Swal.fire(
                         "Data Pelanggan Wajib",
                         "Nama dan No. HP Pelanggan wajib diisi untuk transaksi Bon / DP!",
+                        "warning",
+                    );
+                }
+
+                if (isFif && !customerPayload.name) {
+                    const nameInput = document.getElementById("cust-name");
+                    if (nameInput) nameInput.focus();
+                    return Swal.fire(
+                        "Data Pelanggan Wajib",
+                        "Nama Customer wajib diisi untuk metode pembayaran FIF!",
                         "warning",
                     );
                 }

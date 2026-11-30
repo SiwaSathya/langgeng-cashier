@@ -1668,10 +1668,11 @@
                                     0,
                                 ),
                         );
+                        const isFif = paymentMethod.toUpperCase().includes("FIF");
                         const hasPelunasan =
                             paymentMethod.includes("[Pelunasan:") ||
                             (txStatus === "Lunas" &&
-                                (isBon || isDp || customerName));
+                                (isBon || isDp || (customerName && !isFif)));
 
                         // Visualisasi Shift Status Badge (Warna dibedakan: Shift 1 = Hijau Emerald, Shift 2 = Indigo / Ungu, Belum Tutup = Amber / Kuning)
                         const shiftVal = s.shift ?? s.Shift;
@@ -2802,7 +2803,8 @@
                 const paymentMethod = sale.payment_method || sale.PaymentMethod || "Tunai";
                 const customer = sale.customer || sale.Customer;
                 const customerName = customer?.name || customer?.Name || "";
-                const hasPelunasan = paymentMethod.includes("[Pelunasan:") || (txStatus === "Lunas" && (isBon || isDp || customerName));
+                const isFif = paymentMethod.toUpperCase().includes("FIF");
+                const hasPelunasan = paymentMethod.includes("[Pelunasan:") || (txStatus === "Lunas" && (isBon || isDp || (customerName && !isFif)));
 
                 const actions = [];
                 const curUser = (typeof getUserDataFromToken === "function" ? getUserDataFromToken() : null) || {};
@@ -3147,7 +3149,7 @@
                             <tr><td>Kasir</td><td class="right">${escapeHTML(cashierName)}</td></tr>
                             <tr><td>Status</td><td class="right font-bold">${statusNota}</td></tr>
                             ${
-                                isDp || isBon
+                                isDp || isBon || (customerName && customerName !== "-")
                                     ? `
                                 <tr><td>Pelanggan</td><td class="right font-bold">${escapeHTML(customerName)}</td></tr>
                                 <tr><td>No HP</td><td class="right">${escapeHTML(customerPhone)}</td></tr>
