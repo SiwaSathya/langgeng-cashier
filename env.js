@@ -29,8 +29,9 @@
   if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
     window.addEventListener("load", function () {
       navigator.serviceWorker
-        .register("sw.js")
+        .register("sw.js", { updateViaCache: "none" })
         .then(function (reg) {
+          reg.update().catch(function () {});
           console.log("[SmartPOS PWA] Service Worker aktif:", reg.scope);
         })
         .catch(function (err) {

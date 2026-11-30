@@ -3,7 +3,7 @@
  * Menyediakan caching aset offline, waktu muat super cepat, dan instalasi native di Windows, Mac, Android, dan iOS.
  */
 
-const CACHE_NAME = "langgeng-smartpos-v17";
+const CACHE_NAME = "langgeng-smartpos-v18";
 
 const STATIC_ASSETS = [
   "./",
@@ -31,6 +31,7 @@ const STATIC_ASSETS = [
   "./vendor/tailwindcss.js",
   "./vendor/alpine.min.js",
   "./vendor/sweetalert2.all.min.js",
+  "./vendor/chart.umd.min.js",
 ];
 
 // 1. Install Event: Cache Aset Inti Aplikasi
@@ -68,35 +69,83 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// 3. Fetch Event: Strategi Network-First untuk API dan Stale-While-Revalidate untuk Aset Statis
+// 3. Fetch Event:
+//    - Cross-origin (CDN FontAwesome, Google Fonts, Railway API/MinIO, dll.) TIDAK di-intercept SW
+//      agar selalu mengikuti CSP & SRI native browser dan tidak pernah terkena blokir connect-src SW.
+//    - Navigasi HTML & JS aplikasi: Network-First dengan fallback cache (cegah mismatch HTML/JS pasca deploy).
+//    - Aset statis lokal (vendor/, logo.svg, manifest.json): Stale-While-Revalidate.
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Jangan sentuh API / SSE stream / backend dynamic calls (selalu real-time via network)
+  // Wajib lewati non-GET, cross-origin (CDN/API/Storage), endpoint API/SSE, dan skema non-HTTP(S)
   if (
     request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
     url.pathname.startsWith("/api/") ||
     url.pathname.includes("/stream/") ||
-    url.protocol === "chrome-extension:"
+    url.pathname.endsWith("/sw.js")
   ) {
     return;
   }
 
-  // Untuk navigasi HTML dan aset statis: Stale-While-Revalidate
+  const isAppDocumentOrScript =
+    request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    (url.pathname.endsWith(".js") && !url.pathname.includes("/vendor/"));
+
+  if (isAppDocumentOrScript) {
+    // Network-First: selalu ambil versi terbaru dari server, fallback ke cache saat offline
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.ok &&
+            networkResponse.type === "basic"
+          ) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() =>
+          caches.match(request).then((cachedResponse) => {
+            if (cachedResponse) return cachedResponse;
+            return new Response("Offline - halaman belum tersedia di cache.", {
+              status: 503,
+              statusText: "Service Unavailable",
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            });
+          }),
+        ),
+    );
+    return;
+  }
+
+  // Untuk aset statis lokal (vendor/, gambar lokal, manifest): Stale-While-Revalidate
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.match(request).then((cachedResponse) => {
         const fetchPromise = fetch(request)
           .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
+            if (
+              networkResponse &&
+              networkResponse.ok &&
+              networkResponse.type === "basic"
+            ) {
               cache.put(request, networkResponse.clone());
             }
             return networkResponse;
           })
           .catch(() => {
-            // Jika koneksi internet terputus (offline), kembalikan response dari cache
-            return cachedResponse;
+            if (cachedResponse) return cachedResponse;
+            return new Response("", {
+              status: 503,
+              statusText: "Service Unavailable",
+            });
           });
 
         return cachedResponse || fetchPromise;
