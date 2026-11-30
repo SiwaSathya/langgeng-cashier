@@ -426,6 +426,16 @@
                                 <option value="unchecked">Belum Dicek (Unchecked)</option>
                             </select>
                             <select
+                                id="journalSourceFilter"
+                                onchange="journalPage = 1; fetchJournals()"
+                                class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                title="Filter sumber data jurnal (Manual vs Otomatis)"
+                            >
+                                <option value="">Semua Sumber</option>
+                                <option value="auto">Otomatis (Sistem)</option>
+                                <option value="manual">Manual (Akuntan)</option>
+                            </select>
+                            <select
                                 id="journalPeriodPreset"
                                 onchange="applyPeriodPreset(this.value)"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
@@ -895,6 +905,16 @@
                                     class="pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none text-xs font-medium"
                                 />
                             </div>
+                            <select
+                                id="piutangSourceFilter"
+                                onchange="piutangPage = 1; fetchPiutang()"
+                                class="bg-slate-50 border border-slate-100 px-3 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                title="Filter sumber data piutang (Manual vs Otomatis)"
+                            >
+                                <option value="">Semua Sumber</option>
+                                <option value="auto">Otomatis</option>
+                                <option value="manual">Manual</option>
+                            </select>
                             <input
                                 type="date"
                                 id="piutangStartDate"
@@ -2060,6 +2080,7 @@
                 const start = document.getElementById("journalStartDate").value;
                 const end = document.getElementById("journalEndDate").value;
                 const status = document.getElementById("journalStatusFilter")?.value || "";
+                const source = document.getElementById("journalSourceFilter")?.value || "";
                 const tbody = document.getElementById("journalTableBody");
                 const countInfoEl = document.getElementById("journalCountInfo");
 
@@ -2068,6 +2089,7 @@
                 if (search) url += `&search=${encodeURIComponent(search)}`;
                 if (start && end) url += `&start_date=${start}&end_date=${end}`;
                 if (status) url += `&status=${encodeURIComponent(status)}`;
+                if (source) url += `&source=${encodeURIComponent(source)}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
                 tbody.innerHTML = `<tr><td colspan="7" class="px-8 py-16 text-center text-slate-400 font-medium text-xs sm:text-sm"><i class="fas fa-circle-notch fa-spin mr-2 text-blue-500"></i>Memuat transaksi jurnal...</td></tr>`;
@@ -2122,7 +2144,7 @@
                             html += `
                             <tr class="hover:bg-slate-50/50 ${isFirst ? "border-t-2 border-slate-200" : ""}">
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 align-top whitespace-nowrap">
-                                    ${isFirst ? `<span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span><p class="font-mono text-[11px] text-blue-600 font-bold">${escapeHTML(entry.entry_number || "-")}</p>` : ""}
+                                    ${isFirst ? `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold">${escapeHTML(entry.entry_number || "-")}</p>` : ""}
                                 </td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[160px]">
                                     <div class="${isCredit ? "pl-4 sm:pl-8" : ""}">
@@ -2220,6 +2242,7 @@
             function exportJournalsExcel() {
                 const search = document.getElementById("journalSearch")?.value || "";
                 const status = document.getElementById("journalStatusFilter")?.value || "";
+                const source = document.getElementById("journalSourceFilter")?.value || "";
                 const location = document.getElementById("globalStoreFilter")?.value || "";
 
                 let start = "";
@@ -2242,6 +2265,7 @@
                 if (end) params.append("end_date", end);
                 if (search && currentActiveTab === "tab-jurnal") params.append("search", search);
                 if (status && currentActiveTab === "tab-jurnal") params.append("status", status);
+                if (source && currentActiveTab === "tab-jurnal") params.append("source", source);
                 if (location && location !== "Semua Toko") params.append("location", location);
 
                 const dateTag = start ? (end && end !== start ? `${start}_${end}` : start) : new Date().toISOString().slice(0, 10);
@@ -3369,12 +3393,14 @@
                 const search = document.getElementById("piutangSearch").value;
                 const start = document.getElementById("piutangStartDate").value;
                 const end = document.getElementById("piutangEndDate").value;
+                const source = document.getElementById("piutangSourceFilter")?.value || "";
                 const tbody = document.getElementById("piutangTableBody");
                 const tfoot = document.getElementById("piutangTableFoot");
 
                 let url = `${BASE_URL}/api/accounting/piutang?page=${piutangPage}&limit=100&group_by=phone`;
                 if (search) url += `&search=${encodeURIComponent(search)}`;
                 if (start && end) url += `&start_date=${start}&end_date=${end}`;
+                if (source) url += `&source=${encodeURIComponent(source)}`;
 
                 tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400 font-mono">Memuat data piutang dagang...</td></tr>`;
 
@@ -3472,7 +3498,10 @@
                                 <td class="px-6 py-2.5 text-right font-bold text-emerald-600 border-r border-slate-200">${formatRupiah(p.kredit || 0)}</td>
                                 <td class="px-6 py-2.5 text-right font-extrabold text-slate-900 border-r border-slate-200">${formatRupiah(p.saldo_akhir || 0)}</td>
                                 <td class="px-6 py-2.5 text-center border-r border-slate-200">
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${isLunas ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${escapeHTML(p.status)}</span>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${isLunas ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${escapeHTML(p.status)}</span>
+                                        ${p.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}
+                                    </div>
                                 </td>
                                 <td class="px-6 py-2.5 text-center whitespace-nowrap">
                                     <div class="hidden sm:inline-flex items-center gap-1.5 justify-center">
