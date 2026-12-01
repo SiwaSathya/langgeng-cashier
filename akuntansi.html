@@ -306,24 +306,24 @@
         <!-- MAIN CONTENT -->
         <main id="main-content" class="flex-1 p-3.5 sm:p-6 lg:p-10 min-w-0 w-full overflow-y-auto custom-scroll">
             <!-- HEADER SECTION -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-                <div>
-                    <h1 class="text-lg sm:text-3xl font-extrabold text-slate-800 tracking-tight leading-tight">
+            <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-800 tracking-tight leading-tight">
                         Siklus Akuntansi Keuangan
                     </h1>
                     <p class="text-slate-400 mt-0.5 sm:mt-1 font-medium text-xs sm:text-sm">
-                        Buku Harian, Rekapitulasi, Buku Besar, Laporan Keuangan SAK, Bagan Akun, Piutang, & Period Locking.
+                        Buku Harian, Rekapitulasi, Buku Besar, Laporan Keuangan SAK, Bagan Akun, Piutang, &amp; Period Locking.
                     </p>
                 </div>
-                <div class="flex gap-2 sm:gap-3 items-center flex-wrap sm:flex-nowrap">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
                     <!-- Filter Toko Global (Semua / Satu Persatu) -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-50 border border-slate-200 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-sm text-xs">
+                    <div class="flex items-center gap-1.5 bg-white border border-slate-200 px-3 h-10 sm:h-11 rounded-xl shadow-2xs text-xs">
                         <i class="fas fa-store text-blue-600 text-xs"></i>
-                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Lokasi:</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">Lokasi:</span>
                         <select
                             id="globalStoreFilter"
                             onchange="onStoreFilterChanged()"
-                            class="bg-transparent font-extrabold text-xs text-slate-800 outline-none cursor-pointer pr-1 sm:pr-2"
+                            class="bg-transparent font-extrabold text-xs text-slate-800 outline-none cursor-pointer pr-1"
                         >
                             <option value="Semua Toko">🌐 Semua Toko</option>
                             <option value="Toko Utama">🏬 Toko Utama</option>
@@ -337,22 +337,23 @@
                         id="btn-sync-all-superadmin"
                         onclick="startSuperAdminSyncAll()"
                         style="display: none;"
-                        class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-4 sm:px-5 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-amber-100 text-xs sm:text-sm shrink-0 cursor-pointer"
+                        class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 sm:px-4 h-10 sm:h-11 rounded-xl font-bold items-center justify-center gap-1.5 transition-all shadow-sm shadow-amber-100 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer"
                         title="Khusus Superadmin: Sinkronkan seluruh data POS ke Akuntansi (Fase 1–3) dengan progress bar real-time. Data manual & jurnal Penyusutan/Closing/Opname tetap aman."
                     >
-                        <i class="fas fa-sync-alt text-xs"></i> Sync-All Akuntansi
+                        <i class="fas fa-sync-alt text-xs"></i> Sync-All
                     </button>
                     <button
                         type="button"
                         onclick="exportJournalsExcel()"
-                        class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-5 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-emerald-100 text-xs sm:text-sm shrink-0 cursor-pointer"
-                        title="Export semua laporan akuntansi (7 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang, Laba Rugi, Neraca) dalam 1 file Excel"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 sm:px-4 h-10 sm:h-11 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-emerald-100 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer"
+                        title="Buka pilihan Export Excel — pilih 1 atau lebih sheet laporan beserta filter data"
                     >
-                        <i class="fas fa-file-excel text-sm"></i> Export Excel (Semua Sheet)
+                        <i class="fas fa-file-excel text-sm"></i> Export Excel
                     </button>
                     <button
+                        type="button"
                         onclick="openJournalModal()"
-                        class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-md sm:shadow-lg shadow-blue-100 text-xs sm:text-sm shrink-0"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 sm:px-4 h-10 sm:h-11 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-blue-100 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer"
                     >
                         <i class="fas fa-plus text-xs"></i> Tambah Jurnal Harian
                     </button>
@@ -493,6 +494,17 @@
                                 <option value="manual">Manual (Akuntan)</option>
                             </select>
                             <select
+                                id="journalShiftFilter"
+                                onchange="journalPage = 1; fetchJournals()"
+                                class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                title="Filter transaksi jurnal berdasarkan Shift Kasir (Shift 1 / Shift 2)"
+                            >
+                                <option value="">Semua Shift</option>
+                                <option value="1">Shift 1</option>
+                                <option value="2">Shift 2</option>
+                                <option value="unclosed">Belum Tutup / Non-Shift</option>
+                            </select>
+                            <select
                                 id="journalPeriodPreset"
                                 onchange="applyPeriodPreset(this.value)"
                                 class="bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
@@ -520,18 +532,10 @@
                             <button
                                 type="button"
                                 onclick="fetchJournals()"
-                                class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-3 rounded-xl font-bold text-xs"
+                                class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3.5 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition-colors"
                                 title="Segarkan Data"
                             >
                                 <i class="fas fa-sync-alt"></i>
-                            </button>
-                            <button
-                                type="button"
-                                onclick="exportJournalsExcel()"
-                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs flex items-center gap-2 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
-                                title="Download seluruh laporan akuntansi (7 Sheet: Buku Harian, Rekapitulasi, Buku Besar, Bagan Akun, Piutang, Laba Rugi, Neraca) ke Excel (.xlsx)"
-                            >
-                                <i class="fas fa-file-excel text-sm"></i> Export Excel (7 Sheet)
                             </button>
                         </div>
                     </div>
@@ -843,6 +847,17 @@
                                     <option value="today">Hari Ini</option>
                                     <option value="this_month" selected>Bulan Ini</option>
                                     <option value="this_year">Tahun Ini</option>
+                                </select>
+                                <select
+                                    id="ledgerShiftFilter"
+                                    onchange="fetchLedger()"
+                                    class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
+                                    title="Filter mutasi Buku Besar (termasuk akun KAS) berdasarkan Shift"
+                                >
+                                    <option value="">Semua Shift</option>
+                                    <option value="1">Shift 1</option>
+                                    <option value="2">Shift 2</option>
+                                    <option value="unclosed">Belum Tutup / Non-Shift</option>
                                 </select>
                                 <input
                                     type="date"
@@ -2059,12 +2074,20 @@
                         />
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">Tipe Jurnal</label>
                             <select id="j_entry_type" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
                                 <option value="GENERAL">Jurnal Umum (GENERAL)</option>
                                 <option value="ADJUSTMENT">Jurnal Penyesuaian (ADJUSTMENT)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-wider">Shift Kasir (Opsional)</label>
+                            <select id="j_shift" class="w-full bg-slate-50 border border-slate-100 p-3 rounded-2xl outline-none font-bold text-slate-700 text-xs focus:border-blue-400">
+                                <option value="">Non-Shift / Umum</option>
+                                <option value="1">Shift 1</option>
+                                <option value="2">Shift 2</option>
                             </select>
                         </div>
                         <div>
@@ -2149,6 +2172,326 @@
                         >
                             <i class="fas fa-check-double"></i> Simpan &amp; Posting
                         </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL EXPORT EXCEL AKUNTANSI (PILIH SHEET & FILTER DATA) -->
+        <div
+            id="exportExcelModal"
+            onclick="if (event.target === this) closeExportExcelModal()"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4"
+        >
+            <div class="bg-white w-full max-w-2xl rounded-2xl sm:rounded-3xl shadow-2xl animate-fade-in overflow-hidden max-h-[92vh] flex flex-col border border-slate-100">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50/80 via-white to-white shrink-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-200">
+                            <i class="fas fa-file-excel text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">
+                                Export Laporan Akuntansi (Excel)
+                            </h3>
+                            <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                                Pilih 1 atau beberapa sheet laporan beserta filter data yang ingin diunduh.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        data-shortcut-badged="true"
+                        type="button"
+                        onclick="closeExportExcelModal()"
+                        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                        title="Tutup"
+                    >
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <form id="exportExcelForm" onsubmit="submitExportExcelModal(event)" class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-5 flex-1">
+                    <!-- SECTION 1: PILIH SHEET -->
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fas fa-layer-group text-emerald-600"></i> 1. Pilih Sheet / Tab Laporan
+                            </label>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button
+                        data-shortcut-badged="true"
+                                    type="button"
+                                    onclick="applyExportSheetPreset('all')"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors cursor-pointer"
+                                >
+                                    Semua (7 Sheet)
+                                </button>
+                                <button
+                        data-shortcut-badged="true"
+                                    type="button"
+                                    id="btnExportPresetActiveTab"
+                                    onclick="applyExportSheetPreset('active')"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors cursor-pointer"
+                                >
+                                    Tab Aktif Saja
+                                </button>
+                                <button
+                        data-shortcut-badged="true"
+                                    type="button"
+                                    onclick="applyExportSheetPreset('kas')"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition-colors cursor-pointer"
+                                >
+                                    Jurnal &amp; Kas
+                                </button>
+                                <button
+                        data-shortcut-badged="true"
+                                    type="button"
+                                    onclick="applyExportSheetPreset('sak')"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors cursor-pointer"
+                                >
+                                    Laba Rugi &amp; Neraca
+                                </button>
+                                <button
+                        data-shortcut-badged="true"
+                                    type="button"
+                                    onclick="applyExportSheetPreset('none')"
+                                    class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors cursor-pointer"
+                                >
+                                    Kosongkan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="exportSheetCheckboxGrid">
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="buku_harian" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-book text-blue-600 text-[11px]"></i> 1. Buku Harian (Jurnal Umum)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Seluruh ayat jurnal, Shift 1/2, Sumber &amp; baris Kas</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="rekapitulasi" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-balance-scale text-indigo-600 text-[11px]"></i> 2. Rekapitulasi (Neraca Saldo)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Ringkasan total Debet &amp; Kredit per akun</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="buku_besar" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-file-invoice-dollar text-emerald-600 text-[11px]"></i> 3. Buku Besar (General Ledger)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Mutasi &amp; saldo berjalan tiap akun (termasuk 1101 KAS)</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="bagan_akun" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-list-ol text-slate-600 text-[11px]"></i> 4. Bagan Akun (COA)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Daftar lengkap kode, nama &amp; klasifikasi akun</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="piutang" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-hand-holding-usd text-teal-600 text-[11px]"></i> 5. Piutang Dagang (AR)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Kartu tagihan DP/Bon pelanggan &amp; sisa piutang</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="laba_rugi" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-chart-line text-amber-600 text-[11px]"></i> 6. Laporan Laba Rugi (SAK)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pendapatan, HPP, beban operasional &amp; laba bersih</div>
+                                </div>
+                            </label>
+
+                            <label class="export-sheet-card sm:col-span-2 flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/40 cursor-pointer transition-all select-none">
+                                <input type="checkbox" name="export_sheets" value="neraca" onchange="updateExportModalSummary()" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" checked />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fas fa-landmark text-cyan-600 text-[11px]"></i> 7. Neraca (Balance Sheet SAK)
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Posisi Aset, Liabilitas &amp; Ekuitas per tanggal akhir periode</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: FILTER DATA -->
+                    <div class="space-y-3 pt-4 border-t border-slate-100">
+                        <label class="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-filter text-blue-600"></i> 2. Filter Data yang Diambil
+                        </label>
+
+                        <!-- Periode & Tanggal -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Preset Periode</label>
+                                <select
+                                    id="expPeriodPreset"
+                                    onchange="applyExportPeriodPreset(this.value)"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                >
+                                    <option value="custom">Periode Kustom</option>
+                                    <option value="today">Hari Ini</option>
+                                    <option value="this_month">Bulan Ini</option>
+                                    <option value="last_month">Bulan Lalu</option>
+                                    <option value="this_year">Tahun Ini</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Dari Tanggal</label>
+                                <input
+                                    type="date"
+                                    id="expStartDate"
+                                    onchange="document.getElementById('expPeriodPreset').value='custom'"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Sampai Tanggal</label>
+                                <input
+                                    type="date"
+                                    id="expEndDate"
+                                    onchange="document.getElementById('expPeriodPreset').value='custom'"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Lokasi, Shift, Akun Buku Besar -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Lokasi / Toko</label>
+                                <select
+                                    id="expLocation"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                >
+                                    <option value="Semua Toko">🌐 Semua Toko</option>
+                                    <option value="Toko Utama">🏬 Toko Utama</option>
+                                    <option value="Toko Sudirman">🏬 Toko Sudirman</option>
+                                    <option value="Toko Paye">🏬 Toko Paye</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Shift Kasir</label>
+                                <select
+                                    id="expShift"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                >
+                                    <option value="">Semua Shift</option>
+                                    <option value="1">Shift 1</option>
+                                    <option value="2">Shift 2</option>
+                                    <option value="unclosed">Belum Tutup / Non-Shift</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Akun Buku Besar</label>
+                                <select
+                                    id="expAccountId"
+                                    class="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                >
+                                    <option value="0">Semua Akun</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Filter Tambahan Buku Harian -->
+                        <div class="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                Filter Lanjutan (Khusus Buku Harian)
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Sumber Input</label>
+                                    <select
+                                        id="expSource"
+                                        class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                    >
+                                        <option value="">Semua Sumber</option>
+                                        <option value="auto">Otomatis (Sistem)</option>
+                                        <option value="manual">Manual (Akuntan)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status Jurnal</label>
+                                    <select
+                                        id="expJournalStatus"
+                                        class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                    >
+                                        <option value="">Semua Status</option>
+                                        <option value="POSTED">POSTED (Final)</option>
+                                        <option value="DRAFT">DRAFT</option>
+                                        <option value="VOIDED">VOIDED</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Checklist</label>
+                                    <select
+                                        id="expCheckStatus"
+                                        class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-emerald-400 cursor-pointer"
+                                    >
+                                        <option value="">Semua Checklist</option>
+                                        <option value="checked">Sudah Dicek</option>
+                                        <option value="unchecked">Belum Dicek</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kata Kunci (Opsional)</label>
+                                <input
+                                    type="text"
+                                    id="expSearch"
+                                    placeholder="Cari uraian transaksi, nomor bukti (JV-...), atau referensi invoice..."
+                                    class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div id="exportModalSummaryText" class="text-xs font-bold text-slate-600">
+                            Dipilih: 7 Sheet
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <button
+                        data-shortcut-badged="true"
+                                type="button"
+                                onclick="closeExportExcelModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
+                            >
+                                Batal
+                            </button>
+                            <button
+                        data-shortcut-badged="true"
+                                type="submit"
+                                id="btnConfirmExportExcel"
+                                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-xs flex items-center gap-2 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
+                            >
+                                <i class="fas fa-download"></i>
+                                <span id="btnConfirmExportExcelLabel">Download Excel (7 Sheet)</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -3232,6 +3575,112 @@
                 fetchJournals();
             }
 
+            function isKasOrBankAccount(acc) {
+                if (!acc) return false;
+                const code = String(acc.code || "").trim();
+                const name = String(acc.name || "").toUpperCase();
+                const cf = String(acc.cash_flow_category || "").toUpperCase();
+                return code === "1101" || code.startsWith("110") || cf === "CASH" || name.includes("KAS") || name.includes("BANK");
+            }
+
+            function resolveJournalSourceText(sourceLabel, entryType, entryNumber, isManual) {
+                if (sourceLabel && String(sourceLabel).trim()) return String(sourceLabel).trim();
+                const et = String(entryType || "").toUpperCase().trim();
+                const en = String(entryNumber || "").toUpperCase().trim();
+                const map = {
+                    AUTO_SALES: "Penjualan POS",
+                    AUTO_PELUNASAN: "Pelunasan Piutang",
+                    AUTO_EXPENSE: "Pengeluaran Kas",
+                    AUTO_PURCHASE: "Pembelian Stok",
+                    AUTO_RETUR: "Retur Penjualan",
+                    CASH_RECEIPT: "Kas & Bank (Masuk)",
+                    CASH_PAYMENT: "Kas & Bank (Keluar)",
+                    CASH_TRANSFER: "Transfer Kas & Bank",
+                    AR_PAYMENT: "Pelunasan Piutang (AR)",
+                    AP_PAYMENT: "Pembayaran Utang (AP)",
+                    OPNAME_ADJUST: "Stock Opname",
+                    DEPRECIATION: "Penyusutan Aset",
+                    ASSET_DISPOSAL: "Pelepasan Aset",
+                    OPENING_BALANCE: "Saldo Awal",
+                    ADJUSTMENT: "Jurnal Penyesuaian",
+                    REVERSING: "Jurnal Pembalik (Void)",
+                    CLOSING: "Tutup Buku",
+                };
+                if (map[et]) return map[et];
+                if (en.startsWith("JV-SALES-")) return "Penjualan POS";
+                if (en.startsWith("JV-PELUNASAN-")) return "Pelunasan Piutang";
+                if (en.startsWith("JV-EXP-")) return "Pengeluaran Kas";
+                if (en.startsWith("JV-BUY-")) return "Pembelian Stok";
+                if (en.startsWith("JV-RETUR-")) return "Retur Penjualan";
+                if (en.startsWith("JV-CBR-")) return "Kas & Bank (Masuk)";
+                if (en.startsWith("JV-CBP-")) return "Kas & Bank (Keluar)";
+                if (en.startsWith("JV-CBT-")) return "Transfer Kas & Bank";
+                if (en.startsWith("JV-OPNAME-")) return "Stock Opname";
+                return isManual ? "Jurnal Manual" : "Sistem Akuntansi";
+            }
+
+            function getJournalShiftBadgeHTML(shift, entryType, entryNumber, isManual) {
+                const sNum = Number(shift || 0);
+                if (sNum === 1) {
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200" title="Transaksi tercatat pada Shift 1"><i class="fas fa-sun text-[9px] text-amber-500"></i> Shift 1</span>`;
+                }
+                if (sNum === 2) {
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-violet-50 text-violet-700 border border-violet-200" title="Transaksi tercatat pada Shift 2"><i class="fas fa-moon text-[9px] text-violet-500"></i> Shift 2</span>`;
+                }
+                if (sNum > 2) {
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-cyan-50 text-cyan-700 border border-cyan-200"><i class="fas fa-layer-group text-[9px]"></i> Shift ${sNum}</span>`;
+                }
+                const et = String(entryType || "").toUpperCase();
+                const en = String(entryNumber || "").toUpperCase();
+                const isShiftable =
+                    et === "AUTO_SALES" ||
+                    et === "AUTO_PELUNASAN" ||
+                    et === "AUTO_EXPENSE" ||
+                    et === "AUTO_RETUR" ||
+                    en.startsWith("JV-SALES-") ||
+                    en.startsWith("JV-PELUNASAN-") ||
+                    en.startsWith("JV-EXP-") ||
+                    en.startsWith("JV-RETUR-");
+                if (isShiftable) {
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Transaksi kasir belum dilakukan Tutup Shift"><i class="fas fa-clock text-[9px]"></i> Belum Tutup Shift</span>`;
+                }
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200" title="Transaksi non-shift / umum"><i class="fas fa-minus-circle text-[9px]"></i> Non-Shift</span>`;
+            }
+
+            function getJournalSourceBadgeHTML(sourceLabel, entryType, entryNumber, isManual, withPrefix = true) {
+                const label = resolveJournalSourceText(sourceLabel, entryType, entryNumber, isManual);
+                const lower = label.toLowerCase();
+                let cls = "bg-slate-50 text-slate-700 border-slate-200";
+                let icon = "fa-tag";
+                if (lower.includes("penjualan")) {
+                    cls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                    icon = "fa-cash-register";
+                } else if (lower.includes("pelunasan") || lower.includes("piutang")) {
+                    cls = "bg-teal-50 text-teal-700 border-teal-200";
+                    icon = "fa-hand-holding-usd";
+                } else if (lower.includes("pengeluaran")) {
+                    cls = "bg-rose-50 text-rose-700 border-rose-200";
+                    icon = "fa-receipt";
+                } else if (lower.includes("pembelian")) {
+                    cls = "bg-amber-50 text-amber-700 border-amber-200";
+                    icon = "fa-truck-loading";
+                } else if (lower.includes("retur")) {
+                    cls = "bg-orange-50 text-orange-700 border-orange-200";
+                    icon = "fa-undo";
+                } else if (lower.includes("kas & bank") || lower.includes("transfer")) {
+                    cls = "bg-sky-50 text-sky-700 border-sky-200";
+                    icon = "fa-university";
+                } else if (lower.includes("manual")) {
+                    cls = "bg-purple-50 text-purple-700 border-purple-200";
+                    icon = "fa-pen-nib";
+                } else if (lower.includes("opname")) {
+                    cls = "bg-indigo-50 text-indigo-700 border-indigo-200";
+                    icon = "fa-boxes-stacked";
+                }
+                const prefixHtml = withPrefix ? `<span class="opacity-70 font-semibold">Sumber:</span> ` : "";
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${cls}" title="Sumber Transaksi: ${escapeHTML(label)}"><i class="fas ${icon} text-[9px]"></i> ${prefixHtml}${escapeHTML(label)}</span>`;
+            }
+
             async function fetchJournals() {
                 if (fetchJournalsController) {
                     fetchJournalsController.abort();
@@ -3245,6 +3694,7 @@
                 const status = document.getElementById("journalStatusFilter")?.value || "";
                 const journalStatus = document.getElementById("journalLifecycleFilter")?.value || "";
                 const source = document.getElementById("journalSourceFilter")?.value || "";
+                const shift = document.getElementById("journalShiftFilter")?.value || "";
                 const tbody = document.getElementById("journalTableBody");
                 const countInfoEl = document.getElementById("journalCountInfo");
 
@@ -3255,6 +3705,7 @@
                 if (status) url += `&status=${encodeURIComponent(status)}`;
                 if (journalStatus) url += `&journal_status=${encodeURIComponent(journalStatus)}`;
                 if (source) url += `&source=${encodeURIComponent(source)}`;
+                if (shift) url += `&shift=${encodeURIComponent(shift)}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
                 tbody.innerHTML = `<tr><td colspan="7" class="px-8 py-16 text-center text-slate-400 font-medium text-xs sm:text-sm"><i class="fas fa-circle-notch fa-spin mr-2 text-blue-500"></i>Memuat transaksi jurnal...</td></tr>`;
@@ -3340,18 +3791,32 @@
                                 `
                                   : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400" title="Jurnal terkunci (Immutable)"><i class="fas fa-lock"></i> Terkunci</span>`;
 
+                        const shiftBadge = getJournalShiftBadgeHTML(entry.shift, entry.entry_type, entry.entry_number, entry.is_manual);
+                        const sourceBadge = getJournalSourceBadgeHTML(entry.source_label, entry.entry_type, entry.entry_number, entry.is_manual, true);
+                        const locBadge = entry.location
+                            ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200" title="Lokasi / Cabang"><i class="fas fa-store text-[8px]"></i> ${escapeHTML(entry.location)}</span>`
+                            : "";
+
                         items.forEach((it, idx) => {
                             const isFirst = idx === 0;
                             const isCredit = it.kredit > 0;
+                            const isKasLine = isKasOrBankAccount(it.account);
+                            const kasMetaStrip = isKasLine
+                                ? `<div class="flex items-center gap-1.5 flex-wrap mt-1">${shiftBadge}${sourceBadge}${locBadge}</div>`
+                                : "";
                             html += `
                             <tr class="hover:bg-slate-50/50 ${jStatus === "VOIDED" ? "opacity-65 bg-rose-50/20" : ""} ${isFirst ? "border-t-2 border-slate-200" : ""}">
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 align-top whitespace-nowrap">
-                                    ${isFirst ? `<div class="flex items-center gap-1 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${statusPill}${typeBadge}${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold mt-0.5">${escapeHTML(entry.entry_number || "-")}${entry.cost_center ? ` <span class="text-slate-400 font-sans">• ${escapeHTML(entry.cost_center)}</span>` : ""}</p>` : ""}
+                                    ${isFirst ? `<div class="flex items-center gap-1 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${statusPill}${typeBadge}${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold mt-0.5">${escapeHTML(entry.entry_number || "-")}${entry.cost_center ? ` <span class="text-slate-400 font-sans">• ${escapeHTML(entry.cost_center)}</span>` : ""}</p><div class="flex items-center gap-1 flex-wrap mt-1">${shiftBadge}${sourceBadge}</div>` : ""}
                                 </td>
-                                <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[160px]">
+                                <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 min-w-[200px]">
                                     <div class="${isCredit ? "pl-4 sm:pl-8" : ""}">
-                                        <span class="font-bold text-xs sm:text-sm ${isCredit ? "text-slate-700" : "text-slate-900"}">${escapeHTML(it.account?.name || "Akun")}</span>
-                                        ${isFirst && entry.description ? `<p class="text-xs text-slate-400 font-medium italic mt-0.5">${escapeHTML(entry.description)}</p>` : (!isCredit && it.description ? `<p class="text-[11px] text-slate-400 font-medium mt-0.5">${escapeHTML(it.description)}</p>` : "")}
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="font-bold text-xs sm:text-sm ${isCredit ? "text-slate-700" : "text-slate-900"}">${escapeHTML(it.account?.name || "Akun")}</span>
+                                            ${isKasLine ? `<span class="text-[10px] font-mono font-bold text-slate-400">(${escapeHTML(it.account?.code || "KAS")})</span>` : ""}
+                                        </div>
+                                        ${kasMetaStrip}
+                                        ${isFirst && entry.description ? `<p class="text-xs text-slate-400 font-medium italic mt-1">${escapeHTML(entry.description)}</p>` : (!isCredit && it.description ? `<p class="text-[11px] text-slate-400 font-medium mt-0.5">${escapeHTML(it.description)}</p>` : "")}
                                     </div>
                                 </td>
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-xs font-mono font-bold text-slate-400 whitespace-nowrap">${escapeHTML(entry.reference || it.account?.code || "-")}</td>
@@ -3436,13 +3901,58 @@
                 fetchJournals();
             }
 
-            function exportJournalsExcel() {
-                const search = document.getElementById("journalSearch")?.value || "";
-                const status = document.getElementById("journalStatusFilter")?.value || "";
-                const journalStatus = document.getElementById("journalLifecycleFilter")?.value || "";
-                const source = document.getElementById("journalSourceFilter")?.value || "";
-                const location = document.getElementById("globalStoreFilter")?.value || "";
+            const EXPORT_SHEET_LABELS = {
+                buku_harian: "Buku Harian",
+                rekapitulasi: "Rekapitulasi",
+                buku_besar: "Buku Besar",
+                bagan_akun: "Bagan Akun",
+                piutang: "Piutang",
+                laba_rugi: "Laba Rugi",
+                neraca: "Neraca",
+            };
 
+            function getActiveTabExportSheets() {
+                switch (currentActiveTab) {
+                    case "tab-jurnal":
+                        return { label: "Buku Harian", sheets: ["buku_harian"] };
+                    case "tab-rekap":
+                        return { label: "Rekapitulasi", sheets: ["rekapitulasi"] };
+                    case "tab-ledger":
+                        return { label: "Buku Besar", sheets: ["buku_besar"] };
+                    case "tab-coa":
+                        return { label: "Bagan Akun", sheets: ["bagan_akun"] };
+                    case "tab-piutang":
+                        return { label: "Piutang", sheets: ["piutang"] };
+                    case "tab-reports":
+                        return { label: "Laba Rugi & Neraca", sheets: ["laba_rugi", "neraca"] };
+                    default:
+                        return {
+                            label: "Semua Sheet",
+                            sheets: Object.keys(EXPORT_SHEET_LABELS),
+                        };
+                }
+            }
+
+            function exportJournalsExcel() {
+                openExportExcelModal();
+            }
+
+            function openExportExcelModal() {
+                const modal = document.getElementById("exportExcelModal");
+                if (!modal) return;
+
+                // Populate dropdown akun Buku Besar dari accountsList
+                const expAccSel = document.getElementById("expAccountId");
+                if (expAccSel) {
+                    const currentLedgerAcc = document.getElementById("ledgerAccountSelect")?.value || "0";
+                    const list = (window.accountsList || accountsList || []).filter((a) => !a.is_header);
+                    expAccSel.innerHTML =
+                        '<option value="0">Semua Akun Buku Besar</option>' +
+                        list.map((a) => `<option value="${a.ID}">${escapeHTML(a.code)} - ${escapeHTML(a.name)}</option>`).join("");
+                    expAccSel.value = currentActiveTab === "tab-ledger" ? currentLedgerAcc : "0";
+                }
+
+                // Ambil tanggal default dari tab yang sedang aktif
                 let start = "";
                 let end = "";
                 if (currentActiveTab === "tab-rekap") {
@@ -3461,19 +3971,181 @@
                 if (!start) start = document.getElementById("journalStartDate")?.value || "";
                 if (!end) end = document.getElementById("journalEndDate")?.value || "";
 
+                document.getElementById("expPeriodPreset").value = "custom";
+                document.getElementById("expStartDate").value = start;
+                document.getElementById("expEndDate").value = end;
+
+                // Sinkronkan filter aktif saat ini ke modal sebagai nilai awal
+                document.getElementById("expLocation").value = document.getElementById("globalStoreFilter")?.value || "Semua Toko";
+                document.getElementById("expShift").value =
+                    currentActiveTab === "tab-ledger"
+                        ? document.getElementById("ledgerShiftFilter")?.value || ""
+                        : document.getElementById("journalShiftFilter")?.value || "";
+                document.getElementById("expSource").value = document.getElementById("journalSourceFilter")?.value || "";
+                document.getElementById("expJournalStatus").value = document.getElementById("journalLifecycleFilter")?.value || "";
+                document.getElementById("expCheckStatus").value = document.getElementById("journalStatusFilter")?.value || "";
+                document.getElementById("expSearch").value =
+                    currentActiveTab === "tab-jurnal" ? document.getElementById("journalSearch")?.value || "" : "";
+
+                // Label tombol preset Tab Aktif + default pilih sheet sesuai tab aktif agar cepat
+                const activeMeta = getActiveTabExportSheets();
+                const activeBtn = document.getElementById("btnExportPresetActiveTab");
+                if (activeBtn) {
+                    activeBtn.textContent = `Tab Aktif (${activeMeta.label})`;
+                }
+                applyExportSheetPreset("active");
+
+                modal.classList.remove("hidden");
+            }
+
+            function closeExportExcelModal() {
+                document.getElementById("exportExcelModal")?.classList.add("hidden");
+            }
+
+            function applyExportSheetPreset(preset) {
+                const boxes = document.querySelectorAll('#exportExcelModal input[name="export_sheets"]');
+                let targetSet = null;
+                if (preset === "all") {
+                    targetSet = new Set(Object.keys(EXPORT_SHEET_LABELS));
+                } else if (preset === "none") {
+                    targetSet = new Set();
+                } else if (preset === "active") {
+                    targetSet = new Set(getActiveTabExportSheets().sheets);
+                } else if (preset === "kas") {
+                    targetSet = new Set(["buku_harian", "buku_besar"]);
+                } else if (preset === "sak") {
+                    targetSet = new Set(["laba_rugi", "neraca"]);
+                }
+                boxes.forEach((cb) => {
+                    if (targetSet) cb.checked = targetSet.has(cb.value);
+                });
+                updateExportModalSummary();
+            }
+
+            function applyExportPeriodPreset(preset) {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = now.getMonth();
+                const pad = (n) => String(n).padStart(2, "0");
+                const startEl = document.getElementById("expStartDate");
+                const endEl = document.getElementById("expEndDate");
+                if (preset === "today") {
+                    const today = `${y}-${pad(m + 1)}-${pad(now.getDate())}`;
+                    startEl.value = today;
+                    endEl.value = today;
+                } else if (preset === "this_month") {
+                    const lastDay = new Date(y, m + 1, 0).getDate();
+                    startEl.value = `${y}-${pad(m + 1)}-01`;
+                    endEl.value = `${y}-${pad(m + 1)}-${pad(lastDay)}`;
+                } else if (preset === "last_month") {
+                    const prev = new Date(y, m - 1, 1);
+                    const py = prev.getFullYear();
+                    const pm = prev.getMonth();
+                    const lastDay = new Date(py, pm + 1, 0).getDate();
+                    startEl.value = `${py}-${pad(pm + 1)}-01`;
+                    endEl.value = `${py}-${pad(pm + 1)}-${pad(lastDay)}`;
+                } else if (preset === "this_year") {
+                    startEl.value = `${y}-01-01`;
+                    endEl.value = `${y}-12-31`;
+                }
+            }
+
+            function updateExportModalSummary() {
+                const boxes = Array.from(document.querySelectorAll('#exportExcelModal input[name="export_sheets"]'));
+                const selected = [];
+                boxes.forEach((cb) => {
+                    const card = cb.closest(".export-sheet-card");
+                    if (cb.checked) {
+                        selected.push(cb.value);
+                        if (card) {
+                            card.classList.add("border-emerald-400", "bg-emerald-50/60", "ring-1", "ring-emerald-200");
+                            card.classList.remove("border-slate-200", "bg-slate-50/60");
+                        }
+                    } else if (card) {
+                        card.classList.remove("border-emerald-400", "bg-emerald-50/60", "ring-1", "ring-emerald-200");
+                        card.classList.add("border-slate-200", "bg-slate-50/60");
+                    }
+                });
+
+                const summaryEl = document.getElementById("exportModalSummaryText");
+                const btn = document.getElementById("btnConfirmExportExcel");
+                const btnLabel = document.getElementById("btnConfirmExportExcelLabel");
+
+                if (selected.length === 0) {
+                    if (summaryEl) {
+                        summaryEl.innerHTML = `<span class="text-rose-600"><i class="fas fa-exclamation-circle mr-1"></i>Pilih minimal 1 sheet laporan</span>`;
+                    }
+                    if (btn) btn.disabled = true;
+                    if (btnLabel) btnLabel.textContent = "Pilih Sheet Dahulu";
+                } else {
+                    const names = selected.map((k) => EXPORT_SHEET_LABELS[k] || k);
+                    const preview = names.length <= 3 ? names.join(", ") : `${names.slice(0, 2).join(", ")} +${names.length - 2} lainnya`;
+                    if (summaryEl) {
+                        summaryEl.innerHTML = `<span class="text-emerald-700 font-extrabold">${selected.length} Sheet:</span> <span class="text-slate-600 font-semibold">${escapeHTML(preview)}</span>`;
+                    }
+                    if (btn) btn.disabled = false;
+                    if (btnLabel) {
+                        btnLabel.textContent =
+                            selected.length === Object.keys(EXPORT_SHEET_LABELS).length
+                                ? "Download Excel (Semua 7 Sheet)"
+                                : `Download Excel (${selected.length} Sheet)`;
+                    }
+                }
+            }
+
+            function submitExportExcelModal(e) {
+                e.preventDefault();
+                const selected = Array.from(
+                    document.querySelectorAll('#exportExcelModal input[name="export_sheets"]:checked'),
+                ).map((cb) => cb.value);
+
+                if (selected.length === 0) {
+                    Swal.fire("Pilih Sheet", "Silakan pilih minimal 1 sheet laporan untuk di-export.", "warning");
+                    return;
+                }
+
+                const start = document.getElementById("expStartDate")?.value || "";
+                const end = document.getElementById("expEndDate")?.value || "";
+                const location = document.getElementById("expLocation")?.value || "";
+                const shift = document.getElementById("expShift")?.value || "";
+                const accountId = document.getElementById("expAccountId")?.value || "0";
+                const source = document.getElementById("expSource")?.value || "";
+                const journalStatus = document.getElementById("expJournalStatus")?.value || "";
+                const status = document.getElementById("expCheckStatus")?.value || "";
+                const search = (document.getElementById("expSearch")?.value || "").trim();
+
+                if (start && end && start > end) {
+                    Swal.fire("Tanggal Tidak Valid", "Tanggal mulai tidak boleh lebih besar dari tanggal akhir.", "warning");
+                    return;
+                }
+
                 const params = new URLSearchParams();
+                if (selected.length < Object.keys(EXPORT_SHEET_LABELS).length) {
+                    params.append("sheets", selected.join(","));
+                }
                 if (start) params.append("start_date", start);
                 if (end) params.append("end_date", end);
-                if (search && currentActiveTab === "tab-jurnal") params.append("search", search);
-                if (status && currentActiveTab === "tab-jurnal") params.append("status", status);
-                if (journalStatus && currentActiveTab === "tab-jurnal") params.append("journal_status", journalStatus);
-                if (source && currentActiveTab === "tab-jurnal") params.append("source", source);
                 if (location && location !== "Semua Toko") params.append("location", location);
+                if (shift) params.append("shift", shift);
+                if (Number(accountId) > 0) params.append("account_id", accountId);
+                if (source) params.append("source", source);
+                if (journalStatus) params.append("journal_status", journalStatus);
+                if (status) params.append("status", status);
+                if (search) params.append("search", search);
 
                 const dateTag = start ? (end && end !== start ? `${start}_${end}` : start) : new Date().toISOString().slice(0, 10);
+                const shiftTag = shift ? `_Shift_${shift}` : "";
+                const sheetTag =
+                    selected.length === Object.keys(EXPORT_SHEET_LABELS).length
+                        ? "Lengkap"
+                        : selected.length === 1
+                          ? (EXPORT_SHEET_LABELS[selected[0]] || selected[0]).replace(/\s+/g, "_")
+                          : `${selected.length}Sheet`;
+
+                closeExportExcelModal();
                 window.downloadAuthenticatedFile(
                     `${BASE_URL}/api/accounting/export-excel?${params.toString()}`,
-                    `Laporan_Akuntansi_Lengkap_${dateTag}.xlsx`,
+                    `Laporan_Akuntansi_${sheetTag}_${dateTag}${shiftTag}.xlsx`,
                 );
             }
 
@@ -3494,6 +4166,9 @@
                         "Input Jurnal Buku Harian";
                     document.getElementById("journalForm").reset();
                     document.getElementById("j_id").value = "";
+                    if (document.getElementById("j_shift")) {
+                        document.getElementById("j_shift").value = "";
+                    }
                     document.getElementById("j_date").value = new Date()
                         .toISOString()
                         .split("T")[0];
@@ -3626,6 +4301,8 @@
                 const desc = document.getElementById("j_desc").value.trim();
                 const ref = document.getElementById("j_ref").value.trim();
                 const entryType = document.getElementById("j_entry_type")?.value || "GENERAL";
+                const shiftVal = document.getElementById("j_shift")?.value || "";
+                const shiftParsed = shiftVal ? parseInt(shiftVal, 10) : null;
                 const costCenter = (document.getElementById("j_cost_center")?.value || "").trim();
                 const submitStatus = window.__journalSubmitStatus || "POSTED";
                 const loc = document.getElementById("globalStoreFilter")?.value || "";
@@ -3677,6 +4354,7 @@
                             reference: ref,
                             status: submitStatus,
                             entry_type: entryType,
+                            shift: shiftParsed,
                             cost_center: costCenter,
                             location: loc && loc !== "Semua Toko" ? loc : "Toko Utama",
                             items: items,
@@ -3812,6 +4490,9 @@
                         entry.description || "";
                     if (document.getElementById("j_entry_type")) {
                         document.getElementById("j_entry_type").value = entry.entry_type || "GENERAL";
+                    }
+                    if (document.getElementById("j_shift")) {
+                        document.getElementById("j_shift").value = entry.shift ? String(entry.shift) : "";
                     }
                     if (document.getElementById("j_cost_center")) {
                         document.getElementById("j_cost_center").value = entry.cost_center || "";
@@ -4142,22 +4823,18 @@
 
                 let filtered = allTx.map((tx, idx) => ({ ...tx, _seq: idx + 1 }));
 
+                const txSearchText = (tx) => {
+                    const src = resolveJournalSourceText(tx.source_label, tx.entry_type, tx.entry_number, tx.is_manual);
+                    const sh = tx.shift ? `shift ${tx.shift}` : "belum tutup shift non-shift";
+                    return `${tx.description || ""} ${tx.entry_number || ""} ${tx.reference || ""} ${src} ${sh} ${tx.location || ""}`.toLowerCase();
+                };
+
                 if (globalQuery && !accountMetaMatchesGlobal) {
-                    filtered = filtered.filter(
-                        (tx) =>
-                            String(tx.description || "").toLowerCase().includes(globalQuery) ||
-                            String(tx.entry_number || "").toLowerCase().includes(globalQuery) ||
-                            String(tx.reference || "").toLowerCase().includes(globalQuery),
-                    );
+                    filtered = filtered.filter((tx) => txSearchText(tx).includes(globalQuery));
                 }
 
                 if (localQuery) {
-                    filtered = filtered.filter(
-                        (tx) =>
-                            String(tx.description || "").toLowerCase().includes(localQuery) ||
-                            String(tx.entry_number || "").toLowerCase().includes(localQuery) ||
-                            String(tx.reference || "").toLowerCase().includes(localQuery),
-                    );
+                    filtered = filtered.filter((tx) => txSearchText(tx).includes(localQuery));
                 }
 
                 if (state.direction === "debet") {
@@ -4234,12 +4911,18 @@
                                 tx.reference && tx.reference !== tx.entry_number
                                     ? ` · Ref: ${escapeHTML(tx.reference)}`
                                     : "";
+                            const txShiftBadge = getJournalShiftBadgeHTML(tx.shift, tx.entry_type, tx.entry_number, tx.is_manual);
+                            const txSourceBadge = getJournalSourceBadgeHTML(tx.source_label, tx.entry_type, tx.entry_number, tx.is_manual, true);
+                            const txLocBadge = tx.location
+                                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200"><i class="fas fa-store text-[8px]"></i> ${escapeHTML(tx.location)}</span>`
+                                : "";
                             return `
                                 <tr class="hover:bg-blue-50/35 transition-colors text-xs">
                                     <td class="px-3 py-2.5 text-center text-[11px] font-mono text-slate-400 whitespace-nowrap">${formatNumberID(tx._seq)}</td>
                                     <td class="px-3.5 py-2.5 text-slate-600 font-semibold whitespace-nowrap">${dateStr}</td>
-                                    <td class="px-3.5 py-2.5 min-w-[220px]">
+                                    <td class="px-3.5 py-2.5 min-w-[240px]">
                                         <div class="font-semibold text-slate-800 leading-snug">${escapeHTML(tx.description || "-")}</div>
+                                        <div class="flex items-center gap-1.5 flex-wrap mt-1">${txShiftBadge}${txSourceBadge}${txLocBadge}</div>
                                         <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHTML(tx.entry_number || "-")}${refText}</div>
                                     </td>
                                     <td class="px-3.5 py-2.5 text-right font-mono font-bold whitespace-nowrap ${tx.debet > 0 ? "text-blue-700" : "text-slate-300"}">${tx.debet > 0 ? formatRupiah(tx.debet) : "-"}</td>
@@ -4599,8 +5282,10 @@
                 `;
 
                 const location = document.getElementById("globalStoreFilter")?.value || "";
+                const shift = document.getElementById("ledgerShiftFilter")?.value || "";
                 let url = `${BASE_URL}/api/accounting/ledger?start_date=${start}&end_date=${end}`;
                 if (Number(accId) > 0) url += `&account_id=${accId}`;
+                if (shift) url += `&shift=${encodeURIComponent(shift)}`;
                 if (location && location !== "Semua Toko") url += `&location=${encodeURIComponent(location)}`;
 
                 try {

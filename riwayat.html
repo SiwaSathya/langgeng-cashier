@@ -419,25 +419,37 @@
                                 Data penjualan dikelompokkan berdasarkan nomor invoice.
                             </p>
                         </div>
-                        <div id="superadminShiftActions" class="hidden flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+                        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
                             <button
+                                id="salesExcelExportBtn"
                                 type="button"
-                                onclick="openBulkCloseShiftModal()"
-                                class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 border border-emerald-300 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm shadow-2xs transition-all cursor-pointer"
-                                title="Close Shift Manual untuk Transaksi Belum Tutup Shift (Khusus Super Admin)"
+                                onclick="openSalesExportExcelModal()"
+                                class="hidden flex items-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white border border-emerald-700 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm shadow-sm transition-all cursor-pointer"
+                                title="Export Riwayat Transaksi ke Excel Multi-Sheet untuk Akuntansi (Super Admin & Akuntan)"
                             >
-                                <i class="fas fa-calendar-check text-emerald-600 text-xs sm:text-sm"></i>
-                                <span>Close Shift Manual</span>
+                                <i class="fas fa-file-excel text-xs sm:text-sm"></i>
+                                <span>Export Excel</span>
                             </button>
-                            <button
-                                type="button"
-                                onclick="openBatchUndoShiftModal()"
-                                class="flex items-center gap-1.5 sm:gap-2 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-700 border border-amber-300 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm shadow-2xs transition-all cursor-pointer"
-                                title="Batalkan Tutup Shift Massal per Shift (Khusus Super Admin)"
-                            >
-                                <i class="fas fa-rotate-left text-amber-600 text-xs sm:text-sm"></i>
-                                <span>Undo Tutup Shift</span>
-                            </button>
+                            <div id="superadminShiftActions" class="hidden flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+                                <button
+                                    type="button"
+                                    onclick="openBulkCloseShiftModal()"
+                                    class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 border border-emerald-300 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm shadow-2xs transition-all cursor-pointer"
+                                    title="Close Shift Manual untuk Transaksi Belum Tutup Shift (Khusus Super Admin)"
+                                >
+                                    <i class="fas fa-calendar-check text-emerald-600 text-xs sm:text-sm"></i>
+                                    <span>Close Shift Manual</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="openBatchUndoShiftModal()"
+                                    class="flex items-center gap-1.5 sm:gap-2 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-700 border border-amber-300 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-[11px] sm:text-sm shadow-2xs transition-all cursor-pointer"
+                                    title="Batalkan Tutup Shift Massal per Shift (Khusus Super Admin)"
+                                >
+                                    <i class="fas fa-rotate-left text-amber-600 text-xs sm:text-sm"></i>
+                                    <span>Undo Tutup Shift</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -616,7 +628,7 @@
                                 </select>
                             </div>
 
-                            <!-- 4. Metode Bayar -->
+                            <!-- 4. Metode Bayar (dengan sub-pilihan Bank / Leasing seperti POS) -->
                             <div>
                                 <label
                                     class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 sm:mb-1.5"
@@ -624,18 +636,31 @@
                                 >
                                 <select
                                     id="filterMethod"
-                                    onchange="fetchRiwayat(1)"
+                                    onchange="onChangeFilterMethodCategory(true)"
                                     class="w-full bg-slate-50 border border-slate-200 px-2 sm:px-3.5 py-1.5 sm:py-2.5 text-xs sm:text-sm rounded-lg sm:rounded-xl font-bold text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                                 >
                                     <option value="">Semua Metode</option>
                                     <option value="Tunai">💵 Tunai</option>
-                                    <option value="EDC">💳 EDC / Kartu</option>
-                                    <option value="Transfer">
-                                        🏦 Transfer Bank
-                                    </option>
-                                    <option value="Bon / Utang">
-                                        📄 Bon / Utang
-                                    </option>
+                                    <option value="EDC">💳 EDC</option>
+                                    <option value="Transfer">🏦 Transfer</option>
+                                    <option value="Kredit">🛍️ Kredit (Leasing)</option>
+                                    <option value="Bon / Utang">📄 Bon / Utang</option>
+                                </select>
+                            </div>
+
+                            <!-- 4b. Sub-Pilihan Bank / Leasing (muncul saat EDC / Transfer / Kredit dipilih) -->
+                            <div id="filterMethodSubWrapper" class="hidden">
+                                <label
+                                    id="filterMethodSubLabel"
+                                    class="block text-[10px] sm:text-xs font-bold text-blue-600 uppercase tracking-wider mb-1 sm:mb-1.5"
+                                    >Pilih Bank</label
+                                >
+                                <select
+                                    id="filterMethodSub"
+                                    onchange="fetchRiwayat(1)"
+                                    class="w-full bg-blue-50/70 border border-blue-200 px-2 sm:px-3.5 py-1.5 sm:py-2.5 text-xs sm:text-sm rounded-lg sm:rounded-xl font-bold text-blue-800 outline-none cursor-pointer focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                                >
+                                    <option value="">Semua Bank</option>
                                 </select>
                             </div>
 
@@ -676,6 +701,26 @@
                                     />
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner Ringkasan Filter Metode Pembayaran & Split Payment -->
+                    <div
+                        id="methodFilterSummaryBanner"
+                        class="hidden px-3 sm:px-6 py-2.5 bg-emerald-50/90 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+                    >
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-extrabold text-[11px]">
+                                <i class="fas fa-filter text-[10px]"></i>
+                                <span id="methodFilterSummaryLabel">Metode: -</span>
+                            </span>
+                            <span class="text-emerald-800 font-semibold text-[11px] sm:text-xs">
+                                <i class="fas fa-info-circle mr-1 text-emerald-600"></i>Transaksi <strong>Split Payment</strong> ikut ditampilkan &amp; hanya dihitung nominal yang dibayar lewat metode ini.
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border border-emerald-200 px-3 py-1 rounded-xl shadow-2xs">
+                            <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">Total Diterima (Tampil):</span>
+                            <span id="methodFilterSummaryTotal" class="font-mono font-black text-emerald-700 text-xs sm:text-sm">IDR 0</span>
                         </div>
                     </div>
 
@@ -1389,6 +1434,134 @@
                 fetchRiwayat(1);
             }
 
+            const PAYMENT_SUB_CONFIG = {
+                EDC: {
+                    label: "Pilih Bank EDC",
+                    allLabel: "Semua Bank EDC",
+                    options: [
+                        { value: "BCA", label: "EDC - BCA" },
+                        { value: "BNI", label: "EDC - BNI" },
+                        { value: "BRI", label: "EDC - BRI" },
+                        { value: "MANDIRI", label: "EDC - MANDIRI" },
+                    ],
+                },
+                Transfer: {
+                    label: "Pilih Bank Transfer",
+                    allLabel: "Semua Bank Transfer",
+                    options: [
+                        { value: "BCA", label: "Transfer - BCA" },
+                        { value: "BNI", label: "Transfer - BNI" },
+                        { value: "BRI", label: "Transfer - BRI" },
+                        { value: "MANDIRI", label: "Transfer - MANDIRI" },
+                    ],
+                },
+                Kredit: {
+                    label: "Pilih Leasing",
+                    allLabel: "Semua Leasing",
+                    options: [
+                        { value: "FIF", label: "Kredit - FIF (FIF Group)" },
+                        { value: "ADIRA", label: "Kredit - ADIRA (Adira Finance)" },
+                        { value: "HCI", label: "Kredit - HCI (Home Credit)" },
+                    ],
+                },
+            };
+
+            function populatePaymentSubDropdown(cat, subSelectEl, wrapperEl, labelEl, presetSub = "") {
+                const cfg = PAYMENT_SUB_CONFIG[cat];
+                if (!subSelectEl || !wrapperEl) return;
+                if (!cfg) {
+                    wrapperEl.classList.add("hidden");
+                    subSelectEl.innerHTML = '<option value="">Semua</option>';
+                    subSelectEl.value = "";
+                    return;
+                }
+                if (labelEl) labelEl.textContent = cfg.label;
+                subSelectEl.innerHTML =
+                    `<option value="">${cfg.allLabel}</option>` +
+                    cfg.options.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+                subSelectEl.value = presetSub && cfg.options.some((o) => o.value === presetSub) ? presetSub : "";
+                wrapperEl.classList.remove("hidden");
+            }
+
+            function buildCombinedPaymentMethod(cat, sub) {
+                const c = String(cat || "").trim();
+                const s = String(sub || "").trim();
+                if (!c) return "";
+                if (PAYMENT_SUB_CONFIG[c] && s) {
+                    return `${c} - ${s}`;
+                }
+                return c;
+            }
+
+            function getActivePaymentMethodFilter() {
+                const cat = document.getElementById("filterMethod")?.value || "";
+                const sub = document.getElementById("filterMethodSub")?.value || "";
+                return buildCombinedPaymentMethod(cat, sub);
+            }
+
+            function onChangeFilterMethodCategory(triggerFetch = true) {
+                const cat = document.getElementById("filterMethod")?.value || "";
+                populatePaymentSubDropdown(
+                    cat,
+                    document.getElementById("filterMethodSub"),
+                    document.getElementById("filterMethodSubWrapper"),
+                    document.getElementById("filterMethodSubLabel"),
+                    "",
+                );
+                if (triggerFetch) {
+                    fetchRiwayat(1);
+                }
+            }
+
+            function doesPaymentLegMatchFilter(pmType, filterMethod) {
+                const f = String(filterMethod || "").trim().toLowerCase();
+                if (!f) return true;
+                const t = String(pmType || "").trim().toLowerCase();
+                if (f === "tunai" || f === "bayar tunai" || f === "cash") {
+                    return t === "" || t.includes("tunai") || t.includes("cash");
+                }
+                if (f === "bon" || f === "bon / utang" || f === "utang") {
+                    return t.includes("bon") || t.includes("utang");
+                }
+                if (f.includes("-")) {
+                    const [cat, sub] = f.split("-").map((x) => x.trim());
+                    if (cat === "kredit") return t.includes(sub);
+                    const compact = t.replace(/\s+/g, "");
+                    return compact.includes(`${cat}-${sub}`) || (t.includes(cat) && t.includes(sub));
+                }
+                if (f === "kredit") {
+                    return t.includes("kredit") || t.includes("leasing") || t.includes("fif") || t.includes("adira") || t.includes("hci");
+                }
+                return t.includes(f);
+            }
+
+            function updateMethodFilterSummaryBanner() {
+                const banner = document.getElementById("methodFilterSummaryBanner");
+                const labelEl = document.getElementById("methodFilterSummaryLabel");
+                const totalEl = document.getElementById("methodFilterSummaryTotal");
+                if (!banner) return;
+
+                const activeMethod = getActivePaymentMethodFilter();
+                if (!activeMethod) {
+                    banner.classList.add("hidden");
+                    return;
+                }
+
+                let totalFiltered = 0;
+                (localSalesData || []).forEach((s) => {
+                    const net = Number(
+                        s.filtered_method_net ??
+                        s.filtered_method_paid ??
+                        Math.max(0, Number(s.amount_paid ?? s.AmountPaid ?? 0) - Number(s.change ?? s.Change ?? 0)),
+                    );
+                    if (Number.isFinite(net) && net > 0) totalFiltered += net;
+                });
+
+                if (labelEl) labelEl.textContent = `Metode: ${activeMethod}`;
+                if (totalEl) totalEl.textContent = `IDR ${totalFiltered.toLocaleString("id-ID")}`;
+                banner.classList.remove("hidden");
+            }
+
             function resetFilters() {
                 const searchEl = document.getElementById("filterSearch");
                 const startEl = document.getElementById("filterStartDate");
@@ -1405,6 +1578,7 @@
                 if (endEl) endEl.value = "";
                 if (statusEl) statusEl.value = "";
                 if (methodEl) methodEl.value = "";
+                onChangeFilterMethodCategory(false);
                 if (shiftEl) shiftEl.value = "";
                 if (productEl) productEl.value = "";
                 if (storeEl) storeEl.value = "Semua Toko";
@@ -1533,9 +1707,8 @@
                         params.append("status", status);
                     }
 
-                    // 6. Filter Metode Pembayaran
-                    const method =
-                        document.getElementById("filterMethod")?.value || "";
+                    // 6. Filter Metode Pembayaran (termasuk sub-pilihan Bank / Leasing seperti "EDC - BRI")
+                    const method = getActivePaymentMethodFilter();
                     if (method) {
                         params.append("method", method);
                     }
@@ -1862,32 +2035,45 @@
                             }
                         });
 
+                        const activeFilterMethod = getActivePaymentMethodFilter();
+                        const isSplitTx = Boolean(s.is_split_payment || pms.length > 1);
+                        const hasFilteredMethodAmt = Boolean(activeFilterMethod) && (s.filtered_method_net !== undefined || s.filtered_method_paid !== undefined);
+                        const displayPaidAmount = hasFilteredMethodAmt
+                            ? Number(s.filtered_method_net ?? s.filtered_method_paid ?? amountPaid)
+                            : amountPaid;
+
                         let paymentMethodHTML = "";
                         if (pms.length > 1) {
                             paymentMethodHTML =
                                 '<div class="flex flex-col gap-1 items-start">' +
                                 pms
                                     .map((pm) => {
-                                        const mType = escapeHTML(pm.type || pm.Type || "Tunai");
+                                        const rawType = pm.type || pm.Type || "Tunai";
+                                        const mType = escapeHTML(rawType);
                                         const mAmt = Number(pm.amount || pm.Amount || 0);
                                         const mStatus = pm.status || pm.Status || "";
                                         const isDpPm = /dp/i.test(mStatus);
                                         const isPelunasanPm = /pelunasan/i.test(mStatus);
-                                        const badgeBg = isPelunasanPm
+                                        const isMatchedLeg = !activeFilterMethod || doesPaymentLegMatchFilter(rawType, activeFilterMethod);
+                                        const badgeBg = activeFilterMethod
+                                            ? isMatchedLeg
+                                                ? "bg-emerald-50 text-emerald-800 border-emerald-300 ring-1 ring-emerald-300"
+                                                : "bg-slate-50 text-slate-400 border-slate-200 opacity-50"
+                                            : isPelunasanPm
                                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                             : isDpPm
                                             ? "bg-amber-50 text-amber-700 border-amber-200"
                                             : "bg-blue-50 text-blue-700 border-blue-200";
                                         return `<span class="inline-flex items-center gap-1 sm:gap-1.5 ${badgeBg} border px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap shadow-2xs" title="${mType}: IDR ${mAmt.toLocaleString("id-ID")} (${mStatus || "Bayar"})">
                                             <span>${mType}</span>
-                                            ${mAmt > 0 ? `<span class="opacity-75 font-mono">(${mAmt >= 1000 ? (mAmt / 1000).toLocaleString("id-ID") + "rb" : mAmt})</span>` : ""}
+                                            ${mAmt > 0 ? `<span class="opacity-80 font-mono">(${mAmt >= 1000 ? (mAmt / 1000).toLocaleString("id-ID") + "rb" : mAmt})</span>` : ""}
                                         </span>`;
                                     })
                                     .join("") +
                                 '</div>';
                         } else {
                             let displayMethod = paymentMethod.replace(/\[Pelunasan:\s*([^\]]+)\]/g, "+ $1");
-                            paymentMethodHTML = `<span class="text-[11px] sm:text-sm text-slate-700 font-bold block truncate max-w-[110px] sm:max-w-[140px]" title="${escapeHTML(paymentMethod)}">${escapeHTML(displayMethod)}</span>`;
+                            paymentMethodHTML = `<span class="text-[11px] sm:text-sm text-slate-700 font-bold block truncate max-w-[130px] sm:max-w-[165px]" title="${escapeHTML(paymentMethod)}">${escapeHTML(displayMethod)}</span>`;
                         }
 
                         let productSummaryHTML = "";
@@ -1971,7 +2157,14 @@
                 </td>
                 <td class="px-2.5 sm:px-6 py-2 sm:py-4 text-center font-bold text-slate-700 whitespace-nowrap text-[11px] sm:text-sm">${totalQty}</td>
                 <td class="px-2.5 sm:px-6 py-2 sm:py-4 text-right font-extrabold text-slate-800 whitespace-nowrap font-mono text-[11px] sm:text-sm">IDR ${totalNetto.toLocaleString("id-ID")}</td>
-                <td class="px-2.5 sm:px-6 py-2 sm:py-4 text-right text-emerald-600 font-bold whitespace-nowrap font-mono text-[11px] sm:text-sm">IDR ${amountPaid.toLocaleString("id-ID")}</td>
+                <td class="px-2.5 sm:px-6 py-2 sm:py-4 text-right whitespace-nowrap font-mono">
+                    <div class="text-emerald-600 font-extrabold text-[11px] sm:text-sm">IDR ${displayPaidAmount.toLocaleString("id-ID")}</div>
+                    ${
+                        activeFilterMethod && isSplitTx
+                            ? `<div class="text-[10px] font-sans font-bold text-emerald-700 mt-0.5">Split • ${escapeHTML(activeFilterMethod)}</div><div class="text-[9px] font-sans text-slate-400">Total bayar nota: IDR ${amountPaid.toLocaleString("id-ID")}</div>`
+                            : ""
+                    }
+                </td>
                 <td class="px-2.5 sm:px-6 py-2 sm:py-4 text-center whitespace-nowrap">
                     <div class="hidden sm:flex items-center justify-center gap-1.5 flex-nowrap">
                         ${actionButtons}
@@ -2110,6 +2303,7 @@
             }
 
             function updateInfiniteScrollStatus(loading = false) {
+                updateMethodFilterSummaryBanner();
                 const displayedEl =
                     document.getElementById("displayedCountInfo");
                 const totalEl = document.getElementById("totalCountInfo");
@@ -4709,6 +4903,15 @@
                     el.innerText = `${userData.name || "User"} (${userRole.toUpperCase()})`;
                 });
 
+                const excelExportBtn = document.getElementById("salesExcelExportBtn");
+                if (excelExportBtn) {
+                    if (normalizedRole === "superadmin" || normalizedRole === "akuntan") {
+                        excelExportBtn.classList.remove("hidden");
+                    } else {
+                        excelExportBtn.classList.add("hidden");
+                    }
+                }
+
                 const undoShiftTopBtn = document.getElementById("superadminShiftActions");
                 if (undoShiftTopBtn) {
                     if (normalizedRole === "superadmin") {
@@ -5548,6 +5751,336 @@
                     }
                 } catch (_) {}
             })();
+
+            // =========================================================================
+            // EXPORT EXCEL RIWAYAT TRANSAKSI (KHUSUS SUPER ADMIN & AKUNTAN)
+            // =========================================================================
+            function formatExportLocalYMD(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+                const d = String(dateObj.getDate()).padStart(2, "0");
+                return `${y}-${m}-${d}`;
+            }
+
+            function applySalesExportPreset(preset) {
+                const startEl = document.getElementById("expSalesStartDate");
+                const endEl = document.getElementById("expSalesEndDate");
+                if (!startEl || !endEl) return;
+
+                const now = new Date();
+                let startStr = "";
+                let endStr = "";
+
+                if (preset === "today") {
+                    startStr = formatExportLocalYMD(now);
+                    endStr = startStr;
+                } else if (preset === "last7days") {
+                    const start = new Date(now);
+                    start.setDate(now.getDate() - 6);
+                    startStr = formatExportLocalYMD(start);
+                    endStr = formatExportLocalYMD(now);
+                } else if (preset === "thismonth") {
+                    startStr = formatExportLocalYMD(new Date(now.getFullYear(), now.getMonth(), 1));
+                    endStr = formatExportLocalYMD(now);
+                } else if (preset === "lastmonth") {
+                    const firstPrev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const lastPrev = new Date(now.getFullYear(), now.getMonth(), 0);
+                    startStr = formatExportLocalYMD(firstPrev);
+                    endStr = formatExportLocalYMD(lastPrev);
+                } else if (preset === "thisyear") {
+                    startStr = formatExportLocalYMD(new Date(now.getFullYear(), 0, 1));
+                    endStr = formatExportLocalYMD(now);
+                } else if (preset === "all") {
+                    startStr = "";
+                    endStr = "";
+                }
+
+                startEl.value = startStr;
+                endEl.value = endStr;
+
+                document.querySelectorAll(".exp-sales-preset-btn").forEach((btn) => {
+                    const isActive = btn.dataset.preset === preset;
+                    btn.className = isActive
+                        ? "exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-2xs transition-all cursor-pointer"
+                        : "exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer";
+                });
+            }
+            window.applySalesExportPreset = applySalesExportPreset;
+
+            async function openSalesExportExcelModal() {
+                const userData = getUserDataFromToken() || {};
+                const normRole = String(userData.role || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+
+                if (normRole !== "superadmin" && normRole !== "akuntan") {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Akses Ditolak",
+                        text: "Fitur Export Excel Riwayat Transaksi hanya diperbolehkan untuk role Super Admin dan Akuntan.",
+                        confirmButtonColor: "#1E293B",
+                    });
+                    return;
+                }
+
+                const now = new Date();
+                const defaultStart =
+                    document.getElementById("filterStartDate")?.value ||
+                    formatExportLocalYMD(new Date(now.getFullYear(), now.getMonth(), 1));
+                const defaultEnd =
+                    document.getElementById("filterEndDate")?.value ||
+                    formatExportLocalYMD(now);
+                const curStore =
+                    document.getElementById("filterStore")?.value || "Semua Toko";
+                const curStatus =
+                    document.getElementById("filterStatus")?.value || "";
+                const curMethodCat =
+                    document.getElementById("filterMethod")?.value || "";
+                const curMethodSub =
+                    document.getElementById("filterMethodSub")?.value || "";
+                const curShift =
+                    document.getElementById("filterShift")?.value || "";
+
+                const res = await Swal.fire({
+                    title: '<div class="flex items-center justify-center gap-2.5 text-slate-800 text-lg sm:text-xl font-extrabold"><span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fas fa-file-excel"></i></span><span>Export Excel Riwayat Transaksi</span></div>',
+                    width: "640px",
+                    html: `
+                        <div class="text-left space-y-4 mt-2">
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                                Pilih rentang tanggal penjualan dan filter opsional. File Excel (<strong>.xlsx</strong>) disusun khusus agar mudah direkonsiliasi oleh tim Akuntansi.
+                            </p>
+
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                                    <i class="fas fa-bolt text-amber-500 mr-1"></i> Preset Cepat Rentang Tanggal
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-preset="today" onclick="applySalesExportPreset('today')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">Hari Ini</button>
+                                    <button type="button" data-preset="last7days" onclick="applySalesExportPreset('last7days')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">7 Hari</button>
+                                    <button type="button" data-preset="thismonth" onclick="applySalesExportPreset('thismonth')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">Bulan Ini</button>
+                                    <button type="button" data-preset="lastmonth" onclick="applySalesExportPreset('lastmonth')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">Bulan Lalu</button>
+                                    <button type="button" data-preset="thisyear" onclick="applySalesExportPreset('thisyear')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">Tahun Ini</button>
+                                    <button type="button" data-preset="all" onclick="applySalesExportPreset('all')" class="exp-sales-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">Semua Periode</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Dari Tanggal</label>
+                                    <input type="date" id="expSalesStartDate" value="${escapeHTML(defaultStart)}" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Sampai Tanggal</label>
+                                    <input type="date" id="expSalesEndDate" value="${escapeHTML(defaultEnd)}" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Lokasi Toko / Cabang</label>
+                                    <select id="expSalesLocation" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none">
+                                        <option value="Semua Toko" ${curStore === "Semua Toko" ? "selected" : ""}>Semua Toko (Ketiganya)</option>
+                                        <option value="Toko Utama" ${curStore === "Toko Utama" ? "selected" : ""}>Toko Utama</option>
+                                        <option value="Toko Sudirman" ${curStore === "Toko Sudirman" ? "selected" : ""}>Toko Sudirman</option>
+                                        <option value="Toko Paye" ${curStore === "Toko Paye" ? "selected" : ""}>Toko Paye</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Status Pembayaran</label>
+                                    <select id="expSalesStatus" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none">
+                                        <option value="" ${curStatus === "" ? "selected" : ""}>Semua Status</option>
+                                        <option value="Lunas" ${curStatus === "Lunas" ? "selected" : ""}>Lunas</option>
+                                        <option value="DP" ${curStatus === "DP" ? "selected" : ""}>DP</option>
+                                        <option value="Belum Lunas" ${curStatus === "Belum Lunas" ? "selected" : ""}>Belum Lunas / Bon</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Metode Pembayaran</label>
+                                    <select id="expSalesMethod" onchange="onChangeExportSalesMethodCategory()" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none cursor-pointer">
+                                        <option value="" ${curMethodCat === "" ? "selected" : ""}>Semua Metode</option>
+                                        <option value="Tunai" ${curMethodCat === "Tunai" ? "selected" : ""}>💵 Tunai</option>
+                                        <option value="EDC" ${curMethodCat === "EDC" ? "selected" : ""}>💳 EDC</option>
+                                        <option value="Transfer" ${curMethodCat === "Transfer" ? "selected" : ""}>🏦 Transfer</option>
+                                        <option value="Kredit" ${curMethodCat === "Kredit" ? "selected" : ""}>🛍️ Kredit (Leasing)</option>
+                                        <option value="Bon / Utang" ${curMethodCat === "Bon / Utang" ? "selected" : ""}>📄 Bon / Utang</option>
+                                    </select>
+                                </div>
+                                <div id="expSalesMethodSubWrapper" class="hidden">
+                                    <label id="expSalesMethodSubLabel" class="block text-[11px] font-bold text-blue-600 uppercase tracking-wider mb-1">Pilih Bank</label>
+                                    <select id="expSalesMethodSub" class="w-full bg-blue-50/70 border border-blue-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-blue-800 outline-none cursor-pointer">
+                                        <option value="">Semua Bank</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Shift Kasir</label>
+                                    <select id="expSalesShift" class="w-full bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm rounded-xl font-bold text-slate-700 outline-none">
+                                        <option value="" ${curShift === "" ? "selected" : ""}>Semua Status Shift</option>
+                                        <option value="unclosed" ${curShift === "unclosed" ? "selected" : ""}>Belum Tutup Shift</option>
+                                        <option value="1" ${curShift === "1" ? "selected" : ""}>Shift 1</option>
+                                        <option value="2" ${curShift === "2" ? "selected" : ""}>Shift 2</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+                                <div class="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                    <i class="fas fa-layer-group"></i> Isi Workbook Excel (6 Sheet Siap Audit Akuntansi)
+                                </div>
+                                <ul class="text-[11px] text-emerald-900/90 space-y-1 font-medium list-disc pl-4">
+                                    <li><strong>1. Ringkasan Eksekutif</strong> — KPI Omset Netto, Estimasi DPP &amp; PPN 11%, HPP, Laba Kotor, Margin %, Rekap per Toko/Status/Shift</li>
+                                    <li><strong>2. Rekap Per Nota</strong> — 26 kolom lengkap per invoice (Tagihan, Diskon, DPP, PPN, HPP, Laba, Uang Diterima, Kembalian, Piutang)</li>
+                                    <li><strong>3. Detail Item Penjualan</strong> — Rincian tiap barang terjual (Kode, Nama, Kategori, Brand, Qty, HPP, Harga Jual, Laba)</li>
+                                    <li><strong>4. Rekap Metode Bayar</strong> — Pemetaan otomatis ke Kode COA Akuntansi (1101–1113), breakdown per Toko × Metode, &amp; pada <strong>Split Payment</strong> otomatis hanya menghitung nominal metode yang difilter</li>
+                                    <li><strong>5. Rekap Harian</strong> — Tren harian jumlah nota, omset, laba, tunai bersih vs bank/leasing &amp; piutang</li>
+                                    <li><strong>6. Piutang DP &amp; Bon</strong> — Daftar tagihan belum lunas lengkap dengan identitas &amp; kontak pelanggan</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fas fa-download mr-1.5"></i> Download Excel (.xlsx)',
+                    cancelButtonText: "Batal",
+                    confirmButtonColor: "#059669",
+                    cancelButtonColor: "#64748B",
+                    reverseButtons: true,
+                    focusConfirm: false,
+                    didOpen: () => {
+                        onChangeExportSalesMethodCategory(curMethodSub);
+                    },
+                    preConfirm: () => {
+                        let startDate = (document.getElementById("expSalesStartDate")?.value || "").trim();
+                        let endDate = (document.getElementById("expSalesEndDate")?.value || "").trim();
+                        if (startDate && !endDate) endDate = startDate;
+                        if (!startDate && endDate) startDate = endDate;
+
+                        if (startDate && endDate && startDate > endDate) {
+                            Swal.showValidationMessage("Tanggal mulai tidak boleh lebih besar dari tanggal akhir.");
+                            return false;
+                        }
+
+                        const mCat = document.getElementById("expSalesMethod")?.value || "";
+                        const mSub = document.getElementById("expSalesMethodSub")?.value || "";
+
+                        return {
+                            startDate,
+                            endDate,
+                            location: document.getElementById("expSalesLocation")?.value || "Semua Toko",
+                            status: document.getElementById("expSalesStatus")?.value || "",
+                            method: buildCombinedPaymentMethod(mCat, mSub),
+                            shift: document.getElementById("expSalesShift")?.value || "",
+                        };
+                    },
+                });
+
+                if (res.isConfirmed && res.value) {
+                    await executeSalesExportExcel(res.value);
+                }
+            }
+            function onChangeExportSalesMethodCategory(presetSub = "") {
+                const cat = document.getElementById("expSalesMethod")?.value || "";
+                populatePaymentSubDropdown(
+                    cat,
+                    document.getElementById("expSalesMethodSub"),
+                    document.getElementById("expSalesMethodSubWrapper"),
+                    document.getElementById("expSalesMethodSubLabel"),
+                    presetSub,
+                );
+            }
+            window.onChangeExportSalesMethodCategory = onChangeExportSalesMethodCategory;
+            window.openSalesExportExcelModal = openSalesExportExcelModal;
+
+            async function executeSalesExportExcel(opts) {
+                const token = localStorage.getItem("token");
+                if (!token) {
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                const params = new URLSearchParams();
+                if (opts.startDate) params.append("start_date", opts.startDate);
+                if (opts.endDate) params.append("end_date", opts.endDate);
+                if (opts.location && opts.location !== "Semua Toko" && opts.location !== "All") {
+                    params.append("location", opts.location);
+                }
+                if (opts.status) params.append("status", opts.status);
+                if (opts.method) params.append("method", opts.method);
+                if (opts.shift === "unclosed") {
+                    params.append("shift_status", "unclosed");
+                } else if (opts.shift) {
+                    params.append("shift", opts.shift);
+                }
+
+                Swal.fire({
+                    title: "Menyusun Laporan Excel...",
+                    html: '<p class="text-xs text-slate-500 mt-1">Mengumpulkan data penjualan, HPP, estimasi PPN 11%, pemetaan COA &amp; piutang ke dalam 6 sheet Excel.</p>',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                try {
+                    const response = await fetch(
+                        `${API_URL}/sales/export-excel?${params.toString()}`,
+                        {
+                            method: "GET",
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                            },
+                        },
+                    );
+
+                    if (!response.ok) {
+                        let errMsg = `Gagal mengekspor Excel (HTTP ${response.status})`;
+                        try {
+                            const errJson = await response.json();
+                            if (errJson && errJson.error) errMsg = errJson.error;
+                        } catch (_) {}
+                        throw new Error(errMsg);
+                    }
+
+                    const blob = await response.blob();
+                    let filename = "Laporan_Riwayat_Penjualan.xlsx";
+                    const cd = response.headers.get("Content-Disposition") || "";
+                    const match = cd.match(/filename\*?=(?:UTF-8\'\'|")?([^";\r\n]+)"?/i);
+                    if (match && match[1]) {
+                        filename = decodeURIComponent(match[1].trim());
+                    }
+
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = downloadUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 2500);
+
+                    const periodLabel = opts.startDate && opts.endDate
+                        ? `${opts.startDate} s/d ${opts.endDate}`
+                        : "Semua Periode";
+
+                    Swal.fire({
+                        icon: "success",
+                        title: "Excel Berhasil Diunduh!",
+                        html: `
+                            <div class="text-xs sm:text-sm text-slate-600 space-y-1.5">
+                                <p>File <strong>${escapeHTML(filename)}</strong> siap dibuka di Microsoft Excel / Google Sheets.</p>
+                                <p class="text-xs text-slate-400">Periode: ${escapeHTML(periodLabel)} • Lokasi: ${escapeHTML(opts.location || "Semua Toko")}</p>
+                            </div>
+                        `,
+                        confirmButtonColor: "#059669",
+                        confirmButtonText: "OK",
+                    });
+                } catch (err) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Gagal Export Excel",
+                        text: err.message || "Terjadi kesalahan saat mengunduh laporan Excel.",
+                        confirmButtonColor: "#1E293B",
+                    });
+                }
+            }
 
             // Clock Update
             setInterval(() => {
