@@ -289,6 +289,13 @@
                             >
                                 Semua Lokasi
                             </span>
+                            <span
+                                id="opnameReadOnlyBadge"
+                                class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1"
+                                title="Role Akuntan hanya memiliki akses melihat data Stock Opname (tidak dapat membuat atau mengubah data)"
+                            >
+                                <i class="fas fa-eye text-[10px]"></i> Mode Lihat Saja (View Only)
+                            </span>
                         </div>
                         <p
                             id="clock"
@@ -332,6 +339,7 @@
                     </button>
 
                     <button
+                        id="btnStartNewOpname"
                         onclick="openStartOpnameModal()"
                         class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold shadow-lg shadow-blue-200 transition-all text-xs"
                     >
@@ -396,12 +404,13 @@
                         <h3 class="text-xl font-extrabold text-slate-800 mb-2">
                             Belum Ada Sesi Stock Opname Aktif
                         </h3>
-                        <p class="text-slate-500 text-sm max-w-md mx-auto mb-6">
+                        <p id="emptyOpnameDesc" class="text-slate-500 text-sm max-w-md mx-auto mb-6">
                             Buka sesi stock opname baru untuk mulai melakukan
                             perhitungan fisik barang di cabang toko Anda.
                             Snapshot saldo sistem akan dibuat otomatis.
                         </p>
                         <button
+                            id="btnStartEmptyOpname"
                             onclick="openStartOpnameModal()"
                             class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-xl shadow-blue-200 transition-all"
                         >
@@ -1372,6 +1381,14 @@
                 }
 
                 // 6. Recalculate KPIs secara live
+                if (isReadOnly) {
+                    if (btnCancel) btnCancel.classList.add("hidden");
+                    if (btnSubmit) btnSubmit.classList.add("hidden");
+                    if (btnApprove) btnApprove.classList.add("hidden");
+                    if (btnSyncProds) btnSyncProds.classList.add("hidden");
+                    if (btnReopen) btnReopen.classList.add("hidden");
+                }
+
                 calculateKPIs();
             }
 
@@ -1404,14 +1421,39 @@
             window.addEventListener("spa:before-navigate", closeSSEConnection);
 
 
-            function checkSuperAdminAccess() {
+            function getNormalizedOpnameRole() {
                 const userData = getUserDataFromToken();
-                const role = (userData?.role || "kasir")
+                return String(userData?.role || "kasir")
                     .toLowerCase()
                     .replace(/[-_]/g, "")
                     .trim();
-                const isSuperAdmin = role === "superadmin";
-                if (!isSuperAdmin) {
+            }
+
+            function isOpnameReadOnlyRole() {
+                return getNormalizedOpnameRole() === "akuntan";
+            }
+
+            function applyOpnameReadOnlyUI() {
+                const readOnly = isOpnameReadOnlyRole();
+                const badge = document.getElementById("opnameReadOnlyBadge");
+                const btnSync = document.getElementById("btnSyncGlobalStock");
+                const btnNew = document.getElementById("btnStartNewOpname");
+                const btnEmpty = document.getElementById("btnStartEmptyOpname");
+                const emptyDesc = document.getElementById("emptyOpnameDesc");
+
+                if (badge) badge.classList.toggle("hidden", !readOnly);
+                if (btnSync) btnSync.classList.toggle("hidden", readOnly);
+                if (btnNew) btnNew.classList.toggle("hidden", readOnly);
+                if (btnEmpty) btnEmpty.classList.toggle("hidden", readOnly);
+                if (readOnly && emptyDesc) {
+                    emptyDesc.innerText = "Belum ada sesi Stock Opname aktif saat ini. Anda berada dalam mode Lihat Saja (View Only) dan dapat membuka dokumen opname terdahulu melalui tab Riwayat Sesi.";
+                }
+            }
+
+            function checkSuperAdminAccess() {
+                const role = getNormalizedOpnameRole();
+                const canAccessOpname = role === "superadmin" || role === "akuntan";
+                if (!canAccessOpname) {
                     const headerControls = document.getElementById("soHeaderControls");
                     const activeView = document.getElementById("activeOpnameView");
                     const historyView = document.getElementById("historyOpnameView");
@@ -1425,13 +1467,40 @@
                         Swal.fire({
                             icon: "warning",
                             title: "Akses Ditolak",
-                            text: "Fitur ini masih belum bisa diakses oleh Anda. Hanya Super Admin yang berhak mengakses Stock Opname.",
+                            text: "Fitur ini hanya dapat diakses oleh Super Admin (akses penuh) atau Akuntan (lihat saja / view-only).",
                             confirmButtonColor: "#2563eb",
                         });
                     }
                     return false;
                 }
+                applyOpnameReadOnlyUI();
                 return true;
+            }
+
+            function renderOpnameJumpBanner(jumpId, opnameNo) {
+                const existing = document.getElementById("jumpSourceBanner");
+                if (existing) existing.remove();
+                const mainEl = document.querySelector("main") || document.getElementById("activeOpnameView")?.parentElement;
+                if (!mainEl) return;
+                const refText = [opnameNo ? `#${escapeHTML(opnameNo)}` : "", jumpId ? `ID #${escapeHTML(jumpId)}` : ""].filter(Boolean).join(" • ");
+                const banner = document.createElement("div");
+                banner.id = "jumpSourceBanner";
+                banner.className = "mb-4 px-4 py-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs";
+                banner.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+                            <i class="fas fa-crosshairs"></i>
+                        </span>
+                        <div>
+                            <div class="font-extrabold text-indigo-900">Data Sumber dari Buku Harian ${refText ? `<span class="font-mono bg-white px-2 py-0.5 rounded-md border border-indigo-200 text-indigo-700 ml-1">${refText}</span>` : ""}</div>
+                            <div class="text-[11px] text-indigo-700/80 font-medium">Membuka dokumen Stock Opname secara langsung sesuai ID sumber.</div>
+                        </div>
+                    </div>
+                    <a href="akuntansi.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-all">
+                        <i class="fas fa-arrow-left text-[10px]"></i> Kembali ke Buku Harian
+                    </a>
+                `;
+                mainEl.insertBefore(banner, mainEl.firstChild);
             }
 
             async function initOpnamePage() {
@@ -1439,7 +1508,30 @@
                 loadUserProfile();
                 if (!checkSuperAdminAccess()) return;
                 await loadMasterCategories();
-                await loadActiveSession();
+                let targetId = null;
+                let jumpOpNo = "";
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const jId = (params.get("jump_id") || "").trim();
+                    jumpOpNo = (params.get("opname_no") || "").trim();
+                    if (jId) {
+                        targetId = jId;
+                    } else if (jumpOpNo) {
+                        const token = localStorage.getItem("token");
+                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                        const res = await fetch(`${BASE_URL}/api/stock-opnames?limit=100`, { headers });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const list = data.data || [];
+                            const found = list.find((s) => String(s.opname_no || s.OpnameNo || "").toLowerCase() === jumpOpNo.toLowerCase());
+                            if (found) targetId = found.id || found.ID;
+                        }
+                    }
+                } catch (_) {}
+                if (targetId || jumpOpNo) {
+                    renderOpnameJumpBanner(targetId, jumpOpNo);
+                }
+                await loadActiveSession(targetId);
             }
 
             if (document.readyState === "loading") {
@@ -1733,13 +1825,13 @@
                 const userRole = (
                     userData && userData.role ? userData.role : "kasir"
                 ).toLowerCase();
-                const isSupervisorOrAdmin = [
+                const isReadOnly = isOpnameReadOnlyRole();
+                const isSupervisorOrAdmin = !isReadOnly && [
                     "admin",
                     "superadmin",
                     "super-kasir",
                     "super_kasir",
                     "superkasir",
-                    "akuntan",
                 ].includes(userRole);
 
                 if (rawStatus === "Draft") {
@@ -1970,7 +2062,7 @@
                     `Halaman ${countSheetPage} dari ${totalPages} (Menampilkan baris ${startIdx + 1} - ${endIdx})`;
 
                 const curStatus = (activeSession.status || activeSession.Status || "").toLowerCase();
-                const isLocked = curStatus === "completed" || curStatus === "cancelled";
+                const isLocked = isOpnameReadOnlyRole() || curStatus === "completed" || curStatus === "cancelled";
 
                 // --- 1. RENDER DESKTOP TABLE ROWS ---
                 if (tbody) {
@@ -2548,6 +2640,7 @@
             // INTERACTIVE LIVE COUNTING & AUTO-SAVE
             // ==========================================
             function stepPhysicalQty(productId, delta) {
+                if (isOpnameReadOnlyRole()) return;
                 const inputDesk = document.getElementById(`inputPhys_${productId}`);
                 const inputMob = document.getElementById(`inputPhys_m_${productId}`);
                 let curVal = 0;
@@ -2564,6 +2657,7 @@
             }
 
             function onPhysicalQtyInput(productId, isMobile = false) {
+                if (isOpnameReadOnlyRole()) return;
                 const item = sessionItems.find(
                     (i) => (i.ProductID || i.product_id) == productId,
                 );
@@ -2819,6 +2913,7 @@
             // UPLOAD FOTO BUKTI FISIK (MINIO / LOCAL)
             // ==========================================
             function triggerPhotoUpload(productId) {
+                if (isOpnameReadOnlyRole()) return;
                 activePhotoTargetProductId = productId;
                 const fileInput = document.getElementById("opnamePhotoInput");
                 fileInput.value = "";
@@ -2900,6 +2995,7 @@
             }
 
             async function handlePhotoUploadSelected(e) {
+                if (isOpnameReadOnlyRole()) return;
                 const rawFile = e.target.files && e.target.files[0];
                 if (!rawFile || !activePhotoTargetProductId || !activeSession)
                     return;
@@ -2988,6 +3084,7 @@
             // WORKFLOW: BUAT SESI BARU, AJUKAN, APPROVE, BATALKAN
             // ==========================================
             function openStartOpnameModal() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!checkSuperAdminAccess()) return;
                 document
                     .getElementById("startOpnameModal")
@@ -3001,6 +3098,7 @@
             }
 
             async function handleStartOpname(e) {
+                if (isOpnameReadOnlyRole()) return;
                 e.preventDefault();
                 const location = document.getElementById(
                     "modalOpnameLocation",
@@ -3055,6 +3153,7 @@
             }
 
             async function syncMissingProducts() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!activeSession) return;
                 const sId = activeSession.id || activeSession.ID;
                 const btn = document.getElementById("btnSyncMissingProducts");
@@ -3096,6 +3195,7 @@
             }
 
             async function reopenDraftSession() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!activeSession) return;
                 const sId = activeSession.id || activeSession.ID;
                 const result = await Swal.fire({
@@ -3129,6 +3229,7 @@
             }
 
             async function submitForApproval() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!activeSession) return;
 
                 const total = sessionItems.length;
@@ -3206,6 +3307,7 @@
             }
 
             async function approveSession() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!activeSession) return;
 
                 const docNo = activeSession.opname_no || activeSession.OpnameNo || "-";
@@ -3328,6 +3430,7 @@
             }
 
             async function cancelActiveSession() {
+                if (isOpnameReadOnlyRole()) return;
                 if (!activeSession) return;
 
                 const { value: reason } = await Swal.fire({
@@ -3392,6 +3495,7 @@
             }
 
             async function openSyncGlobalStockModal() {
+                if (isOpnameReadOnlyRole()) return;
                 Swal.fire({
                     title: "Memeriksa Status SO 5 Lokasi...",
                     text: "Menghitung perbandingan stok global dengan total fisik hasil SO...",
@@ -3597,14 +3701,16 @@
                                     "bg-slate-100 hover:bg-slate-200 text-slate-700";
                             } else if (itemStatus === "Waiting Approval") {
                                 statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-blue-50 text-blue-700 border border-blue-200"><i class="fas fa-clock mr-1 text-[10px]"></i>Menunggu Approval</span>`;
-                                actionBtnText = "Review & Approve";
-                                actionBtnClass =
-                                    "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200";
+                                actionBtnText = isOpnameReadOnlyRole() ? "Lihat Detail" : "Review & Approve";
+                                actionBtnClass = isOpnameReadOnlyRole()
+                                    ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                    : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200";
                             } else if (itemStatus === "Draft") {
                                 statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-pencil-alt mr-1 text-[10px]"></i>Draft (Sedang Dihitung)</span>`;
-                                actionBtnText = "Lanjutkan Hitung";
-                                actionBtnClass =
-                                    "bg-blue-600 hover:bg-blue-700 text-white shadow-sm";
+                                actionBtnText = isOpnameReadOnlyRole() ? "Lihat Detail" : "Lanjutkan Hitung";
+                                actionBtnClass = isOpnameReadOnlyRole()
+                                    ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                    : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm";
                             } else {
                                 statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-ban mr-1 text-[10px]"></i>Dibatalkan</span>`;
                                 actionBtnText = "Lihat Detail";
@@ -3817,6 +3923,7 @@
                     "expense.html",
                     "retur.html",
                     "akuntansi.html",
+                    "opname.html",
                 ],
             };
 

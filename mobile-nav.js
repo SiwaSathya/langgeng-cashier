@@ -615,6 +615,7 @@
             ],
             akuntan: [
               "riwayat.html", "product.html", "purchase.html", "expense.html", "retur.html", "akuntansi.html",
+                    "opname.html",
             ],
           };
 

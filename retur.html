@@ -504,6 +504,65 @@
                 }
             }
 
+            let activeJumpRetur = null;
+            let jumpReturHandled = false;
+
+            function renderReturJumpBanner(target, foundCount) {
+                const existing = document.getElementById("jumpSourceBanner");
+                if (existing) existing.remove();
+                if (!target) return;
+
+                const tbody = document.getElementById("retur-body");
+                const tableCard = tbody ? (tbody.closest(".bg-white") || tbody.closest("table")?.parentElement) : null;
+                if (!tableCard || !tableCard.parentElement) return;
+
+                const idLabel = target.id ? `#RET-${escapeHTML(target.id)}` : "";
+                const invLabel = target.invoice ? `#${escapeHTML(target.invoice)}` : "";
+                const refText = [idLabel, invLabel].filter(Boolean).join(" • ");
+                const banner = document.createElement("div");
+                banner.id = "jumpSourceBanner";
+                banner.className = "mb-4 px-4 py-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs";
+                banner.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+                            <i class="fas fa-crosshairs"></i>
+                        </span>
+                        <div>
+                            <div class="font-extrabold text-indigo-900">Data Sumber dari Buku Harian ${refText ? `<span class="font-mono bg-white px-2 py-0.5 rounded-md border border-indigo-200 text-indigo-700 ml-1">${refText}</span>` : ""}</div>
+                            <div class="text-[11px] text-indigo-700/80 font-medium">${foundCount > 0 ? "Menampilkan data retur barang sesuai ID sumber." : "Data retur dengan ID tersebut tidak ditemukan."}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${foundCount > 0 && target.id ? `<button type="button" onclick="showReturDetail(${Number(target.id)})" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition-all"><i class="fas fa-eye mr-1"></i> Lihat Detail</button>` : ""}
+                        <button type="button" onclick="clearReturJumpFilter()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer transition-all">
+                            <i class="fas fa-list mr-1"></i> Tampilkan Semua
+                        </button>
+                        <a href="akuntansi.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-all">
+                            <i class="fas fa-arrow-left text-[10px]"></i> Buku Harian
+                        </a>
+                    </div>
+                `;
+                tableCard.parentElement.insertBefore(banner, tableCard);
+            }
+
+            function clearReturJumpFilter() {
+                activeJumpRetur = null;
+                jumpReturHandled = false;
+                const banner = document.getElementById("jumpSourceBanner");
+                if (banner) banner.remove();
+                const searchEl = document.getElementById("retur-search");
+                if (searchEl) searchEl.value = "";
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete("jump_id");
+                    url.searchParams.delete("invoice");
+                    url.searchParams.delete("from");
+                    window.history.replaceState({}, "", url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : ""));
+                } catch (_) {}
+                filterReturTable();
+            }
+            window.clearReturJumpFilter = clearReturJumpFilter;
+
             function filterReturTable() {
                 const searchQuery = (
                     document.getElementById("retur-search")?.value || ""
@@ -515,6 +574,18 @@
                     "all";
 
                 const filtered = allReturData.filter((r) => {
+                    if (activeJumpRetur) {
+                        const rid = String(r.ID || r.id || "");
+                        const sales = r.Sales || r.sales || {};
+                        const inv = String(sales.Invoice || sales.invoice || "").toLowerCase();
+                        if (activeJumpRetur.id) {
+                            return rid === String(activeJumpRetur.id);
+                        }
+                        if (activeJumpRetur.invoice) {
+                            return inv === String(activeJumpRetur.invoice).toLowerCase();
+                        }
+                    }
+
                     const status = r.Status || r.status || "Retur Sukses";
                     if (statusFilter !== "all" && status !== statusFilter) {
                         return false;
@@ -743,6 +814,7 @@
 
                         const row = document.createElement("tr");
                         row.className = "hover:bg-slate-50/50 transition-all";
+                        row.setAttribute("data-retur-id", String(id));
                         row.innerHTML = `
                         <td class="px-2.5 py-2 sm:px-6 sm:py-4 text-slate-400 font-bold whitespace-nowrap">
                             <span class="text-xs">#RET-${id}</span>
@@ -782,6 +854,21 @@
                     });
                 } else {
                     emptyState.classList.remove("hidden");
+                }
+
+                if (activeJumpRetur && !jumpReturHandled) {
+                    jumpReturHandled = true;
+                    renderReturJumpBanner(activeJumpRetur, data ? data.length : 0);
+                    if (data && data.length > 0) {
+                        const targetRow =
+                            (activeJumpRetur.id && tbody.querySelector(`tr[data-retur-id="${activeJumpRetur.id}"]`)) ||
+                            tbody.querySelector("tr[data-retur-id]");
+                        if (targetRow) {
+                            targetRow.classList.add("row-selected", "ring-2", "ring-indigo-500", "bg-indigo-50/70");
+                            targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+                            setTimeout(() => targetRow.classList.remove("ring-2", "ring-indigo-500"), 5000);
+                        }
+                    }
                 }
             }
 
@@ -1739,6 +1826,7 @@
                     "expense.html",
                     "retur.html",
                     "akuntansi.html",
+                    "opname.html",
                 ],
             };
 
@@ -1907,6 +1995,30 @@
 
             // Init Load
             checkRoleAccess("retur.html");
+
+            (function () {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const jumpId = (params.get("jump_id") || "").trim();
+                    const jumpInv = (params.get("invoice") || "").trim();
+                    if (jumpId || jumpInv) {
+                        activeJumpRetur = { id: jumpId, invoice: jumpInv, from: (params.get("from") || "").trim() };
+                        jumpReturHandled = false;
+                        const stEl = document.getElementById("retur-status-filter");
+                        if (stEl) stEl.value = "all";
+                        const searchEl = document.getElementById("retur-search");
+                        if (searchEl) {
+                            searchEl.addEventListener("input", () => {
+                                if (activeJumpRetur) {
+                                    activeJumpRetur = null;
+                                    const b = document.getElementById("jumpSourceBanner");
+                                    if (b) b.remove();
+                                }
+                            });
+                        }
+                    }
+                } catch (_) {}
+            })();
 
             fetchRetur();
             initReturSSE();

@@ -1692,11 +1692,20 @@
                         params.append("end_date", endDate);
                     }
 
+                    // 3b. Filter Jump To dari Buku Harian (prioritas ID exact agar lintas tanggal tetap ketemu)
+                    if (window.__activeJumpSalesTarget) {
+                        if (window.__activeJumpSalesTarget.id) {
+                            params.append("id", window.__activeJumpSalesTarget.id);
+                        } else if (window.__activeJumpSalesTarget.invoice) {
+                            params.append("invoice", window.__activeJumpSalesTarget.invoice);
+                        }
+                    }
+
                     // 4. Pencarian Utama / Cepat
                     const search =
                         document.getElementById("filterSearch")?.value.trim() ||
                         "";
-                    if (search) {
+                    if (search && !window.__activeJumpSalesTarget?.id) {
                         params.append("search", search);
                     }
 
@@ -2289,6 +2298,9 @@
                         hasMoreData = true;
                     }
                     updateInfiniteScrollStatus(false);
+                    if (!isAppend && window.__activeJumpSalesTarget && !window.__activeJumpSalesHandled) {
+                        applySalesJumpHighlight();
+                    }
                 } catch (error) {
                     console.error("fetchRiwayat error:", error);
                     if (!isAppend && tbody) {
@@ -4832,6 +4844,7 @@
                     "expense.html",
                     "retur.html",
                     "akuntansi.html",
+                    "opname.html",
                 ],
             };
 
@@ -5735,22 +5748,141 @@
                 }
             }
 
+            function renderSalesJumpBanner(target, foundCount) {
+                const existing = document.getElementById("jumpSourceBanner");
+                if (existing) existing.remove();
+                if (!target) return;
+
+                const tbody = document.getElementById("riwayat-body");
+                const tableCard = tbody ? (tbody.closest(".bg-white") || tbody.closest("table")?.parentElement) : null;
+                if (!tableCard || !tableCard.parentElement) return;
+
+                const banner = document.createElement("div");
+                banner.id = "jumpSourceBanner";
+                banner.className = "mb-4 px-4 py-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs";
+                const idLabel = target.id ? `ID #${escapeHTML(target.id)}` : "";
+                const invLabel = target.invoice ? `#${escapeHTML(target.invoice)}` : "";
+                const refText = [invLabel, idLabel].filter(Boolean).join(" • ");
+                banner.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+                            <i class="fas fa-crosshairs"></i>
+                        </span>
+                        <div>
+                            <div class="font-extrabold text-indigo-900">Data Sumber dari Buku Harian ${refText ? `<span class="font-mono bg-white px-2 py-0.5 rounded-md border border-indigo-200 text-indigo-700 ml-1">${refText}</span>` : ""}</div>
+                            <div class="text-[11px] text-indigo-700/80 font-medium">${foundCount > 0 ? "Menampilkan transaksi sumber beserta rincian itemnya." : "Data transaksi dengan ID/Invoice tersebut tidak ditemukan (kemungkinan sudah dihapus atau berbeda cabang)."}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="clearSalesJumpFilter()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer transition-all">
+                            <i class="fas fa-list mr-1"></i> Tampilkan Semua
+                        </button>
+                        <a href="akuntansi.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-all">
+                            <i class="fas fa-arrow-left text-[10px]"></i> Buku Harian
+                        </a>
+                    </div>
+                `;
+                tableCard.parentElement.insertBefore(banner, tableCard);
+            }
+
+            function clearSalesJumpFilter() {
+                window.__activeJumpSalesTarget = null;
+                window.__activeJumpSalesHandled = false;
+                const banner = document.getElementById("jumpSourceBanner");
+                if (banner) banner.remove();
+                const searchEl = document.getElementById("filterSearch");
+                if (searchEl) searchEl.value = "";
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete("jump_id");
+                    url.searchParams.delete("invoice");
+                    url.searchParams.delete("from");
+                    window.history.replaceState({}, "", url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : ""));
+                } catch (_) {}
+                fetchRiwayat(1);
+            }
+            window.clearSalesJumpFilter = clearSalesJumpFilter;
+
+            function applySalesJumpHighlight() {
+                const target = window.__activeJumpSalesTarget;
+                if (!target) return;
+                window.__activeJumpSalesHandled = true;
+                renderSalesJumpBanner(target, localSalesData.length);
+                if (!localSalesData.length) return;
+
+                let matchedIdx = -1;
+                if (target.id) {
+                    matchedIdx = localSalesData.findIndex((g) => {
+                        const items = g.items || g.Items || [];
+                        return items.some((it) => String(it.id || it.ID || "") === String(target.id));
+                    });
+                }
+                if (matchedIdx < 0 && target.invoice) {
+                    const invLower = String(target.invoice).toLowerCase();
+                    matchedIdx = localSalesData.findIndex((g) => String(g.invoice || g.Invoice || "").toLowerCase() === invLower);
+                }
+                if (matchedIdx < 0) matchedIdx = 0;
+
+                const row = document.getElementById(`group-row-${matchedIdx}`);
+                if (row) {
+                    row.classList.add("row-selected", "ring-2", "ring-indigo-500", "bg-indigo-50/70");
+                    row.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const detailRow = document.getElementById(`detail-row-${matchedIdx}`);
+                    if (detailRow && detailRow.classList.contains("hidden") && typeof toggleDetailRow === "function") {
+                        toggleDetailRow(matchedIdx);
+                    }
+                    setTimeout(() => row.classList.remove("ring-2", "ring-indigo-500"), 5000);
+                }
+            }
+
             // Jalankan saat pertama load
             checkRoleAccess("riwayat.html");
 
-            fetchApprovalBadgeAndPendingMap().then(() => fetchRiwayat());
-            setupTableRowHighlight();
-            setupTableDragScroll();
-
-            // Support deep link ?tab=approvals atau #approvals
+            // Support deep link ?jump_id=...&invoice=... dari Buku Harian serta ?tab=approvals
             (function () {
                 try {
                     const params = new URLSearchParams(window.location.search);
+                    const jumpId = (params.get("jump_id") || "").trim();
+                    const jumpInvoice = (params.get("invoice") || "").trim();
+                    if (jumpId || jumpInvoice) {
+                        window.__activeJumpSalesTarget = {
+                            id: jumpId,
+                            invoice: jumpInvoice,
+                            from: (params.get("from") || "").trim(),
+                        };
+                        window.__activeJumpSalesHandled = false;
+                        const sDate = document.getElementById("filterStartDate");
+                        const eDate = document.getElementById("filterEndDate");
+                        const fStore = document.getElementById("filterStore");
+                        const fStatus = document.getElementById("filterStatus");
+                        const fShift = document.getElementById("filterShift");
+                        const fSearch = document.getElementById("filterSearch");
+                        if (sDate) sDate.value = "";
+                        if (eDate) eDate.value = "";
+                        if (fStore) fStore.value = "Semua Toko";
+                        if (fStatus) fStatus.value = "";
+                        if (fShift) fShift.value = "";
+                        if (fSearch && jumpInvoice) fSearch.value = jumpInvoice;
+                        // Jika user mengubah pencarian manual, matikan kunci jump_id
+                        if (fSearch) {
+                            fSearch.addEventListener("input", () => {
+                                if (window.__activeJumpSalesTarget) {
+                                    window.__activeJumpSalesTarget = null;
+                                    const b = document.getElementById("jumpSourceBanner");
+                                    if (b) b.remove();
+                                }
+                            });
+                        }
+                    }
                     if (params.get("tab") === "approvals" || window.location.hash === "#approvals") {
                         switchRiwayatTab("approvals");
                     }
                 } catch (_) {}
             })();
+
+            fetchApprovalBadgeAndPendingMap().then(() => fetchRiwayat());
+            setupTableRowHighlight();
+            setupTableDragScroll();
 
             // =========================================================================
             // EXPORT EXCEL RIWAYAT TRANSAKSI (KHUSUS SUPER ADMIN & AKUNTAN)

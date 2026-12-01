@@ -3038,6 +3038,7 @@
                     "expense.html",
                     "retur.html",
                     "akuntansi.html",
+                    "opname.html",
                 ],
             };
 
@@ -3747,8 +3748,10 @@
                         return;
                     }
 
+                    window.__journalEntriesById = new Map();
                     let html = "";
                     entries.forEach((entry) => {
+                        window.__journalEntriesById.set(String(entry.ID), entry);
                         const dateFormatted = new Date(
                             entry.date,
                         ).toLocaleDateString("id-ID", { dateStyle: "medium" });
@@ -3770,7 +3773,16 @@
                                   : jType === "ADJUSTMENT"
                                     ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-teal-50 text-teal-700 border border-teal-200">Penyesuaian</span>'
                                     : "";
-                        const desktopActions =
+                        const jumpTarget = resolveJournalJumpTarget(entry);
+                        const jumpBtnDesktop = jumpTarget
+                            ? `
+                                    <button type="button" onclick="jumpToJournalSource(${entry.ID})" class="px-2.5 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 inline-flex items-center gap-1.5 justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm text-[11px] font-bold" title="Loncat ke data sumber: ${escapeHTML(jumpTarget.label)}${jumpTarget.idBadge ? " (" + escapeHTML(jumpTarget.idBadge) + ")" : ""}">
+                                        <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
+                                        <span>Jump To</span>
+                                    </button>
+                                `
+                            : "";
+                        const statusActions =
                             jStatus === "DRAFT"
                                 ? `
                                     <button type="button" onclick="postJournal(${entry.ID}, '${escapeHTML(entry.entry_number || "")}')" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white inline-flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:shadow-sm" title="Posting ke Buku Besar">
@@ -3790,6 +3802,7 @@
                                     </button>
                                 `
                                   : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400" title="Jurnal terkunci (Immutable)"><i class="fas fa-lock"></i> Terkunci</span>`;
+                        const desktopActions = `${jumpBtnDesktop}${statusActions}`;
 
                         const shiftBadge = getJournalShiftBadgeHTML(entry.shift, entry.entry_type, entry.entry_number, entry.is_manual);
                         const sourceBadge = getJournalSourceBadgeHTML(entry.source_label, entry.entry_type, entry.entry_number, entry.is_manual, true);
@@ -3805,7 +3818,7 @@
                                 ? `<div class="flex items-center gap-1.5 flex-wrap mt-1">${shiftBadge}${sourceBadge}${locBadge}</div>`
                                 : "";
                             html += `
-                            <tr class="hover:bg-slate-50/50 ${jStatus === "VOIDED" ? "opacity-65 bg-rose-50/20" : ""} ${isFirst ? "border-t-2 border-slate-200" : ""}">
+                            <tr data-journal-id="${entry.ID}" class="hover:bg-slate-50/50 ${jStatus === "VOIDED" ? "opacity-65 bg-rose-50/20" : ""} ${isFirst ? "border-t-2 border-slate-200" : ""}">
                                 <td class="px-3.5 py-2.5 sm:px-6 sm:py-3.5 align-top whitespace-nowrap">
                                     ${isFirst ? `<div class="flex items-center gap-1 flex-wrap"><span class="font-bold text-slate-800 text-xs sm:text-sm">${dateFormatted}</span>${statusPill}${typeBadge}${entry.is_manual ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-50 text-purple-700 border border-purple-200" title="Input manual akuntan — aman tidak dihapus saat Sync">Manual</span>' : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200" title="Dibuat otomatis oleh sistem">Otomatis</span>'}</div><p class="font-mono text-[11px] text-blue-600 font-bold mt-0.5">${escapeHTML(entry.entry_number || "-")}${entry.cost_center ? ` <span class="text-slate-400 font-sans">• ${escapeHTML(entry.cost_center)}</span>` : ""}</p><div class="flex items-center gap-1 flex-wrap mt-1">${shiftBadge}${sourceBadge}</div>` : ""}
                                 </td>
@@ -4383,9 +4396,294 @@
             }
 
             
+            function resolveJournalJumpTarget(entry) {
+                if (!entry) return null;
+                const et = String(entry.entry_type || "").toUpperCase().trim();
+                const en = String(entry.entry_number || "").trim();
+                const enUpper = en.toUpperCase();
+                const ref = String(entry.source_ref || entry.reference || "").trim();
+                let sType = String(entry.source_type || "").toLowerCase().trim();
+                let sId = String(entry.source_id || "").trim();
+
+                if (!sType) {
+                    if (et === "AUTO_SALES" || enUpper.startsWith("JV-SALES-")) sType = "sales";
+                    else if (et === "AUTO_PELUNASAN" || enUpper.startsWith("JV-PELUNASAN-")) sType = "pelunasan";
+                    else if (et === "AUTO_EXPENSE" || enUpper.startsWith("JV-EXP-")) sType = "expense";
+                    else if (et === "AUTO_PURCHASE" || enUpper.startsWith("JV-BUY-")) sType = "purchase";
+                    else if (et === "AUTO_RETUR" || enUpper.startsWith("JV-RETUR-")) sType = "retur";
+                    else if (et === "OPNAME_ADJUST" || enUpper.startsWith("JV-OPNAME-")) sType = "opname";
+                    else if (["CASH_RECEIPT", "CASH_PAYMENT", "CASH_TRANSFER"].includes(et) || enUpper.startsWith("JV-CBR-") || enUpper.startsWith("JV-CBP-") || enUpper.startsWith("JV-CBT-")) sType = "cash_bank";
+                    else if (et === "AR_PAYMENT" || enUpper.startsWith("JV-ARPAY-")) sType = "ar_payment";
+                    else if (et === "AP_PAYMENT" || enUpper.startsWith("JV-APPAY-")) sType = "ap_payment";
+                    else if (["DEPRECIATION", "ASSET_DISPOSAL"].includes(et) || enUpper.startsWith("JV-DEP-") || enUpper.startsWith("JV-DISP-")) sType = "fixed_asset";
+                    else if (et === "REVERSING" || enUpper.startsWith("REV-")) sType = "reversing";
+                    else if (et === "CLOSING" || enUpper.startsWith("JV-CLOSE-")) sType = "closing";
+                }
+                if (!sType) return null;
+
+                if (!sId && sType === "expense") {
+                    const m = en.match(/^JV-EXP-ID([0-9]+)-/i);
+                    if (m) sId = m[1];
+                }
+                if (!sId && sType === "retur") {
+                    const m = en.match(/^JV-RETUR-([0-9]+)$/i);
+                    if (m) sId = m[1];
+                }
+                if (!sId && sType === "reversing" && entry.reversed_from_id) {
+                    sId = String(entry.reversed_from_id);
+                }
+
+                const qs = new URLSearchParams();
+                if (sId) qs.set("jump_id", sId);
+                qs.set("from", "akuntansi");
+
+                switch (sType) {
+                    case "sales":
+                    case "pelunasan": {
+                        const inv = ref || (enUpper.startsWith("JV-SALES-") ? en.slice(9) : "");
+                        if (!sId && !inv) return null;
+                        if (inv) qs.set("invoice", inv);
+                        return {
+                            mode: "external",
+                            sourceType: sType,
+                            id: sId,
+                            ref: inv,
+                            label: sType === "pelunasan" ? "Riwayat Pelunasan" : "Riwayat Penjualan",
+                            idBadge: sId ? `ID #${sId}${inv ? " • " + inv : ""}` : inv,
+                            url: `riwayat.html?${qs.toString()}`,
+                        };
+                    }
+                    case "expense": {
+                        if (!sId && !ref) return null;
+                        if (ref) qs.set("nota", ref);
+                        return {
+                            mode: "external",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            label: "Pengeluaran Operasional",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                            url: `expense.html?${qs.toString()}`,
+                        };
+                    }
+                    case "purchase": {
+                        const nota = ref || (enUpper.startsWith("JV-BUY-") ? en.slice(7) : "");
+                        if (!sId && !nota) return null;
+                        if (nota) qs.set("nota", nota);
+                        return {
+                            mode: "external",
+                            sourceType: sType,
+                            id: sId,
+                            ref: nota,
+                            label: "Pembelian Stok",
+                            idBadge: sId ? `ID #${sId}${nota ? " • " + nota : ""}` : nota,
+                            url: `purchase.html?${qs.toString()}`,
+                        };
+                    }
+                    case "retur": {
+                        if (!sId && !ref) return null;
+                        if (ref) qs.set("invoice", ref);
+                        return {
+                            mode: "external",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            label: "Retur Penjualan",
+                            idBadge: sId ? `#RET-${sId}${ref ? " • " + ref : ""}` : ref,
+                            url: `retur.html?${qs.toString()}`,
+                        };
+                    }
+                    case "opname": {
+                        const opNo = ref || (enUpper.startsWith("JV-OPNAME-") ? en.slice(10) : "");
+                        if (!sId && !opNo) return null;
+                        if (opNo) qs.set("opname_no", opNo);
+                        return {
+                            mode: "external",
+                            sourceType: sType,
+                            id: sId,
+                            ref: opNo,
+                            label: "Stock Opname",
+                            idBadge: sId ? `ID #${sId}${opNo ? " • " + opNo : ""}` : opNo,
+                            url: `opname.html?${qs.toString()}`,
+                        };
+                    }
+                    case "cash_bank":
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-operasional",
+                            subTab: "treasury",
+                            tableBodyId: "cashBankTableBody",
+                            label: "Kas & Bank",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                        };
+                    case "ar_payment":
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-piutang",
+                            tableBodyId: "piutangTableBody",
+                            label: "Piutang Dagang",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                        };
+                    case "ap_payment":
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-operasional",
+                            subTab: "arap",
+                            tableBodyId: "utangTableBody",
+                            label: "Utang Dagang (AP)",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                        };
+                    case "fixed_asset":
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-operasional",
+                            subTab: "assets",
+                            tableBodyId: "fixedAssetsTableBody",
+                            label: "Aset Tetap",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                        };
+                    case "reversing":
+                        if (!sId && !ref) return null;
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-jurnal",
+                            tableBodyId: "journalTableBody",
+                            label: "Jurnal Asal",
+                            idBadge: sId ? `ID #${sId}${ref ? " • " + ref : ""}` : ref,
+                        };
+                    case "closing":
+                        return {
+                            mode: "internal",
+                            sourceType: sType,
+                            id: sId,
+                            ref,
+                            tab: "tab-fiskal",
+                            label: "Tutup Buku Tahunan",
+                            idBadge: ref || (sId ? `ID #${sId}` : ""),
+                        };
+                    default:
+                        return null;
+                }
+            }
+
+            function highlightInternalJumpRow(tableBodyId, targetId, targetRef) {
+                const tbody = document.getElementById(tableBodyId);
+                if (!tbody) return false;
+                const rows = Array.from(tbody.querySelectorAll("tr"));
+                let matched = null;
+                if (targetId) {
+                    matched = rows.find(
+                        (tr) =>
+                            tr.getAttribute("data-journal-id") === String(targetId) ||
+                            tr.getAttribute("data-id") === String(targetId) ||
+                            (tr.innerHTML && tr.innerHTML.includes(`(${targetId})`))
+                    );
+                }
+                if (!matched && targetRef) {
+                    const needle = String(targetRef).toLowerCase();
+                    matched = rows.find((tr) => (tr.innerText || "").toLowerCase().includes(needle));
+                }
+                if (!matched) return false;
+                rows.forEach((r) => r.classList.remove("row-selected", "ring-2", "ring-indigo-500", "bg-indigo-50/70"));
+                matched.classList.add("row-selected", "ring-2", "ring-indigo-500", "bg-indigo-50/70");
+                matched.scrollIntoView({ behavior: "smooth", block: "center" });
+                setTimeout(() => {
+                    matched.classList.remove("ring-2", "ring-indigo-500");
+                }, 4500);
+                return true;
+            }
+
+            async function jumpToJournalSource(journalId) {
+                const entry = window.__journalEntriesById?.get(String(journalId));
+                const target = resolveJournalJumpTarget(entry);
+                if (!target) {
+                    Swal.fire({
+                        icon: "info",
+                        title: "Tidak Ada Data Sumber",
+                        text: "Jurnal ini merupakan input manual atau tidak memiliki tautan sumber transaksi eksternal.",
+                    });
+                    return;
+                }
+
+                if (target.mode === "external" && target.url) {
+                    window.location.href = target.url;
+                    return;
+                }
+
+                // Internal navigation within akuntansi.html
+                if (target.sourceType === "reversing") {
+                    const startEl = document.getElementById("journalStartDate");
+                    const endEl = document.getElementById("journalEndDate");
+                    const searchEl = document.getElementById("journalSearch");
+                    const shiftEl = document.getElementById("journalShiftFilter");
+                    const statusEl = document.getElementById("journalStatusFilter");
+                    if (startEl) startEl.value = "";
+                    if (endEl) endEl.value = "";
+                    if (shiftEl) shiftEl.value = "";
+                    if (statusEl) statusEl.value = "";
+                    if (searchEl && target.ref) searchEl.value = target.ref;
+                    journalPage = 1;
+                    await fetchJournals();
+                    setTimeout(() => {
+                        highlightInternalJumpRow("journalTableBody", target.id, target.ref);
+                    }, 150);
+                    return;
+                }
+
+                if (target.tab) {
+                    switchTab(target.tab);
+                }
+
+                if (target.tab === "tab-piutang") {
+                    const pSearch = document.getElementById("piutangSearch");
+                    if (pSearch && target.ref) pSearch.value = target.ref;
+                    await fetchPiutang();
+                    setTimeout(() => {
+                        highlightInternalJumpRow("piutangTableBody", target.id, target.ref);
+                    }, 200);
+                    return;
+                }
+
+                if (target.tab === "tab-operasional" && target.subTab && typeof window.switchOperationalSubTab === "function") {
+                    window.switchOperationalSubTab(target.subTab);
+                    setTimeout(() => {
+                        if (target.tableBodyId) {
+                            highlightInternalJumpRow(target.tableBodyId, target.id, target.ref);
+                        }
+                    }, 500);
+                }
+            }
+            window.jumpToJournalSource = jumpToJournalSource;
+
             function openJournalActionMenu(id, entryNo, status = "POSTED", entryType = "GENERAL") {
                 const st = String(status || "POSTED").toUpperCase();
+                const entry = window.__journalEntriesById?.get(String(id));
+                const jumpTarget = resolveJournalJumpTarget(entry);
                 const actions = [];
+                if (jumpTarget) {
+                    actions.push({
+                        label: `Jump To: ${jumpTarget.label}`,
+                        icon: "fas fa-arrow-up-right-from-square",
+                        color: "indigo",
+                        desc: `Loncat langsung ke data sumber (${jumpTarget.idBadge || "Detail"})`,
+                        onClick: () => jumpToJournalSource(id),
+                    });
+                }
                 if (st === "DRAFT") {
                     actions.push({
                         label: "Posting ke Buku Besar",
@@ -4416,7 +4714,7 @@
                         desc: "Batalkan jurnal POSTED secara aman via REV-...",
                         onClick: () => voidJournal(id, entryNo),
                     });
-                } else {
+                } else if (actions.length === 0) {
                     Swal.fire("Jurnal Terkunci", "Jurnal berstatus VOIDED atau Jurnal Pembalik bersifat permanen (immutable) untuk jejak audit.", "info");
                     return;
                 }

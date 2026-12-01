@@ -756,9 +756,120 @@
             let supplierSearchTimer = null;
             let supplierCache = [];
 
+            let activeJumpPurchase = null;
+            let jumpPurchaseHandled = false;
+
+            function renderPurchaseJumpBanner(target, foundCount) {
+                const existing = document.getElementById("jumpSourceBanner");
+                if (existing) existing.remove();
+                if (!target) return;
+
+                const tbody = document.getElementById("purchaseTableBody");
+                const tableCard = tbody ? (tbody.closest(".bg-white") || tbody.closest("table")?.parentElement) : null;
+                if (!tableCard || !tableCard.parentElement) return;
+
+                const idLabel = target.id ? `ID #${escapeHTML(target.id)}` : "";
+                const notaLabel = target.nota ? `#${escapeHTML(target.nota)}` : "";
+                const refText = [notaLabel, idLabel].filter(Boolean).join(" • ");
+                const banner = document.createElement("div");
+                banner.id = "jumpSourceBanner";
+                banner.className = "mb-4 px-4 py-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs";
+                banner.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+                            <i class="fas fa-crosshairs"></i>
+                        </span>
+                        <div>
+                            <div class="font-extrabold text-indigo-900">Data Sumber dari Buku Harian ${refText ? `<span class="font-mono bg-white px-2 py-0.5 rounded-md border border-indigo-200 text-indigo-700 ml-1">${refText}</span>` : ""}</div>
+                            <div class="text-[11px] text-indigo-700/80 font-medium">${foundCount > 0 ? "Menampilkan nota pembelian sumber beserta rincian itemnya." : "Data pembelian dengan ID/Nota tersebut tidak ditemukan."}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="clearPurchaseJumpFilter()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer transition-all">
+                            <i class="fas fa-list mr-1"></i> Tampilkan Semua
+                        </button>
+                        <a href="akuntansi.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-all">
+                            <i class="fas fa-arrow-left text-[10px]"></i> Buku Harian
+                        </a>
+                    </div>
+                `;
+                tableCard.parentElement.insertBefore(banner, tableCard);
+            }
+
+            function clearPurchaseJumpFilter() {
+                activeJumpPurchase = null;
+                jumpPurchaseHandled = false;
+                const banner = document.getElementById("jumpSourceBanner");
+                if (banner) banner.remove();
+                const searchEl = document.getElementById("searchInput");
+                if (searchEl) searchEl.value = "";
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete("jump_id");
+                    url.searchParams.delete("nota");
+                    url.searchParams.delete("from");
+                    window.history.replaceState({}, "", url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : ""));
+                } catch (_) {}
+                fetchPurchases(1);
+            }
+            window.clearPurchaseJumpFilter = clearPurchaseJumpFilter;
+
+            function applyPurchaseJumpHighlight(data) {
+                if (!activeJumpPurchase) return;
+                jumpPurchaseHandled = true;
+                renderPurchaseJumpBanner(activeJumpPurchase, data.length);
+                if (!data.length) return;
+
+                let matchedIdx = -1;
+                if (activeJumpPurchase.id) {
+                    matchedIdx = data.findIndex((g) => {
+                        const items = g.items || g.Items || [];
+                        return items.some((it) => String(it.id || it.ID || "") === String(activeJumpPurchase.id));
+                    });
+                }
+                if (matchedIdx < 0 && activeJumpPurchase.nota) {
+                    const nLower = String(activeJumpPurchase.nota).toLowerCase();
+                    matchedIdx = data.findIndex((g) => String(g.nota || g.Nota || g.group_key || "").toLowerCase() === nLower);
+                }
+                if (matchedIdx < 0) matchedIdx = 0;
+
+                const row = document.querySelector(`#purchaseTableBody tr[data-purchase-idx="${matchedIdx}"]`);
+                if (row) {
+                    row.classList.add("row-selected", "ring-2", "ring-indigo-500", "bg-indigo-50/70");
+                    row.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const detailRow = document.getElementById(`detail-row-${matchedIdx}`);
+                    if (detailRow && detailRow.classList.contains("hidden") && typeof toggleDetailRow === "function") {
+                        toggleDetailRow(matchedIdx);
+                    }
+                    setTimeout(() => row.classList.remove("ring-2", "ring-indigo-500"), 5000);
+                }
+            }
+
             window.onload = () => {
                 checkRoleAccess("purchase.html");
                 document.getElementById("tanggal").valueAsDate = new Date();
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const jumpId = (params.get("jump_id") || "").trim();
+                    const jumpNota = (params.get("nota") || "").trim();
+                    if (jumpId || jumpNota) {
+                        activeJumpPurchase = { id: jumpId, nota: jumpNota, from: (params.get("from") || "").trim() };
+                        jumpPurchaseHandled = false;
+                        const groupEl = document.getElementById("groupBySelect");
+                        if (groupEl) groupEl.value = "nota";
+                        const searchEl = document.getElementById("searchInput");
+                        if (searchEl && !jumpId && jumpNota) searchEl.value = jumpNota;
+                        if (searchEl) {
+                            searchEl.addEventListener("input", () => {
+                                if (activeJumpPurchase) {
+                                    activeJumpPurchase = null;
+                                    const b = document.getElementById("jumpSourceBanner");
+                                    if (b) b.remove();
+                                }
+                            });
+                        }
+                    }
+                } catch (_) {}
                 fetchPurchases(1);
             };
 
@@ -890,9 +1001,11 @@
                 }
 
                 try {
-                    const res = await fetch(
-                        `${BASE_URL}/api/purchases?page=${currentPage}&limit=${limit}&group_by=${encodeURIComponent(groupBy)}&search=${encodeURIComponent(search)}`,
-                    );
+                    let purchaseUrl = `${BASE_URL}/api/purchases?page=${currentPage}&limit=${limit}&group_by=${encodeURIComponent(groupBy)}&search=${encodeURIComponent(activeJumpPurchase?.id ? "" : search)}`;
+                    if (activeJumpPurchase?.id) {
+                        purchaseUrl += `&id=${encodeURIComponent(activeJumpPurchase.id)}`;
+                    }
+                    const res = await fetch(purchaseUrl);
                     const result = await res.json();
 
                     if (!res.ok) {
@@ -927,6 +1040,9 @@
                         emptyState.classList.remove("hidden");
                         tbody.innerHTML = "";
                         paginationControls.innerHTML = "";
+                        if (activeJumpPurchase && !jumpPurchaseHandled) {
+                            applyPurchaseJumpHighlight([]);
+                        }
                         return;
                     }
 
@@ -1012,6 +1128,7 @@
                         const mainRow = document.createElement("tr");
                         mainRow.className =
                             "hover:bg-slate-50/70 transition-all";
+                        mainRow.setAttribute("data-purchase-idx", String(idx));
 
                         const dppAmount = Number(
                             group.dpp ??
@@ -1237,6 +1354,9 @@
                     });
 
                     renderPagination(meta);
+                    if (activeJumpPurchase && !jumpPurchaseHandled) {
+                        applyPurchaseJumpHighlight(data);
+                    }
                 } catch (err) {
                     console.error("Fetch error", err);
                     tbody.innerHTML = `<tr><td colspan="${colSpanTotal}" class="py-12 text-center text-rose-500 font-bold">Gagal mengambil data: ${escapeHTML(err.message)}</td></tr>`;
@@ -2001,6 +2121,7 @@
                     "expense.html",
                     "retur.html",
                     "akuntansi.html",
+                    "opname.html",
                 ],
             };
 
