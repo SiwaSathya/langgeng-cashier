@@ -863,7 +863,192 @@
         document.head.appendChild(style);
     }
 
-    // 9. Inject UI Panduan (Floating Action Button + Guide Modal)
+    // Storage keys untuk posisi & visibilitas tombol floating shortcut
+    const FAB_HIDDEN_KEY = "langgeng_shortcut_fab_hidden";
+    const FAB_POS_KEY = "langgeng_shortcut_fab_pos";
+
+    function isShortcutFabHidden() {
+        try {
+            return localStorage.getItem(FAB_HIDDEN_KEY) === "1";
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function getSavedFabPosition() {
+        try {
+            const raw = localStorage.getItem(FAB_POS_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (typeof parsed?.left === "number" && typeof parsed?.top === "number") {
+                return parsed;
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    function saveFabPosition(left, top) {
+        try {
+            localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: Math.round(left), top: Math.round(top) }));
+        } catch (_) {}
+    }
+
+    function clampFabToViewport(fab, left, top) {
+        const margin = 12;
+        const rect = fab.getBoundingClientRect();
+        const w = rect.width || 195;
+        const h = rect.height || 48;
+        const maxLeft = Math.max(margin, window.innerWidth - w - margin);
+        const maxTop = Math.max(margin, window.innerHeight - h - margin);
+        return {
+            left: Math.min(Math.max(margin, left), maxLeft),
+            top: Math.min(Math.max(margin, top), maxTop),
+        };
+    }
+
+    function applySavedFabPosition(fab) {
+        if (!fab) return;
+        const pos = getSavedFabPosition();
+        if (pos) {
+            fab.style.bottom = "auto";
+            fab.style.right = "auto";
+            const clamped = clampFabToViewport(fab, pos.left, pos.top);
+            fab.style.left = clamped.left + "px";
+            fab.style.top = clamped.top + "px";
+        } else {
+            fab.style.left = "";
+            fab.style.top = "";
+            fab.style.bottom = "20px";
+            fab.style.right = "20px";
+        }
+    }
+
+    function updateModalFabToggleUI() {
+        const btn = document.getElementById("btn-toggle-fab-visibility");
+        if (!btn) return;
+        const hidden = isShortcutFabHidden();
+        btn.innerHTML = hidden
+            ? '<i class="fas fa-eye text-blue-600 mr-1.5"></i><span>Tampilkan Tombol Mengambang</span>'
+            : '<i class="fas fa-eye-slash text-slate-500 mr-1.5"></i><span>Sembunyikan Tombol Mengambang</span>';
+    }
+
+    window.setShortcutFabHidden = function (hide, silent) {
+        try {
+            localStorage.setItem(FAB_HIDDEN_KEY, hide ? "1" : "0");
+        } catch (_) {}
+        const fab = document.getElementById("shortcut-helper-fab");
+        if (hide) {
+            if (fab) fab.remove();
+            if (!silent) {
+                showShortcutFeedback("Tombol shortcut disembunyikan permanen • Tekan ? atau Alt + H kapan saja");
+            }
+        } else {
+            if (!isMobile()) {
+                injectShortcutHelperUI();
+            }
+            if (!silent) {
+                showShortcutFeedback("Tombol shortcut mengambang ditampilkan kembali");
+            }
+        }
+        updateModalFabToggleUI();
+    };
+
+    window.resetShortcutFabPosition = function () {
+        try {
+            localStorage.removeItem(FAB_POS_KEY);
+        } catch (_) {}
+        const fab = document.getElementById("shortcut-helper-fab");
+        if (fab) {
+            applySavedFabPosition(fab);
+        }
+        showShortcutFeedback("Posisi tombol shortcut dikembalikan ke default");
+    };
+
+    function enableFabDragging(fab) {
+        if (!fab || fab.dataset.dragBound === "true") return;
+        fab.dataset.dragBound = "true";
+
+        let isPointerDown = false;
+        let hasDragged = false;
+        let startX = 0;
+        let startY = 0;
+        let originLeft = 0;
+        let originTop = 0;
+        let activePointerId = null;
+
+        fab.addEventListener("pointerdown", function (e) {
+            // Jangan mulai drag jika klik tombol close (×)
+            if (e.target.closest("#btn-close-shortcut-fab")) return;
+            if (e.button !== undefined && e.button !== 0) return;
+
+            isPointerDown = true;
+            hasDragged = false;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+
+            const rect = fab.getBoundingClientRect();
+            originLeft = rect.left;
+            originTop = rect.top;
+
+            if (typeof fab.setPointerCapture === "function") {
+                try { fab.setPointerCapture(activePointerId); } catch (_) {}
+            }
+        });
+
+        fab.addEventListener("pointermove", function (e) {
+            if (!isPointerDown) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+
+            if (!hasDragged && Math.hypot(dx, dy) > 5) {
+                hasDragged = true;
+                fab.dataset.justDragged = "true";
+                fab.style.transition = "none";
+                fab.style.bottom = "auto";
+                fab.style.right = "auto";
+                fab.classList.add("cursor-grabbing", "scale-[1.03]");
+                const pill = fab.querySelector("#shortcut-fab-shell");
+                if (pill) pill.classList.add("ring-2", "ring-blue-400/70", "shadow-2xl");
+            }
+
+            if (hasDragged) {
+                const clamped = clampFabToViewport(fab, originLeft + dx, originTop + dy);
+                fab.style.left = clamped.left + "px";
+                fab.style.top = clamped.top + "px";
+            }
+        });
+
+        function finishDrag() {
+            if (!isPointerDown) return;
+            isPointerDown = false;
+
+            if (activePointerId !== null && typeof fab.releasePointerCapture === "function") {
+                try { fab.releasePointerCapture(activePointerId); } catch (_) {}
+            }
+            activePointerId = null;
+
+            if (hasDragged) {
+                fab.style.transition = "";
+                fab.classList.remove("cursor-grabbing", "scale-[1.03]");
+                const pill = fab.querySelector("#shortcut-fab-shell");
+                if (pill) pill.classList.remove("ring-2", "ring-blue-400/70", "shadow-2xl");
+
+                const rect = fab.getBoundingClientRect();
+                saveFabPosition(rect.left, rect.top);
+
+                // Reset flag sesaat setelah event click browser selesai agar klik tidak ikut memicu modal
+                setTimeout(() => {
+                    delete fab.dataset.justDragged;
+                }, 60);
+            }
+        }
+
+        fab.addEventListener("pointerup", finishDrag);
+        fab.addEventListener("pointercancel", finishDrag);
+    }
+
+    // 9. Inject UI Panduan (Floating Action Button Draggable & Dismissible + Guide Modal)
     function injectShortcutHelperUI() {
         injectShortcutStyles();
         if (isMobile()) {
@@ -871,36 +1056,82 @@
             return;
         }
 
-        // B. Inject Floating Action Button (FAB) Konsisten di Pojok Kanan Bawah
+        // B. Inject Floating Action Button (FAB) — Bisa Digeser & Ditutup Permanen
         let fab = document.getElementById("shortcut-helper-fab");
-        if (!fab) {
-            fab = document.createElement("div");
-            fab.id = "shortcut-helper-fab";
-            fab.className = "hidden lg:flex fixed bottom-5 right-5 z-40 items-center gap-2 select-none";
-            fab.innerHTML = `
-                <button
-                    type="button"
-                    id="btn-open-shortcut-modal"
-                    onclick="window.toggleShortcutModal()"
-                    class="group flex items-center gap-2.5 bg-white/95 hover:bg-blue-600 text-slate-700 hover:text-white px-3.5 py-2.5 rounded-2xl border border-slate-200/90 hover:border-blue-500 shadow-lg hover:shadow-blue-500/25 transition-all duration-200 active:scale-95 cursor-pointer backdrop-blur-md shortcut-hover-card"
-                    title="Panduan Pintasan Keyboard (Tekan ? atau Alt + H)"
-                >
-                    <div class="w-6 h-6 rounded-lg bg-blue-50 group-hover:bg-white/20 flex items-center justify-center text-blue-600 group-hover:text-white transition-colors">
-                        <i class="fas fa-keyboard text-xs"></i>
-                    </div>
-                    <div class="text-left hidden sm:block">
-                        <span class="text-[11px] font-black uppercase tracking-wider block leading-none">Shortcut</span>
-                        <span class="text-[9px] text-slate-400 group-hover:text-blue-100 font-mono font-bold">Tekan ? / Alt + H</span>
-                    </div>
-                </button>
-            `;
-            document.body.appendChild(fab);
+        if (isShortcutFabHidden()) {
+            if (fab) fab.remove();
         } else {
-            fab.className = "hidden lg:flex fixed bottom-5 right-5 z-40 items-center gap-2 select-none";
-            fab.style.display = "";
+            if (!fab) {
+                fab = document.createElement("div");
+                fab.id = "shortcut-helper-fab";
+                fab.className = "hidden lg:flex fixed z-40 items-center select-none touch-none";
+                fab.innerHTML = `
+                    <div
+                        id="shortcut-fab-shell"
+                        class="flex items-center bg-white/95 text-slate-700 rounded-2xl border border-slate-200/90 shadow-lg hover:shadow-xl transition-all duration-200 backdrop-blur-md overflow-hidden"
+                    >
+                        <div
+                            class="pl-2.5 pr-1 py-2.5 text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing flex items-center"
+                            title="Geser untuk memindahkan posisi tombol shortcut"
+                        >
+                            <i class="fas fa-grip-vertical text-[11px]"></i>
+                        </div>
+                        <button
+                            type="button"
+                            id="btn-open-shortcut-modal"
+                            class="group flex items-center gap-2.5 pr-2.5 pl-1 py-2 hover:text-blue-600 transition-colors cursor-pointer"
+                            title="Klik untuk buka Panduan Shortcut (? / Alt + H) • Tahan & geser untuk pindah posisi"
+                        >
+                            <div class="w-6 h-6 rounded-lg bg-blue-50 group-hover:bg-blue-600 flex items-center justify-center text-blue-600 group-hover:text-white transition-colors shrink-0">
+                                <i class="fas fa-keyboard text-xs"></i>
+                            </div>
+                            <div class="text-left hidden sm:block">
+                                <span class="text-[11px] font-black uppercase tracking-wider block leading-none text-slate-800 group-hover:text-blue-600">Shortcut</span>
+                                <span class="text-[9px] text-slate-400 font-mono font-bold">Tekan ? / Alt + H</span>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            id="btn-close-shortcut-fab"
+                            class="w-7 h-7 mr-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            title="Tutup permanen (tetap bisa dibuka dengan tombol ? atau Alt + H)"
+                            aria-label="Tutup tombol shortcut permanen"
+                        >
+                            <i class="fas fa-times text-[11px]"></i>
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(fab);
+
+                const openBtn = fab.querySelector("#btn-open-shortcut-modal");
+                if (openBtn) {
+                    openBtn.addEventListener("click", function () {
+                        if (fab.dataset.justDragged === "true") return;
+                        window.toggleShortcutModal();
+                    });
+                }
+
+                const closeBtn = fab.querySelector("#btn-close-shortcut-fab");
+                if (closeBtn) {
+                    closeBtn.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        window.setShortcutFabHidden(true, false);
+                    });
+                }
+
+                enableFabDragging(fab);
+            } else {
+                fab.className = "hidden lg:flex fixed z-40 items-center select-none touch-none";
+                fab.style.display = "";
+            }
+            applySavedFabPosition(fab);
         }
 
-        // D. Inject Shortcut Guide Modal
+        // D. Inject Shortcut Guide Modal (Singleton)
+        if (document.getElementById("shortcut-guide-modal")) {
+            updateModalFabToggleUI();
+            return;
+        }
         const modalContainer = document.createElement("div");
         modalContainer.id = "shortcut-guide-modal";
         modalContainer.className = "fixed inset-0 z-[99999] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md transition-opacity duration-200";
@@ -1053,10 +1284,24 @@
 
                 <!-- Modal Footer -->
                 <div class="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 text-xs text-slate-500 font-medium">
-                    <span class="flex items-center gap-2 text-slate-600">
-                        <i class="fas fa-lightbulb text-amber-500 text-sm"></i>
-                        <span>Tip: Tekan <b>Esc</b> kapan saja untuk menutup jendela panduan ini.</span>
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            id="btn-toggle-fab-visibility"
+                            onclick="window.setShortcutFabHidden(!localStorage.getItem('langgeng_shortcut_fab_hidden') || localStorage.getItem('langgeng_shortcut_fab_hidden') !== '1', false)"
+                            class="inline-flex items-center px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors cursor-pointer"
+                        >
+                            <i class="fas fa-eye-slash text-slate-500 mr-1.5"></i><span>Sembunyikan Tombol Mengambang</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="window.resetShortcutFabPosition()"
+                            class="inline-flex items-center px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-500 transition-colors cursor-pointer"
+                            title="Kembalikan posisi tombol shortcut ke pojok kanan bawah"
+                        >
+                            <i class="fas fa-rotate-left mr-1 text-[10px]"></i><span>Reset Posisi</span>
+                        </button>
+                    </div>
                     <button
                         type="button"
                         onclick="window.toggleShortcutModal(false)"
@@ -1068,6 +1313,7 @@
             </div>
         `;
         document.body.appendChild(modalContainer);
+        updateModalFabToggleUI();
     }
 
     // 10. Hapus Tombol Shortcut di Header agar Konsisten Floating di Pojok Kanan Bawah
@@ -1084,6 +1330,7 @@
         const nextState = typeof forceState === "boolean" ? forceState : isHidden;
 
         if (nextState) {
+            updateModalFabToggleUI();
             modal.classList.remove("hidden");
             modal.classList.add("flex");
             setTimeout(() => {
@@ -1401,7 +1648,7 @@
 
         // B. Pasang Badge pada Setiap Tombol Aksi di Halaman
         document.querySelectorAll("button").forEach(btn => {
-            if (!btn || btn.dataset.shortcutBadged || btn.querySelector(".shortcut-btn-badge") || btn.querySelector(".shortcut-tab-badge") || btn.classList.contains("shortcut-header-btn") || btn.id === "btn-open-shortcut-modal") return;
+            if (!btn || btn.dataset.shortcutBadged || btn.querySelector(".shortcut-btn-badge") || btn.querySelector(".shortcut-tab-badge") || btn.classList.contains("shortcut-header-btn") || btn.id === "btn-open-shortcut-modal" || btn.closest("#shortcut-helper-fab") || btn.closest("#shortcut-guide-modal")) return;
 
             // EXCLUDE: Jangan pernah inject shortcut badge ke elemen dalam tabel/baris/aksi baris
             if (btn.closest("table") || btn.closest("tbody") || btn.closest("td") || btn.closest("tr") || btn.closest(".pagination") || btn.closest(".table-actions") || btn.closest(".data-row")) return;
