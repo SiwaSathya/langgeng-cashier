@@ -963,8 +963,9 @@
                     <!-- ALASAN PERUBAHAN (MUNCUL SAAT EDIT / REQUEST EDIT) -->
                     <div id="editReasonWrapper" class="hidden col-span-1 sm:col-span-2">
                         <label
-                            class="block text-[11px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-wider"
-                            >Alasan / Catatan Perubahan <span class="text-slate-300 font-semibold normal-case">(Opsional, membantu Admin memverifikasi)</span></label
+                            for="editReasonInput"
+                            class="block text-[11px] font-bold text-slate-500 uppercase mb-2 ml-1 tracking-wider"
+                            >Alasan / Catatan Perubahan <span id="editReasonLabelHint" class="text-slate-400 font-semibold normal-case">(Opsional, membantu Admin memverifikasi)</span></label
                         >
                         <textarea
                             id="editReasonInput"
@@ -2320,6 +2321,10 @@
                     document.getElementById("productId").value = "";
                     if (modeBanner) modeBanner.classList.add("hidden");
                     if (reasonWrap) reasonWrap.classList.add("hidden");
+                    if (reasonInput) {
+                        reasonInput.required = false;
+                        reasonInput.removeAttribute("minlength");
+                    }
                     if (diffBox) diffBox.classList.add("hidden");
                     if (locSection) locSection.classList.add("hidden");
                     if (globalHint) globalHint.classList.add("hidden");
@@ -2330,7 +2335,28 @@
                     return;
                 }
 
-                if (reasonInput) reasonInput.value = "";
+                const reasonHint = document.getElementById("editReasonLabelHint");
+                const isReasonRequired = isEditReasonRequiredForCurrentUser();
+                if (reasonInput) {
+                    reasonInput.value = "";
+                    reasonInput.required = isReasonRequired;
+                    if (isReasonRequired) {
+                        reasonInput.setAttribute("minlength", "3");
+                        reasonInput.className = "w-full bg-amber-50/40 border border-amber-300/90 p-3.5 rounded-2xl outline-none focus:border-amber-500 focus:bg-white font-semibold text-xs sm:text-sm text-slate-700 resize-none";
+                    } else {
+                        reasonInput.removeAttribute("minlength");
+                        reasonInput.className = "w-full bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl outline-none focus:border-blue-400 focus:bg-white font-semibold text-xs sm:text-sm text-slate-700 resize-none";
+                    }
+                }
+                if (reasonHint) {
+                    if (isReasonRequired) {
+                        reasonHint.className = "text-rose-500 font-extrabold normal-case";
+                        reasonHint.innerText = "* (Wajib diisi, minimal 3 karakter)";
+                    } else {
+                        reasonHint.className = "text-slate-400 font-semibold normal-case";
+                        reasonHint.innerText = "(Opsional, membantu Admin memverifikasi)";
+                    }
+                }
                 if (reasonWrap) reasonWrap.classList.remove("hidden");
                 if (locSection) locSection.classList.remove("hidden");
                 renderModalLocationStocksGrid();
@@ -2368,6 +2394,18 @@
                     }
                 }
                 renderFormLiveDiffPreview();
+            }
+
+            function isEditReasonRequiredForCurrentUser() {
+                const normRole = String(currentUserData?.role || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[-_]/g, "");
+                return (
+                    normRole === "kasir" ||
+                    normRole === "superkasir" ||
+                    normRole === "supersubkasir"
+                );
             }
 
             function closeModal() {
@@ -2417,7 +2455,28 @@
                     }
                 }
 
-                const reasonVal = (document.getElementById("editReasonInput")?.value || "").trim();
+                const reasonEl = document.getElementById("editReasonInput");
+                const reasonVal = (reasonEl?.value || "").trim();
+                if (id && isEditReasonRequiredForCurrentUser() && reasonVal.length < 3) {
+                    if (reasonEl) {
+                        reasonEl.classList.add("border-rose-500", "ring-2", "ring-rose-500/20");
+                        reasonEl.focus();
+                        setTimeout(() => {
+                            reasonEl.classList.remove("border-rose-500", "ring-2", "ring-rose-500/20");
+                        }, 3000);
+                    }
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alasan Perubahan Wajib Diisi",
+                            text: "Kasir dan Super-Kasir wajib mengisi Alasan / Catatan Perubahan (minimal 3 karakter) sebelum mengajukan edit produk.",
+                            confirmButtonColor: "#D97706",
+                        });
+                    } else {
+                        alert("Alasan / Catatan Perubahan wajib diisi minimal 3 karakter.");
+                    }
+                    return;
+                }
                 const payload = {
                     kode: document.getElementById("kode").value.trim(),
                     nama: document.getElementById("nama").value.trim(),

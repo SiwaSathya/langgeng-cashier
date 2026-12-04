@@ -3,7 +3,7 @@
  * Menyediakan caching aset offline, waktu muat super cepat, dan instalasi native di Windows, Mac, Android, dan iOS.
  */
 
-const CACHE_NAME = "langgeng-smartpos-v27";
+const CACHE_NAME = "langgeng-smartpos-v30";
 
 const STATIC_ASSETS = [
   "./",
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   "./riwayat.html",
   "./purchase.html",
   "./expense.html",
+  "./expense-approval.js",
   "./retur.html",
   "./akuntansi.html",
   "./akuntansi-fase1.js",
@@ -26,6 +27,8 @@ const STATIC_ASSETS = [
   "./logo.svg",
   "./manifest.json",
   "./env.js",
+  "./theme.css",
+  "./theme.js",
   "./shortcuts.js",
   "./mobile-nav.js",
   "./spa-router.js",
@@ -73,7 +76,7 @@ self.addEventListener("activate", (event) => {
 // 3. Fetch Event:
 //    - Cross-origin (CDN FontAwesome, Google Fonts, Railway API/MinIO, dll.) TIDAK di-intercept SW
 //      agar selalu mengikuti CSP & SRI native browser dan tidak pernah terkena blokir connect-src SW.
-//    - Navigasi HTML & JS aplikasi: Network-First dengan fallback cache (cegah mismatch HTML/JS pasca deploy).
+//    - Navigasi HTML, CSS & JS aplikasi: Network-First dengan fallback cache (cegah mismatch pasca deploy).
 //    - Aset statis lokal (vendor/, logo.svg, manifest.json): Stale-While-Revalidate.
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -95,6 +98,7 @@ self.addEventListener("fetch", (event) => {
     request.mode === "navigate" ||
     url.pathname === "/" ||
     url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
     (url.pathname.endsWith(".js") && !url.pathname.includes("/vendor/"));
 
   if (isAppDocumentOrScript) {

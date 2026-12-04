@@ -5,6 +5,46 @@
  */
 
 (function () {
+  // 0.0 Global Theme Bootstrap (Default: Light Mode, Anti-FOUC Dark Mode & Auto-Load theme.css/theme.js)
+  (function bootstrapSmartPOSTheme() {
+    try {
+      const savedTheme = localStorage.getItem("SMARTPOS_THEME");
+      const useDark = savedTheme === "dark";
+      const rootEl = document.documentElement;
+      rootEl.classList.toggle("dark", useDark);
+      rootEl.style.colorScheme = useDark ? "dark" : "light";
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", useDark ? "#0b1120" : "#2563EB");
+      }
+
+      if (useDark && !document.getElementById("smartpos-theme-critical")) {
+        const criticalStyle = document.createElement("style");
+        criticalStyle.id = "smartpos-theme-critical";
+        criticalStyle.textContent =
+          "@media screen { html.dark, html.dark body { background-color: #0b1120 !important; color: #e2e8f0 !important; } }";
+        (document.head || rootEl).appendChild(criticalStyle);
+      }
+    } catch (_) {}
+
+    const head = document.head || document.documentElement;
+    if (head && !document.getElementById("smartpos-theme-css")) {
+      const link = document.createElement("link");
+      link.id = "smartpos-theme-css";
+      link.rel = "stylesheet";
+      link.href = "theme.css";
+      head.appendChild(link);
+    }
+    if (head && !document.getElementById("smartpos-theme-js")) {
+      const script = document.createElement("script");
+      script.id = "smartpos-theme-js";
+      script.src = "theme.js";
+      script.defer = true;
+      head.appendChild(script);
+    }
+  })();
+
   // 0. Anti-Clickjacking Frame Buster (Defense-in-depth bersama X-Frame-Options: DENY di vercel.json)
   // Tidak memblokir iframe saat dibuka di lingkungan local, protokol file://, atau ekstensi simulator pengembang
   const isDevOrLocal =

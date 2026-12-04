@@ -26,6 +26,7 @@
         <script src="env.js"></script>
         <script src="shortcuts.js" defer></script>
         <script src="mobile-nav.js" defer></script>
+        <script src="expense-approval.js" defer></script>
         <style>
             @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
 
@@ -347,7 +348,40 @@
                 </div>
             </div>
 
+            <!-- SUB-TAB BAR: DAFTAR PENGELUARAN vs INBOX PERSETUJUAN HAPUS -->
+            <div class="mb-3 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div class="inline-flex items-center bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-2xs gap-1 w-full sm:w-auto">
+                    <button
+                        id="tabBtnExpenses"
+                        type="button"
+                        onclick="switchExpenseTab('list')"
+                        class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer bg-blue-600 text-white shadow-sm"
+                    >
+                        <i class="fas fa-wallet text-xs"></i>
+                        <span>Daftar Pengeluaran</span>
+                    </button>
+                    <button
+                        id="tabBtnExpenseApprovals"
+                        type="button"
+                        onclick="switchExpenseTab('approvals')"
+                        class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer text-slate-600 hover:bg-slate-50"
+                    >
+                        <i class="fas fa-inbox text-xs"></i>
+                        <span>Inbox Persetujuan</span>
+                        <span
+                            id="expensePendingApprovalBadge"
+                            class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-xs"
+                        >0</span>
+                    </button>
+                </div>
+                <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-semibold">
+                    <i class="fas fa-shield-halved text-blue-500"></i>
+                    <span id="expenseApprovalQuickHintText">Penghapusan pengeluaran oleh Kasir / Super-Kasir memerlukan persetujuan Admin / Super Admin</span>
+                </div>
+            </div>
+
             <div
+                id="expenseListCard"
                 class="bg-white rounded-xl sm:rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden animate-fade-in flex flex-col"
             >
                 <div
@@ -517,6 +551,125 @@
                         class="flex items-center gap-1.5 sm:gap-2"
                     ></div>
                 </div>
+            </div>
+
+            <!-- INBOX PERSETUJUAN HAPUS PENGELUARAN -->
+            <div
+                id="expenseApprovalInboxSection"
+                class="hidden space-y-4 sm:space-y-6 animate-fade-in"
+            >
+                <div class="bg-white rounded-xl sm:rounded-[2rem] shadow-sm border border-slate-200 p-4 sm:p-6 lg:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-5">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-sm shadow-2xs shrink-0">
+                                <i class="fas fa-inbox"></i>
+                            </span>
+                            <div>
+                                <h3 id="expInboxHeadingTitle" class="font-extrabold text-slate-800 text-base sm:text-xl tracking-tight">
+                                    Inbox Persetujuan Hapus Pengeluaran
+                                </h3>
+                                <p id="expInboxHeadingSubtitle" class="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">
+                                    Tinjau pengajuan hapus pengeluaran dari Kasir / Super-Kasir sebelum data &amp; jurnal dihapus.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onclick="fetchExpenseApprovalInbox()"
+                                class="inline-flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                            >
+                                <i class="fas fa-sync-alt text-blue-600"></i>
+                                <span>Refresh Inbox</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5">
+                        <button
+                            type="button"
+                            onclick="setExpenseInboxStatusFilter('Pending')"
+                            class="text-left p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition-all cursor-pointer"
+                        >
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-700">Menunggu Approval</span>
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><i class="fas fa-clock"></i></span>
+                            </div>
+                            <p id="expInboxStatPending" class="text-xl sm:text-2xl font-black text-amber-700">0</p>
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-amber-600/90 mt-0.5">Perlu ditinjau Admin</p>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="setExpenseInboxStatusFilter('Approved')"
+                            class="text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-50/60 hover:bg-emerald-50 border border-emerald-200/80 transition-all cursor-pointer"
+                        >
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700">Disetujui</span>
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                            <p id="expInboxStatApproved" class="text-xl sm:text-2xl font-black text-emerald-700">0</p>
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-emerald-600/80 mt-0.5">Termasuk auto-approve</p>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="setExpenseInboxStatusFilter('Rejected')"
+                            class="text-left p-3.5 sm:p-4 rounded-2xl bg-rose-50/60 hover:bg-rose-50 border border-rose-200/80 transition-all cursor-pointer"
+                        >
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-700">Ditolak</span>
+                                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs"><i class="fas fa-ban"></i></span>
+                            </div>
+                            <p id="expInboxStatRejected" class="text-xl sm:text-2xl font-black text-rose-700">0</p>
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-rose-600/80 mt-0.5">Data &amp; jurnal tetap utuh</p>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="setExpenseInboxStatusFilter('all')"
+                            class="text-left p-3.5 sm:p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200 transition-all cursor-pointer"
+                        >
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-600">Total Pengajuan</span>
+                                <span class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-600 flex items-center justify-center text-xs"><i class="fas fa-layer-group"></i></span>
+                            </div>
+                            <p id="expInboxStatTotal" class="text-xl sm:text-2xl font-black text-slate-800">0</p>
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">Semua riwayat pengajuan</p>
+                        </button>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <select
+                                id="expInboxStatusFilter"
+                                onchange="renderExpenseApprovalInbox()"
+                                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-500 cursor-pointer"
+                            >
+                                <option value="Pending">⏳ Menunggu Approval</option>
+                                <option value="Approved">✅ Disetujui</option>
+                                <option value="Rejected">❌ Ditolak</option>
+                                <option value="Cancelled">⚪ Dibatalkan</option>
+                                <option value="all">🌐 Semua Status</option>
+                            </select>
+                        </div>
+                        <div class="relative min-w-[220px] flex-1 sm:max-w-md">
+                            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input
+                                id="expInboxSearchInput"
+                                type="text"
+                                oninput="renderExpenseApprovalInbox()"
+                                placeholder="Cari no. request, nota, keterangan, pengaju, alasan..."
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Cards List -->
+                <div id="expenseApprovalInboxList" class="space-y-3 sm:space-y-4"></div>
             </div>
         </main>
 
@@ -808,7 +961,12 @@
                         }
                     }
                 } catch (_) {}
-                fetchExpenses();
+                (async () => {
+                    if (typeof fetchExpenseDeletePendingBadge === "function") {
+                        await fetchExpenseDeletePendingBadge();
+                    }
+                    fetchExpenses();
+                })();
                 // Set default tanggal hari ini
                 const tglEl = document.getElementById("tanggal");
                 if (tglEl) tglEl.valueAsDate = new Date();
@@ -919,6 +1077,7 @@
                     const expenses = result.data || [];
                     const total = result.meta?.total || expenses.length;
                     currentExpensesList = expenses; // Simpan cache data
+                    window.currentExpensesList = expenses;
                     const curUser =
                         (typeof getUserDataFromToken === "function"
                             ? getUserDataFromToken()
@@ -929,6 +1088,10 @@
                     const isSuperadmin = curRole === "superadmin";
                     const canModifyExpense =
                         curRole === "admin" || curRole === "superadmin";
+                    const canRequestDeleteExpense =
+                        curRole === "kasir" ||
+                        curRole === "superkasir" ||
+                        curRole === "supersubkasir";
 
                     // Tampilkan atau sembunyikan tombol Super Admin
                     const superadminActions = document.getElementById(
@@ -1019,6 +1182,9 @@
                                         e.user?.location ||
                                         "Toko Utama",
                                 );
+                                const isPendingDelete =
+                                    window.pendingExpenseDeleteIdSet &&
+                                    window.pendingExpenseDeleteIdSet.has(Number(expId));
 
                                 return `
                             <tr data-expense-id="${expId}" class="hover:bg-slate-50/50 transition-colors">
@@ -1033,6 +1199,11 @@
                                     <div class="font-bold text-slate-800 text-xs sm:text-sm">${safeDesc}</div>
                                     <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                         <span class="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded font-mono font-bold">ID #${expId}</span><span class="text-[10px] text-slate-400 font-mono">#${safeNota}</span>
+                                        ${
+                                            isPendingDelete
+                                                ? `<span onclick="event.stopPropagation(); switchExpenseTab('approvals')" class="bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-amber-100" title="Pengajuan hapus menunggu approval Admin / Super Admin"><i class="fas fa-clock text-[9px] animate-pulse"></i>Menunggu Approval Hapus</span>`
+                                                : ""
+                                        }
                                         <span class="sm:hidden text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">${safeKat}</span>
                                         <span class="sm:hidden inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded border font-bold ${mobileShiftClass}">
                                             <i class="fas ${mobileShiftIcon}"></i> ${mobileShiftText}
@@ -1083,7 +1254,19 @@
                                             <i class="fas fa-trash text-xs sm:text-sm"></i>
                                         </button>
                                         `
-                                                : ""
+                                                : canRequestDeleteExpense
+                                                  ? isPendingDelete
+                                                      ? `
+                                        <button onclick="switchExpenseTab('approvals')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-2 py-1 rounded-lg inline-flex items-center gap-1 text-[10px] font-extrabold transition-all cursor-pointer" title="Menunggu persetujuan hapus oleh Admin / Super Admin">
+                                            <i class="fas fa-clock text-[10px] animate-pulse"></i> Menunggu
+                                        </button>
+                                        `
+                                                      : `
+                                        <button onclick="requestDeleteExpense('${expId}')" class="text-amber-500 hover:text-rose-600 mx-0.5 sm:mx-1 p-1 sm:p-1.5 rounded-lg hover:bg-rose-50 transition-all cursor-pointer" title="Ajukan Hapus Pengeluaran (Perlu Persetujuan Admin)">
+                                            <i class="fas fa-trash text-xs sm:text-sm"></i>
+                                        </button>
+                                        `
+                                                  : ""
                                         }
                                     </div>
                                     <button type="button" onclick="openExpenseActionMenu('${expId}', '${safeDesc}', ${e.total || 0}, ${isClosedShift}, ${sNum || 1})" class="sm:hidden px-2 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs inline-flex items-center gap-1 border border-blue-200 cursor-pointer shadow-2xs">
@@ -1325,6 +1508,13 @@
                 const isSuperadmin = curRole === "superadmin";
                 const canModifyExpense =
                     curRole === "admin" || curRole === "superadmin";
+                const canRequestDeleteExpense =
+                    curRole === "kasir" ||
+                    curRole === "superkasir" ||
+                    curRole === "supersubkasir";
+                const isPendingDelete =
+                    window.pendingExpenseDeleteIdSet &&
+                    window.pendingExpenseDeleteIdSet.has(Number(expId));
 
                 const actions = [
                     {
@@ -1371,6 +1561,24 @@
                         desc: "Hapus catatan pengeluaran ini",
                         onClick: () => deleteExpense(expId),
                     });
+                } else if (canRequestDeleteExpense) {
+                    if (isPendingDelete) {
+                        actions.push({
+                            label: "Menunggu Approval Hapus",
+                            icon: "fas fa-clock",
+                            color: "amber",
+                            desc: "Lihat status pengajuan di Inbox Persetujuan",
+                            onClick: () => switchExpenseTab("approvals"),
+                        });
+                    } else {
+                        actions.push({
+                            label: "Ajukan Hapus Pengeluaran",
+                            icon: "fas fa-trash",
+                            color: "amber",
+                            desc: "Kirim permohonan hapus ke Inbox Admin / Super Admin",
+                            onClick: () => requestDeleteExpense(expId),
+                        });
+                    }
                 }
 
                 window.showRowActionMenu({
@@ -1555,10 +1763,19 @@
                 const curRole = (curUser.role || "")
                     .toLowerCase()
                     .replace(/[-_]/g, "");
+                if (
+                    curRole === "kasir" ||
+                    curRole === "superkasir" ||
+                    curRole === "supersubkasir"
+                ) {
+                    if (typeof requestDeleteExpense === "function") {
+                        return requestDeleteExpense(id);
+                    }
+                }
                 if (curRole !== "admin" && curRole !== "superadmin") {
                     Swal.fire(
                         "Akses Ditolak",
-                        "Hanya Admin dan Super Admin yang berhak menghapus data pengeluaran.",
+                        "Role Anda tidak memiliki izin menghapus data pengeluaran.",
                         "error",
                     );
                     return;
@@ -1602,6 +1819,9 @@
                                 text: "Data pengeluaran telah berhasil dihapus dari sistem.",
                                 confirmButtonColor: "#2563EB",
                             });
+                            if (typeof fetchExpenseDeletePendingBadge === "function") {
+                                await fetchExpenseDeletePendingBadge();
+                            }
                             fetchExpenses();
                         } else {
                             const err = await res.json().catch(() => ({}));
@@ -2221,6 +2441,7 @@
                 }
             }
 
+            window.fetchExpenses = fetchExpenses;
             function escapeHTML(value) {
                 return String(value ?? "")
                     .replace(/&/g, "&amp;")
