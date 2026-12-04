@@ -40,6 +40,7 @@
       const script = document.createElement("script");
       script.id = "smartpos-theme-js";
       script.src = "theme.js";
+      script.async = false;
       script.defer = true;
       head.appendChild(script);
     }

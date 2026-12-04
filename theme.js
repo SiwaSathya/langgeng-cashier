@@ -76,10 +76,37 @@
         const list = Array.isArray(rawInstances)
           ? rawInstances
           : Object.values(rawInstances);
+        const tickColor = dark ? "#cbd5e1" : "#666666";
+        const gridColor = dark
+          ? "rgba(148, 163, 184, 0.16)"
+          : "rgba(0, 0, 0, 0.1)";
+
         list.forEach((chart) => {
-          if (chart && typeof chart.update === "function") {
-            chart.update("none");
+          if (!chart || typeof chart.update !== "function") return;
+          const plainScales =
+            chart.config &&
+            chart.config._config &&
+            chart.config._config.options &&
+            chart.config._config.options.scales;
+          if (plainScales && typeof plainScales === "object") {
+            Object.keys(plainScales).forEach((axisKey) => {
+              const sc = plainScales[axisKey];
+              if (!sc || typeof sc !== "object") return;
+              if (sc.ticks && typeof sc.ticks === "object") {
+                sc.ticks.color = tickColor;
+              }
+              if (sc.grid && typeof sc.grid === "object") {
+                sc.grid.color = gridColor;
+              }
+              if (sc.border && typeof sc.border === "object") {
+                sc.border.color = gridColor;
+              }
+              if (sc.title && typeof sc.title === "object") {
+                sc.title.color = tickColor;
+              }
+            });
           }
+          chart.update("none");
         });
       }
     } catch (err) {
