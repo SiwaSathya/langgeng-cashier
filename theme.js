@@ -3,7 +3,7 @@
  * - Default: Light Mode ("light") jika belum pernah dipilih pengguna
  * - Persisten via localStorage ("SMARTPOS_THEME") & sinkron otomatis lintas tab
  * - Otomatis menyisipkan tombol toggle di Desktop Sidebar, Mobile Top Bar, dan Halaman Login
- * - Otomatis menyelaraskan grafik Chart.js (termasuk grafik yang dirender secara asinkron)
+ * - Otomatis menyelaraskan grafik Chart.js v4 secara aman lewat Chart.defaults
  * - TIDAK PERNAH menyentuh tampilan cetak / nota struk
  */
 
@@ -16,8 +16,6 @@
   const THEME_DARK = "dark";
   const LIGHT_META_COLOR = "#2563EB";
   const DARK_META_COLOR = "#0b1120";
-
-  let chartPluginRegistered = false;
 
   function readStoredTheme() {
     try {
@@ -44,176 +42,32 @@
   }
 
   // =========================================================================
-  // Chart.js Dynamic Theme Synchronization (Plugin + Live Instance Refresh)
+  // Chart.js v4 Safe Theme Synchronization
+  // Di Chart.js v4, chart.options adalah Resolver Proxy yang mewarisi langsung
+  // dari Chart.defaults.color & Chart.defaults.borderColor. Memodifikasi hanya
+  // Chart.defaults lalu memanggil chart.update("none") aman 100% tanpa crash Proxy.
   // =========================================================================
-  function styleChartInstance(chart, dark) {
-    if (!chart || !chart.options) return;
-
-    const gridColor = "rgba(148, 163, 184, 0.14)";
-    const tickColor = "#94a3b8";
-    const titleColor = "#cbd5e1";
-
-    // Scales (x, y, y1, r, etc.)
-    const scales = chart.options.scales;
-    if (scales && typeof scales === "object") {
-      Object.keys(scales).forEach((axisKey) => {
-        const scale = scales[axisKey];
-        if (!scale || typeof scale !== "object") return;
-
-        if (!scale.__spThemeOrigSaved) {
-          scale.__spThemeOrigSaved = true;
-          scale.__spOrigGridColor = scale.grid ? scale.grid.color : undefined;
-          scale.__spOrigTickColor = scale.ticks ? scale.ticks.color : undefined;
-          scale.__spOrigTitleColor = scale.title ? scale.title.color : undefined;
-          scale.__spOrigAngleColor = scale.angleLines
-            ? scale.angleLines.color
-            : undefined;
-          scale.__spOrigPointLabelColor = scale.pointLabels
-            ? scale.pointLabels.color
-            : undefined;
-        }
-
-        if (dark) {
-          if (scale.grid) scale.grid.color = gridColor;
-          scale.ticks = scale.ticks || {};
-          scale.ticks.color = tickColor;
-          if (scale.title) scale.title.color = titleColor;
-          if (scale.angleLines) scale.angleLines.color = gridColor;
-          if (scale.pointLabels) scale.pointLabels.color = titleColor;
-        } else {
-          if (scale.grid) {
-            if (scale.__spOrigGridColor !== undefined) {
-              scale.grid.color = scale.__spOrigGridColor;
-            } else {
-              delete scale.grid.color;
-            }
-          }
-          if (scale.ticks) {
-            if (scale.__spOrigTickColor !== undefined) {
-              scale.ticks.color = scale.__spOrigTickColor;
-            } else {
-              delete scale.ticks.color;
-            }
-          }
-          if (scale.title) {
-            if (scale.__spOrigTitleColor !== undefined) {
-              scale.title.color = scale.__spOrigTitleColor;
-            } else {
-              delete scale.title.color;
-            }
-          }
-          if (scale.angleLines && scale.__spOrigAngleColor !== undefined) {
-            scale.angleLines.color = scale.__spOrigAngleColor;
-          }
-          if (
-            scale.pointLabels &&
-            scale.__spOrigPointLabelColor !== undefined
-          ) {
-            scale.pointLabels.color = scale.__spOrigPointLabelColor;
-          }
-        }
-      });
-    }
-
-    // Legend & Tooltip plugins
-    const plugins = chart.options.plugins;
-    if (plugins && typeof plugins === "object") {
-      if (plugins.legend) {
-        plugins.legend.labels = plugins.legend.labels || {};
-        if (!plugins.legend.__spThemeOrigSaved) {
-          plugins.legend.__spThemeOrigSaved = true;
-          plugins.legend.__spOrigLabelColor = plugins.legend.labels.color;
-        }
-        if (dark) {
-          plugins.legend.labels.color = "#cbd5e1";
-        } else if (plugins.legend.__spOrigLabelColor !== undefined) {
-          plugins.legend.labels.color = plugins.legend.__spOrigLabelColor;
-        } else {
-          delete plugins.legend.labels.color;
-        }
-      }
-
-      if (plugins.tooltip) {
-        if (!plugins.tooltip.__spThemeOrigSaved) {
-          plugins.tooltip.__spThemeOrigSaved = true;
-          plugins.tooltip.__spOrigBg = plugins.tooltip.backgroundColor;
-          plugins.tooltip.__spOrigTitle = plugins.tooltip.titleColor;
-          plugins.tooltip.__spOrigBody = plugins.tooltip.bodyColor;
-          plugins.tooltip.__spOrigBorder = plugins.tooltip.borderColor;
-          plugins.tooltip.__spOrigBorderWidth = plugins.tooltip.borderWidth;
-        }
-        if (dark) {
-          plugins.tooltip.backgroundColor = "#0f172a";
-          plugins.tooltip.titleColor = "#f8fafc";
-          plugins.tooltip.bodyColor = "#e2e8f0";
-          plugins.tooltip.borderColor = "#334155";
-          plugins.tooltip.borderWidth = 1;
-        } else {
-          if (plugins.tooltip.__spOrigBg !== undefined) {
-            plugins.tooltip.backgroundColor = plugins.tooltip.__spOrigBg;
-          } else {
-            delete plugins.tooltip.backgroundColor;
-          }
-          if (plugins.tooltip.__spOrigTitle !== undefined) {
-            plugins.tooltip.titleColor = plugins.tooltip.__spOrigTitle;
-          } else {
-            delete plugins.tooltip.titleColor;
-          }
-          if (plugins.tooltip.__spOrigBody !== undefined) {
-            plugins.tooltip.bodyColor = plugins.tooltip.__spOrigBody;
-          } else {
-            delete plugins.tooltip.bodyColor;
-          }
-          if (plugins.tooltip.__spOrigBorder !== undefined) {
-            plugins.tooltip.borderColor = plugins.tooltip.__spOrigBorder;
-          } else {
-            delete plugins.tooltip.borderColor;
-          }
-          if (plugins.tooltip.__spOrigBorderWidth !== undefined) {
-            plugins.tooltip.borderWidth = plugins.tooltip.__spOrigBorderWidth;
-          } else {
-            delete plugins.tooltip.borderWidth;
-          }
-        }
-      }
-    }
-  }
-
-  function registerChartPluginIfNeeded() {
-    if (chartPluginRegistered || typeof window.Chart === "undefined") return;
-    if (typeof window.Chart.register !== "function") return;
-
-    chartPluginRegistered = true;
-    try {
-      window.Chart.register({
-        id: "smartposThemeSync",
-        beforeUpdate(chart) {
-          styleChartInstance(chart, isDark());
-        },
-      });
-    } catch (_) {
-      // Abaikan jika versi Chart.js tidak mendukung plugin register
-    }
-  }
-
   function applyChartTheme(dark) {
     if (typeof window.Chart === "undefined") return;
-    registerChartPluginIfNeeded();
 
     try {
       const defaults = window.Chart.defaults;
       if (defaults) {
-        defaults.color = dark ? "#94a3b8" : "#666666";
+        defaults.color = dark ? "#cbd5e1" : "#666666";
         defaults.borderColor = dark
-          ? "rgba(148, 163, 184, 0.14)"
+          ? "rgba(148, 163, 184, 0.16)"
           : "rgba(0, 0, 0, 0.1)";
-        if (defaults.scale && defaults.scale.grid) {
-          defaults.scale.grid.color = dark
-            ? "rgba(148, 163, 184, 0.14)"
-            : "rgba(0, 0, 0, 0.1)";
-        }
-        if (defaults.plugins && defaults.plugins.legend && defaults.plugins.legend.labels) {
-          defaults.plugins.legend.labels.color = dark ? "#cbd5e1" : "#666666";
+
+        if (defaults.plugins && defaults.plugins.tooltip) {
+          defaults.plugins.tooltip.backgroundColor = dark
+            ? "rgba(15, 23, 42, 0.95)"
+            : "rgba(0, 0, 0, 0.8)";
+          defaults.plugins.tooltip.titleColor = "#ffffff";
+          defaults.plugins.tooltip.bodyColor = dark ? "#e2e8f0" : "#ffffff";
+          defaults.plugins.tooltip.borderColor = dark
+            ? "#334155"
+            : "rgba(0, 0, 0, 0)";
+          defaults.plugins.tooltip.borderWidth = dark ? 1 : 0;
         }
       }
 
@@ -224,7 +78,6 @@
           : Object.values(rawInstances);
         list.forEach((chart) => {
           if (chart && typeof chart.update === "function") {
-            styleChartInstance(chart, dark);
             chart.update("none");
           }
         });
@@ -260,7 +113,9 @@
     }
 
     // login floating pill
-    const iconClass = dark ? "fas fa-sun text-amber-400" : "fas fa-moon text-indigo-500";
+    const iconClass = dark
+      ? "fas fa-sun text-amber-400"
+      : "fas fa-moon text-indigo-500";
     const label = dark ? "Mode Terang" : "Mode Gelap";
     return `<i class="${iconClass}" aria-hidden="true"></i><span>${label}</span>`;
   }
@@ -268,7 +123,8 @@
   function syncToggleButtons() {
     const dark = isDark();
     document.querySelectorAll("[data-smartpos-theme-toggle]").forEach((btn) => {
-      const variant = btn.getAttribute("data-smartpos-theme-toggle") || "sidebar";
+      const variant =
+        btn.getAttribute("data-smartpos-theme-toggle") || "sidebar";
       btn.innerHTML = getToggleMarkup(variant, dark);
       btn.setAttribute("aria-pressed", dark ? "true" : "false");
       btn.setAttribute(
@@ -305,7 +161,9 @@
       btn.setAttribute("data-smartpos-theme-toggle", "sidebar");
       btn.addEventListener("click", () => toggleTheme());
 
-      const logoutBtn = sidebar.querySelector('button[onclick*="confirmLogout"]');
+      const logoutBtn = sidebar.querySelector(
+        'button[onclick*="confirmLogout"]',
+      );
       if (logoutBtn && logoutBtn.parentElement) {
         logoutBtn.parentElement.insertBefore(btn, logoutBtn);
       } else {
