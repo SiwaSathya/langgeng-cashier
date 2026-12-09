@@ -1231,6 +1231,18 @@
         box-shadow: 0 1px 0 #0f172a !important;
     }
 
+  html.dark button[class*="bg-emerald-"] kbd.shortcut-btn-badge,
+  html.dark button[class*="bg-blue-6"] kbd.shortcut-btn-badge,
+  html.dark button[class*="bg-blue-7"] kbd.shortcut-btn-badge,
+  html.dark button[class*="bg-indigo-"] kbd.shortcut-btn-badge,
+  html.dark button[class*="bg-amber-5"] kbd.shortcut-btn-badge,
+  html.dark button[class*="bg-rose-"] kbd.shortcut-btn-badge {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
     /* ------------------------------------------------------------------------
      2I. LOGIN PAGE DESKTOP PANEL (index.html)
      (Left branding panel & #introSplashOverlay are already dark)

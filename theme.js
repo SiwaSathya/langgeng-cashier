@@ -157,8 +157,8 @@
       btn.setAttribute(
         "title",
         dark
-          ? "Beralih ke Mode Terang (Alt + Shift + D)"
-          : "Beralih ke Mode Gelap (Alt + Shift + D)",
+          ? "Beralih ke Mode Terang (Alt + Shift + T)"
+          : "Beralih ke Mode Gelap (Alt + Shift + T)",
       );
       btn.setAttribute(
         "aria-label",
@@ -275,14 +275,14 @@
     }
   });
 
-  // Shortcut opsional: Alt + Shift + D untuk beralih tema cepat
+  // Shortcut opsional: Alt + Shift + T untuk beralih tema cepat
   window.addEventListener("keydown", function (e) {
     if (
       e.altKey &&
       e.shiftKey &&
       !e.ctrlKey &&
       !e.metaKey &&
-      (e.key === "D" || e.key === "d" || e.code === "KeyD")
+      (e.key === "T" || e.key === "t" || e.code === "KeyT")
     ) {
       e.preventDefault();
       toggleTheme();

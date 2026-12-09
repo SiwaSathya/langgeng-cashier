@@ -132,14 +132,17 @@
                 }
                 #globalStoreFilter,
                 #journalStatusFilter,
+                #journalShiftFilter,
                 #journalPeriodPreset,
                 #journalLimitSelect,
                 #journalStartDate,
                 #journalEndDate,
+                #recapShiftFilter,
                 #recapStartDate,
                 #recapEndDate,
                 #ledgerAccountSelect,
                 #ledgerTypeFilter,
+                #ledgerShiftFilter,
                 #ledgerPeriodPreset,
                 #ledgerStartDate,
                 #ledgerEndDate,
@@ -615,22 +618,26 @@
                     class="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-sm border border-slate-100 p-3.5 sm:p-6 md:p-8"
                 >
                     <div
-                        class="flex justify-between items-center mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-slate-50 flex-wrap gap-3 sm:gap-4"
+                        class="flex justify-between items-center mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-slate-100 flex-wrap gap-3 sm:gap-4"
                     >
                         <div>
-                            <h3 class="text-base sm:text-xl font-800 text-slate-800">
-                                Rekapitulasi Jurnal Buku Harian
+                            <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2 flex-wrap">
+                                <span>Rekapitulasi Jurnal Buku Harian</span>
+                                <span
+                                    id="recapShiftBadge"
+                                    class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                                ></span>
                             </h3>
                             <p class="text-xs text-slate-400 mt-0.5">
                                 Akumulasi saldo per akun dan verifikasi keseimbangan (Debet = Kredit).
                             </p>
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2.5 flex-wrap">
                             <input
                                 type="date"
                                 id="recapStartDate"
                                 onchange="fetchRecap()"
-                                class="bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                class="bg-slate-50 border border-slate-100 px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             />
                             <span class="text-xs text-slate-400 font-bold"
                                 >s/d</span
@@ -639,15 +646,63 @@
                                 type="date"
                                 id="recapEndDate"
                                 onchange="fetchRecap()"
-                                class="bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
+                                class="bg-slate-50 border border-slate-100 px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-700 outline-none cursor-pointer"
                             />
                             <button
+                                type="button"
                                 onclick="fetchRecap()"
-                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md cursor-pointer"
                             >
                                 <i class="fas fa-filter mr-1"></i> Tampilkan
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Filter Shift Rekapitulasi Jurnal -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3.5 py-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                                <i class="fas fa-clock text-indigo-500"></i> Filter Shift:
+                            </span>
+                            <input type="hidden" id="recapShiftFilter" value="" />
+                            <div class="inline-flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Shift Rekapitulasi">
+                                <button
+                                    type="button"
+                                    data-recap-shift=""
+                                    onclick="setRecapShiftFilter('')"
+                                    class="recap-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                                >
+                                    Semua Shift
+                                </button>
+                                <button
+                                    type="button"
+                                    data-recap-shift="1"
+                                    onclick="setRecapShiftFilter('1')"
+                                    class="recap-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                >
+                                    Shift 1
+                                </button>
+                                <button
+                                    type="button"
+                                    data-recap-shift="2"
+                                    onclick="setRecapShiftFilter('2')"
+                                    class="recap-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                >
+                                    Shift 2
+                                </button>
+                                <button
+                                    type="button"
+                                    data-recap-shift="unclosed"
+                                    onclick="setRecapShiftFilter('unclosed')"
+                                    class="recap-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                >
+                                    Belum Tutup / Non-Shift
+                                </button>
+                            </div>
+                        </div>
+                        <span id="recapShiftHint" class="text-[11px] text-slate-400 font-medium">
+                            Menampilkan akumulasi seluruh shift
+                        </span>
                     </div>
 
                     <div class="overflow-x-auto mb-6">
@@ -754,9 +809,9 @@
                     <div class="space-y-4 mb-5 pb-5 border-b border-slate-100">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2">
+                                <h3 class="text-base sm:text-xl font-800 text-slate-800 flex items-center gap-2 flex-wrap">
                                     <span>Kartu Buku Besar (General Ledger)</span>
-                                    <span id="ledgerPeriodBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100"></span>
+                                    <span id="ledgerPeriodBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100"></span>
                                 </h3>
                                 <p class="text-xs text-slate-400 mt-0.5">
                                     Klik kartu akun untuk membuka rincian mutasi. Setiap kartu dilengkapi pencarian, filter, dan paginasi mandiri.
@@ -848,17 +903,6 @@
                                     <option value="this_month" selected>Bulan Ini</option>
                                     <option value="this_year">Tahun Ini</option>
                                 </select>
-                                <select
-                                    id="ledgerShiftFilter"
-                                    onchange="fetchLedger()"
-                                    class="bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl font-bold text-xs text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
-                                    title="Filter mutasi Buku Besar (termasuk akun KAS) berdasarkan Shift"
-                                >
-                                    <option value="">Semua Shift</option>
-                                    <option value="1">Shift 1</option>
-                                    <option value="2">Shift 2</option>
-                                    <option value="unclosed">Belum Tutup / Non-Shift</option>
-                                </select>
                                 <input
                                     type="date"
                                     id="ledgerStartDate"
@@ -882,6 +926,53 @@
                                 />
                                 <span>Hanya akun bermutasi periode ini</span>
                             </label>
+                        </div>
+
+                        <!-- Filter Row 3: Filter Shift Buku Besar (Shift 1 / Shift 2) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3.5 py-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">
+                                    <i class="fas fa-clock text-indigo-500"></i> Filter Shift:
+                                </span>
+                                <input type="hidden" id="ledgerShiftFilter" value="" />
+                                <div class="inline-flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Shift Buku Besar">
+                                    <button
+                                        type="button"
+                                        data-ledger-shift=""
+                                        onclick="setLedgerShiftFilter('')"
+                                        class="ledger-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                                    >
+                                        Semua Shift
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-ledger-shift="1"
+                                        onclick="setLedgerShiftFilter('1')"
+                                        class="ledger-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                    >
+                                        Shift 1
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-ledger-shift="2"
+                                        onclick="setLedgerShiftFilter('2')"
+                                        class="ledger-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                    >
+                                        Shift 2
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-ledger-shift="unclosed"
+                                        onclick="setLedgerShiftFilter('unclosed')"
+                                        class="ledger-shift-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
+                                    >
+                                        Belum Tutup / Non-Shift
+                                    </button>
+                                </div>
+                            </div>
+                            <span id="ledgerShiftHint" class="text-[11px] text-slate-400 font-medium">
+                                Menampilkan mutasi seluruh shift
+                            </span>
                         </div>
                     </div>
 
@@ -3993,7 +4084,9 @@
                 document.getElementById("expShift").value =
                     currentActiveTab === "tab-ledger"
                         ? document.getElementById("ledgerShiftFilter")?.value || ""
-                        : document.getElementById("journalShiftFilter")?.value || "";
+                        : currentActiveTab === "tab-rekap"
+                          ? document.getElementById("recapShiftFilter")?.value || ""
+                          : document.getElementById("journalShiftFilter")?.value || "";
                 document.getElementById("expSource").value = document.getElementById("journalSourceFilter")?.value || "";
                 document.getElementById("expJournalStatus").value = document.getElementById("journalLifecycleFilter")?.value || "";
                 document.getElementById("expCheckStatus").value = document.getElementById("journalStatusFilter")?.value || "";
@@ -4857,18 +4950,76 @@
             // ==========================================
             // 3. REKAPITULASI
             // ==========================================
+            function getAccountingShiftLabel(shiftVal) {
+                const v = String(shiftVal || "").trim().toLowerCase();
+                if (!v || v === "all" || v === "semua") return "Semua Shift";
+                if (v === "1") return "Shift 1";
+                if (v === "2") return "Shift 2";
+                if (v === "unclosed" || v === "none" || v === "0") return "Belum Tutup / Non-Shift";
+                return `Shift ${v}`;
+            }
+
+            function syncShiftPillButtons(selector, attrName, activeVal) {
+                const target = String(activeVal || "");
+                document.querySelectorAll(selector).forEach((btn) => {
+                    const isActive = (btn.getAttribute(attrName) || "") === target;
+                    btn.className = isActive
+                        ? `${selector.replace(".", "")} px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs`
+                        : `${selector.replace(".", "")} px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 hover:bg-slate-100 border-slate-200`;
+                });
+            }
+
+            function setRecapShiftFilter(shiftVal) {
+                const el = document.getElementById("recapShiftFilter");
+                if (el) el.value = shiftVal || "";
+                syncShiftPillButtons(".recap-shift-btn", "data-recap-shift", shiftVal || "");
+                const hintEl = document.getElementById("recapShiftHint");
+                if (hintEl) {
+                    hintEl.textContent = shiftVal
+                        ? `Filter aktif: ${getAccountingShiftLabel(shiftVal)}`
+                        : "Menampilkan akumulasi seluruh shift";
+                }
+                fetchRecap();
+            }
+
+            function setLedgerShiftFilter(shiftVal) {
+                const el = document.getElementById("ledgerShiftFilter");
+                if (el) el.value = shiftVal || "";
+                syncShiftPillButtons(".ledger-shift-btn", "data-ledger-shift", shiftVal || "");
+                const hintEl = document.getElementById("ledgerShiftHint");
+                if (hintEl) {
+                    hintEl.textContent = shiftVal
+                        ? `Filter aktif: ${getAccountingShiftLabel(shiftVal)} (hanya akun bermutasi)`
+                        : "Menampilkan mutasi seluruh shift";
+                }
+                fetchLedger();
+            }
+
             async function fetchRecap() {
                 const start = document.getElementById("recapStartDate").value;
                 const end = document.getElementById("recapEndDate").value;
+                const shift = (document.getElementById("recapShiftFilter")?.value || "").trim();
+                const shiftLabel = getAccountingShiftLabel(shift);
+                const shiftBadge = document.getElementById("recapShiftBadge");
+                if (shiftBadge) {
+                    if (shift) {
+                        shiftBadge.innerHTML = `<i class="fas fa-clock text-[9px]"></i> ${escapeHTML(shiftLabel)}`;
+                        shiftBadge.classList.remove("hidden");
+                    } else {
+                        shiftBadge.innerHTML = "";
+                        shiftBadge.classList.add("hidden");
+                    }
+                }
                 const tbody = document.getElementById("recapTableBody");
                 const tfoot = document.getElementById("recapTableFoot");
                 const balanceBox = document.getElementById("recapBalanceBox");
 
-                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-mono">Menghitung rekapitulasi jurnal...</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-mono">Menghitung rekapitulasi jurnal${shift ? ` (${escapeHTML(shiftLabel)})` : ""}...</td></tr>`;
 
                 try {
                     const location = document.getElementById("globalStoreFilter")?.value || "";
                     let recapUrl = `${BASE_URL}/api/accounting/recap?start_date=${start}&end_date=${end}`;
+                    if (shift) recapUrl += `&shift=${encodeURIComponent(shift)}`;
                     if (location && location !== "Semua Toko") recapUrl += `&location=${encodeURIComponent(location)}`;
                     const res = await fetch(recapUrl);
                     if (!res.ok) {
@@ -4882,7 +5033,7 @@
                     const items = data.items || [];
 
                     if (items.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-mono">Tidak ada mutasi jurnal pada periode ini</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-mono">Tidak ada mutasi jurnal pada periode ini${shift ? ` untuk ${escapeHTML(shiftLabel)}` : ""}</td></tr>`;
                         tfoot.innerHTML = "";
                         balanceBox.innerHTML = "";
                         return;
@@ -4892,9 +5043,9 @@
                         .map(
                             (it) => `
                     <tr class="hover:bg-slate-50">
-                        <td class="px-6 py-3 font-mono font-bold text-slate-600 border-r border-slate-200">${it.account_code}</td>
-                        <td class="px-6 py-3 font-bold text-slate-800 border-r border-slate-200">${it.account_name}</td>
-                        <td class="px-6 py-3 border-r border-slate-200"><span class="bg-slate-100 px-2 py-0.5 rounded text-xs font-bold text-slate-500">${it.account_type}</span></td>
+                        <td class="px-6 py-3 font-mono font-bold text-slate-600 border-r border-slate-200">${escapeHTML(it.account_code)}</td>
+                        <td class="px-6 py-3 font-bold text-slate-800 border-r border-slate-200">${escapeHTML(it.account_name)}</td>
+                        <td class="px-6 py-3 border-r border-slate-200"><span class="bg-slate-100 px-2 py-0.5 rounded text-xs font-bold text-slate-500">${escapeHTML(it.account_type)}</span></td>
                         <td class="px-6 py-3 text-right font-bold text-slate-800 border-r border-slate-200">${it.total_debet > 0 ? formatRupiah(it.total_debet) : "-"}</td>
                         <td class="px-6 py-3 text-right font-bold text-slate-800">${it.total_kredit > 0 ? formatRupiah(it.total_kredit) : "-"}</td>
                     </tr>
@@ -4904,33 +5055,34 @@
 
                     tfoot.innerHTML = `
                     <tr>
-                        <td colspan="3" class="px-6 py-4 font-black uppercase border-r border-slate-300">JUMLAH TOTAL</td>
+                        <td colspan="3" class="px-6 py-4 font-black uppercase border-r border-slate-300">JUMLAH TOTAL${shift ? ` (${escapeHTML(shiftLabel.toUpperCase())})` : ""}</td>
                         <td class="px-6 py-4 text-right font-black text-blue-600 text-base border-r border-slate-300">${formatRupiah(data.total_debet || 0)}</td>
                         <td class="px-6 py-4 text-right font-black text-emerald-600 text-base">${formatRupiah(data.total_kredit || 0)}</td>
                     </tr>
                 `;
 
+                    const scopeSuffix = shift ? ` (${escapeHTML(shiftLabel)})` : "";
                     if (data.is_balanced) {
                         balanceBox.className =
-                            "p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between";
+                            "p-4 sm:p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
                         balanceBox.innerHTML = `
                         <div class="flex items-center gap-3 text-emerald-800 font-bold">
                             <i class="fas fa-check-circle text-2xl text-emerald-600"></i>
                             <div>
-                                <h4 class="text-base font-extrabold">STATUS REKAPITULASI: BALANCE / SEIMBANG</h4>
-                                <p class="text-xs text-emerald-600 font-medium">Total Debet dan Total Kredit bernilai sama persis (Selisih: Rp 0).</p>
+                                <h4 class="text-base font-extrabold">STATUS REKAPITULASI${scopeSuffix.toUpperCase()}: BALANCE / SEIMBANG</h4>
+                                <p class="text-xs text-emerald-600 font-medium">Total Debet dan Total Kredit${scopeSuffix} bernilai sama persis (Selisih: Rp 0).</p>
                             </div>
                         </div>
                         <span class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-black uppercase">Verified Balance</span>
                     `;
                     } else {
                         balanceBox.className =
-                            "p-6 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between";
+                            "p-4 sm:p-6 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
                         balanceBox.innerHTML = `
                         <div class="flex items-center gap-3 text-rose-800 font-bold">
                             <i class="fas fa-exclamation-circle text-2xl text-rose-600"></i>
                             <div>
-                                <h4 class="text-base font-extrabold">STATUS REKAPITULASI: TIDAK SEIMBANG</h4>
+                                <h4 class="text-base font-extrabold">STATUS REKAPITULASI${scopeSuffix.toUpperCase()}: TIDAK SEIMBANG</h4>
                                 <p class="text-xs text-rose-600 font-medium">Terdapat selisih sebesar ${formatRupiah(Math.abs(data.difference || 0))}. Periksa kembali jurnal harian.</p>
                             </div>
                         </div>
@@ -4966,6 +5118,7 @@
                         limit: 25,
                         search: "",
                         direction: "all",
+                        shift: "",
                         sort: "asc",
                     };
                 }
@@ -5032,6 +5185,7 @@
                 const typeFilter = (document.getElementById("ledgerTypeFilter")?.value || "").toUpperCase();
                 const globalQuery = (document.getElementById("ledgerSearchInput")?.value || "").trim().toLowerCase();
                 const onlyActive = Boolean(document.getElementById("ledgerOnlyActiveToggle")?.checked);
+                const activeShift = (document.getElementById("ledgerShiftFilter")?.value || "").trim();
                 const selectedAccId = Number(document.getElementById("ledgerAccountSelect")?.value || 0);
 
                 return ledgerCardsCache.filter((card) => {
@@ -5039,7 +5193,7 @@
                         return false;
                     }
                     const txList = card.transactions || [];
-                    if (onlyActive && selectedAccId === 0 && txList.length === 0) {
+                    if ((onlyActive || activeShift !== "") && selectedAccId === 0 && txList.length === 0) {
                         return false;
                     }
                     if (globalQuery) {
@@ -5090,6 +5244,8 @@
                 if (periodBadge) {
                     const start = document.getElementById("ledgerStartDate")?.value;
                     const end = document.getElementById("ledgerEndDate")?.value;
+                    const activeShift = (document.getElementById("ledgerShiftFilter")?.value || "").trim();
+                    const shiftSuffix = activeShift ? ` • ${getAccountingShiftLabel(activeShift)}` : "";
                     if (start && end) {
                         const fmt = (d) =>
                             new Date(d + "T00:00:00").toLocaleDateString("id-ID", {
@@ -5097,9 +5253,9 @@
                                 month: "short",
                                 year: "numeric",
                             });
-                        periodBadge.innerText = `${fmt(start)} – ${fmt(end)}`;
+                        periodBadge.innerText = `${fmt(start)} – ${fmt(end)}${shiftSuffix}`;
                     } else {
-                        periodBadge.innerText = "";
+                        periodBadge.innerText = activeShift ? getAccountingShiftLabel(activeShift) : "";
                     }
                 }
             }
@@ -5141,6 +5297,14 @@
                     filtered = filtered.filter((tx) => Number(tx.kredit || 0) > 0);
                 }
 
+                const globalShift = (document.getElementById("ledgerShiftFilter")?.value || "").trim();
+                const localShift = !globalShift ? String(state.shift || "").trim() : "";
+                if (localShift === "1" || localShift === "2") {
+                    filtered = filtered.filter((tx) => Number(tx.shift || 0) === Number(localShift));
+                } else if (localShift === "unclosed") {
+                    filtered = filtered.filter((tx) => !tx.shift || Number(tx.shift) === 0);
+                }
+
                 if (state.sort === "desc") {
                     filtered = filtered.slice().reverse();
                 }
@@ -5149,6 +5313,7 @@
                 const isFiltered =
                     Boolean(localQuery) ||
                     state.direction !== "all" ||
+                    Boolean(localShift) ||
                     (Boolean(globalQuery) && !accountMetaMatchesGlobal);
 
                 const totalPages = Math.max(1, Math.ceil(totalFiltered / state.limit));
@@ -5271,6 +5436,18 @@
                     active
                         ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-2xs transition-all cursor-pointer"
                         : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+                const shiftBtnClass = (active) =>
+                    active
+                        ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-2xs transition-all cursor-pointer"
+                        : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+                const cardShiftControlHtml = globalShift
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fas fa-clock text-[9px]"></i> ${escapeHTML(getAccountingShiftLabel(globalShift))}</span>`
+                    : `<div class="inline-flex items-center gap-1 flex-wrap" title="Filter mutasi akun ini berdasarkan Shift">
+                            <button type="button" onclick="updateLedgerCardShift(${accId}, '')" class="${shiftBtnClass(localShift === '')}">Semua Shift</button>
+                            <button type="button" onclick="updateLedgerCardShift(${accId}, '1')" class="${shiftBtnClass(localShift === '1')}">Shift 1</button>
+                            <button type="button" onclick="updateLedgerCardShift(${accId}, '2')" class="${shiftBtnClass(localShift === '2')}">Shift 2</button>
+                            <button type="button" onclick="updateLedgerCardShift(${accId}, 'unclosed')" class="${shiftBtnClass(localShift === 'unclosed')}">Non-Shift</button>
+                        </div>`;
 
                 return `
                     <div class="border-t border-slate-200 bg-slate-50/40">
@@ -5293,6 +5470,7 @@
                                     <button type="button" onclick="updateLedgerCardDirection(${accId}, 'debet')" class="${dirBtnClass(state.direction === 'debet')}">Debet</button>
                                     <button type="button" onclick="updateLedgerCardDirection(${accId}, 'kredit')" class="${dirBtnClass(state.direction === 'kredit')}">Kredit</button>
                                 </div>
+                                ${cardShiftControlHtml}
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select
@@ -5443,6 +5621,13 @@
             function updateLedgerCardDirection(accountId, dir) {
                 const state = getLedgerCardState(accountId);
                 state.direction = dir;
+                state.page = 1;
+                renderLedgerCardBody(accountId);
+            }
+
+            function updateLedgerCardShift(accountId, shiftVal) {
+                const state = getLedgerCardState(accountId);
+                state.shift = shiftVal || "";
                 state.page = 1;
                 renderLedgerCardBody(accountId);
             }
@@ -5609,6 +5794,7 @@
                             limit: 25,
                             search: "",
                             direction: "all",
+                            shift: "",
                             sort: "asc",
                         };
                     });

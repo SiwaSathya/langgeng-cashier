@@ -1662,7 +1662,9 @@
 
             let badgeKey = "";
 
-            if (id === "addproductbutton" || onclick.includes("openmodal") || onclick.includes("openjournalmodal") || onclick.includes("opennewsessionmodal") || onclick.includes("clockin") || (text.includes("tambah") && !text.includes("baris") && !text.includes("list"))) {
+            if (onclick.includes("addtopurchasecart")) {
+                badgeKey = "Alt + A";
+            } else if (id === "addproductbutton" || onclick.includes("openmodal") || onclick.includes("openjournalmodal") || onclick.includes("opennewsessionmodal") || onclick.includes("clockin") || (text.includes("tambah") && !text.includes("baris") && !text.includes("list"))) {
                 badgeKey = "Alt + N";
             } else if (id === "btn-cek-nilai-stok" || onclick.includes("openstockvaluationmodal") || text.includes("cek nilai stok")) {
                 badgeKey = "Alt + K";

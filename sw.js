@@ -3,7 +3,7 @@
  * Menyediakan caching aset offline, waktu muat super cepat, dan instalasi native di Windows, Mac, Android, dan iOS.
  */
 
-const CACHE_NAME = "langgeng-smartpos-v33";
+const CACHE_NAME = "langgeng-smartpos-v36";
 
 const STATIC_ASSETS = [
   "./",

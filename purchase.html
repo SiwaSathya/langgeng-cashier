@@ -442,9 +442,9 @@
             >
                 <!-- Modal Header -->
                 <div
-                    class="p-4 sm:p-6 px-4 sm:px-8 border-b border-slate-100 flex justify-between items-center bg-white shrink-0"
+                    class="px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-white shrink-0"
                 >
-                    <div class="min-w-0 pr-2">
+                    <div class="min-w-0 pr-3">
                         <h2 class="text-base sm:text-xl font-extrabold text-slate-800 truncate">
                             Input Purchase Order (Per Nota)
                         </h2>
@@ -455,7 +455,7 @@
                     <button
                         type="button"
                         onclick="closeModal()"
-                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                        class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                         aria-label="Tutup Modal"
                     >
                         <i class="fas fa-times text-sm"></i>
@@ -463,26 +463,26 @@
                 </div>
 
                 <!-- Modal Body -->
-                <div class="p-3.5 sm:p-8 overflow-y-auto custom-scroll space-y-3.5 sm:space-y-6">
-                    <!-- 1. Header Informasi Nota & Supplier -->
+                <div class="px-5 sm:px-7 py-4 sm:py-5 overflow-y-auto custom-scroll space-y-4 sm:space-y-5">
+                    <!-- 1. Header Informasi Nota & Supplier (Grid 3x2 Rapi & Sejajar) -->
                     <div
-                        class="bg-slate-50 p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200/70 space-y-3 sm:space-y-4"
+                        class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/70 space-y-3.5"
                     >
                         <p
                             class="text-[10px] font-black uppercase text-blue-600 tracking-wider flex items-center gap-1.5"
                         >
-                            <i class="fas fa-file-invoice"></i> Informasi Nota &
-                            Supplier
+                            <i class="fas fa-file-invoice"></i> Informasi Nota &amp; Supplier
                         </p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 sm:gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3.5">
                             <div>
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="doc_type"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Jenis Dokumen *</label
                                 >
                                 <select
                                     id="doc_type"
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
                                 >
                                     <option value="Nota Faktur">
                                         🧾 Nota / Faktur
@@ -494,7 +494,8 @@
                             </div>
                             <div>
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="nota"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >No. Dokumen / Nota *</label
                                 >
                                 <input
@@ -502,24 +503,26 @@
                                     id="nota"
                                     required
                                     placeholder="Contoh: PBL-202610-001"
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500"
                                 />
                             </div>
                             <div>
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="tanggal"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Tanggal *</label
                                 >
                                 <input
                                     type="date"
                                     id="tanggal"
                                     required
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-blue-500"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-blue-500"
                                 />
                             </div>
                             <div class="relative">
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="supplierSearch"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Supplier</label
                                 >
                                 <input
@@ -529,7 +532,7 @@
                                     oninput="searchSupplier()"
                                     autocomplete="off"
                                     placeholder="Pilih supplier..."
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-blue-500"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-blue-500"
                                 />
                                 <input type="hidden" id="supplier_id" />
                                 <div
@@ -540,12 +543,13 @@
                             <!-- Pilihan Lokasi Tujuan Barang (5 Titik: 3 Toko + 2 Gudang) -->
                             <div>
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="purchaseLocationSelect"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Tujuan Barang (Lokasi) *</label
                                 >
                                 <select
                                     id="purchaseLocationSelect"
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
                                 >
                                     <optgroup label="🏬 Toko Cabang">
                                         <option value="Toko Utama">Toko Utama</option>
@@ -561,12 +565,13 @@
                             <!-- Status Penerimaan: Received (Normal) vs Transit (On-Hold saat SO) -->
                             <div>
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="purchaseStatusSelect"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Status Stok *</label
                                 >
                                 <select
                                     id="purchaseStatusSelect"
-                                    class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                                    class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
                                 >
                                     <option value="Received">📦 Diterima (Langsung Tambah Stok)</option>
                                     <option value="Transit">⏳ Transit / On-Hold (Sedang SO)</option>
@@ -577,25 +582,25 @@
 
                     <!-- 2. Form Input Tambah Barang ke List -->
                     <div
-                        class="bg-blue-50/50 p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-blue-100 space-y-3 sm:space-y-4"
+                        class="bg-blue-50/50 p-4 sm:p-5 rounded-2xl border border-blue-100 space-y-3.5"
                     >
                         <p
                             class="text-[10px] font-black uppercase text-blue-600 tracking-wider flex items-center gap-1.5"
                         >
-                            <i class="fas fa-plus-circle"></i> Tambah Item
-                            Barang ke Nota
+                            <i class="fas fa-plus-circle"></i> Tambah Item Barang ke Nota
                         </p>
                         <div
-                            class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-end"
+                            class="flex flex-col md:flex-row gap-3 md:items-end"
                         >
-                            <div class="relative md:col-span-6">
+                            <div class="relative flex-1 min-w-0">
                                 <label
-                                    class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                    for="productSearch"
+                                    class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                     >Cari Produk *</label
                                 >
                                 <div class="relative">
                                     <i
-                                        class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"
+                                        class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs z-10 pointer-events-none"
                                     ></i>
                                     <input
                                         type="text"
@@ -604,7 +609,7 @@
                                         oninput="searchProduct()"
                                         autocomplete="off"
                                         placeholder="Ketik nama atau kode barang..."
-                                        class="w-full bg-white border border-slate-200 pl-9 pr-3 py-2 sm:py-3 rounded-lg sm:rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500"
+                                        class="w-full h-[42px] bg-white border border-slate-200 pl-9 pr-28 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500"
                                     />
                                 </div>
                                 <input type="hidden" id="product_id" />
@@ -615,10 +620,11 @@
                                     class="absolute bg-white border border-slate-200 rounded-xl shadow-xl w-full mt-1 hidden max-h-56 overflow-y-auto z-50 custom-scroll text-xs"
                                 ></div>
                             </div>
-                            <div class="grid grid-cols-2 md:contents gap-2 sm:gap-3">
-                                <div class="md:col-span-2">
+                            <div class="grid grid-cols-2 md:contents gap-3">
+                                <div class="md:w-24 shrink-0">
                                     <label
-                                        class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                        for="inp_qty"
+                                        class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                         >Jumlah Qty *</label
                                     >
                                     <input
@@ -626,30 +632,31 @@
                                         id="inp_qty"
                                         min="1"
                                         value="1"
-                                        class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-center text-slate-700 outline-none focus:border-blue-500"
+                                        class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-center text-slate-700 outline-none focus:border-blue-500"
                                     />
                                 </div>
-                                <div class="md:col-span-3">
+                                <div class="md:w-44 shrink-0">
                                     <label
-                                        class="block text-[10px] font-bold text-slate-400 uppercase mb-1"
+                                        for="inp_h_beli"
+                                        class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 whitespace-nowrap"
                                         >Harga Beli Satuan (Rp) *</label
                                     >
                                     <input
                                         type="number"
                                         id="inp_h_beli"
                                         placeholder="0"
-                                        class="w-full bg-white border border-slate-200 p-2 sm:p-3 rounded-lg sm:rounded-xl text-xs font-bold text-right text-blue-600 outline-none focus:border-blue-500"
+                                        class="w-full h-[42px] bg-white border border-slate-200 px-3 rounded-xl text-xs font-bold text-right text-blue-600 outline-none focus:border-blue-500"
                                     />
                                 </div>
                             </div>
-                            <div class="md:col-span-1">
+                            <div class="w-full md:w-auto shrink-0">
                                 <button
                                     type="button"
                                     onclick="addToPurchaseCart()"
-                                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-white h-[38px] sm:h-[42px] rounded-lg sm:rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                                    class="w-full md:w-auto bg-emerald-500 hover:bg-emerald-600 text-white h-[42px] px-4 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer whitespace-nowrap"
                                 >
-                                    <i class="fas fa-plus text-xs"></i>
-                                    <span class="md:hidden text-xs">Tambah</span>
+                                    <i class="fas fa-plus text-[11px] shrink-0"></i>
+                                    <span>Tambah</span>
                                 </button>
                             </div>
                         </div>
@@ -657,10 +664,10 @@
 
                     <!-- 3. Tabel List Barang yang Ditambahkan -->
                     <div
-                        class="bg-white rounded-xl sm:rounded-2xl border border-slate-200 overflow-hidden"
+                        class="bg-white rounded-2xl border border-slate-200 overflow-hidden"
                     >
                         <div
-                            class="p-3 sm:p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center"
+                            class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center"
                         >
                             <span
                                 class="text-xs font-bold text-slate-700 uppercase tracking-wider"
@@ -678,17 +685,17 @@
                                     class="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase border-b border-slate-100 sticky top-0"
                                 >
                                     <tr>
-                                        <th class="p-2.5 sm:p-3 pl-3 sm:pl-4">Barang</th>
-                                        <th class="p-2.5 sm:p-3 text-center w-16 sm:w-24">
+                                        <th class="px-4 py-2.5">Barang</th>
+                                        <th class="px-3 py-2.5 text-center w-20 sm:w-24">
                                             Qty
                                         </th>
-                                        <th class="p-2.5 sm:p-3 text-right w-28 sm:w-36">
+                                        <th class="px-3 py-2.5 text-right w-28 sm:w-36">
                                             Harga Beli
                                         </th>
-                                        <th class="p-2.5 sm:p-3 text-right w-28 sm:w-36">
+                                        <th class="px-3 py-2.5 text-right w-28 sm:w-36">
                                             Subtotal
                                         </th>
-                                        <th class="p-2.5 sm:p-3 text-center w-12 sm:w-16"></th>
+                                        <th class="px-3 py-2.5 text-center w-12 sm:w-16"></th>
                                     </tr>
                                 </thead>
                                 <tbody
@@ -698,7 +705,7 @@
                                     <tr>
                                         <td
                                             colspan="5"
-                                            class="py-8 sm:py-10 text-center text-slate-300 italic text-xs"
+                                            class="py-8 text-center text-slate-400 italic text-xs"
                                         >
                                             Belum ada barang dimasukkan ke nota ini
                                         </td>
@@ -707,7 +714,7 @@
                             </table>
                         </div>
                         <div
-                            class="p-3 sm:p-4 bg-slate-50/60 border-t border-slate-100 flex justify-between items-center"
+                            class="px-4 py-3 bg-slate-50/60 border-t border-slate-100 flex justify-between items-center"
                         >
                             <span class="text-xs font-bold text-slate-500"
                                 >Total Pembelian Nota:</span
@@ -723,19 +730,19 @@
 
                 <!-- Modal Footer -->
                 <div
-                    class="p-3.5 sm:p-6 px-4 sm:px-8 border-t border-slate-100 flex items-center justify-end gap-2 sm:gap-3 bg-white shrink-0"
+                    class="px-5 sm:px-7 py-3.5 sm:py-4 border-t border-slate-100 flex items-center justify-end gap-2.5 sm:gap-3 bg-white shrink-0"
                 >
                     <button
                         type="button"
                         onclick="closeModal()"
-                        class="px-4 sm:px-6 py-2 sm:py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
+                        class="h-[42px] px-5 sm:px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
                     >
                         Batal
                     </button>
                     <button
                         type="button"
                         onclick="submitBatchPurchase()"
-                        class="flex-1 sm:flex-initial px-5 sm:px-8 py-2 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-md sm:shadow-lg shadow-blue-500/15 flex items-center justify-center gap-2 cursor-pointer"
+                        class="flex-1 sm:flex-initial h-[42px] px-5 sm:px-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-md sm:shadow-lg shadow-blue-500/15 flex items-center justify-center gap-2 cursor-pointer"
                     >
                         <i class="fas fa-save"></i> <span>Simpan Transaksi Purchase</span>
                     </button>
